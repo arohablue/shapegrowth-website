@@ -532,8 +532,8 @@ function groupCenter(d){const P=d.pots;const cx=P.reduce((a,p)=>a+p[0],0)/P.leng
 
 async function loadScene(){
   const key=sceneKey();if(key===S.key)return false;
-  const d=cache[key]||(cache[key]=await getJSON(`hardware/data/bench_${key}.json`));
-  let m=meshCache[key];if(!m){const j=await getJSON(`hardware/data/mesh_${key}.json`);
+  const d=cache[key]||(cache[key]=await getJSON(`hardware/scenes/bench_${key}.json`));
+  let m=meshCache[key];if(!m){const j=await getJSON(`hardware/scenes/mesh_${key}.json`);
     const v=unb64(j.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setIndex(new THREE.BufferAttribute(unb64(j.f,Uint16Array),1));
     geo.computeVertexNormals();geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.length),3));m=meshCache[key]={geo,nn:unb64(j.nn,Uint16Array)}}
@@ -593,11 +593,11 @@ async function buildColmap(){
   const run=runs.find(f=>f.strategy===S.name)||runs[0];S.run=run;
   realCard(run);
   if(!run){return}
-  const D=S.recon[run.tag]||(S.recon[run.tag]=await getJSON(`hardware/data/recon_${run.tag}.json`));
+  const D=S.recon[run.tag]||(S.recon[run.tag]=await getJSON(`hardware/scenes/recon_${run.tag}.json`));
   if(S.run!==run)return;S.recD=D;
   colmapGrp=new THREE.Group();
   // 3D surface (dense MVS mesh) when it exists for this run; points otherwise
-  let SF=S.surf[run.tag];if(SF===undefined){try{SF=await getJSON(`hardware/data/surface_${run.tag}_day0.json`)}catch(e){SF=null}S.surf[run.tag]=SF;realCard(run)}
+  let SF=S.surf[run.tag];if(SF===undefined){try{SF=await getJSON(`hardware/scenes/surface_${run.tag}_day0.json`)}catch(e){SF=null}S.surf[run.tag]=SF;realCard(run)}
   if(S.run!==run)return;
   const wantSurf=$('lRsurf').value==='surface'&&SF;$('lRsurf').querySelector('[value=surface]').textContent=SF?'3D surface':'3D surface (not built yet)';
   if(wantSurf){
@@ -802,7 +802,7 @@ $('scat').addEventListener('click',e=>{const g=e.target.closest('.pt');if(g)pick
 $('cmbTab').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(tr)pickCombo(+tr.dataset.i)});
 ['fSen','fDes','fPar'].forEach(id=>$(id).addEventListener('change',drawCombos));
 async function loadCombos(){
-  try{CMB=await getJSON('hardware/data/combos.json?'+Date.now())}catch(e){$('cmbProg').textContent='Sweep results not exported yet.';return}
+  try{CMB=await getJSON('hardware/scenes/combos.json?'+Date.now())}catch(e){$('cmbProg').textContent='Sweep results not exported yet.';return}
   const sens=[...new Set(CMB.combos.map(c=>c.sensor))],des=DES_ORDER.filter(d=>CMB.combos.some(c=>c.design===d));
   $('fSen').innerHTML='<option value="">All sensors</option>'+sens.map(s=>`<option value="${s}">${SEN_NAME[s]||s}</option>`).join('');
   $('fDes').innerHTML='<option value="">All designs</option>'+des.map(d=>`<option>${d}</option>`).join('');
@@ -817,12 +817,12 @@ async function loadCombos(){
 // ---------------- boot
 (async()=>{
   $('path').innerHTML=Object.keys(RIG).map(k=>`<option value="${k}">${NAMES[k]}</option>`).join('');$('path').value='perimeter_z5';
-  try{S.all=await getJSON('hardware/data/bench_all.json')}catch(e){}
-  try{S.full=await getJSON('hardware/data/fullsim.json')}catch(e){S.full=[]}
+  try{S.all=await getJSON('hardware/scenes/bench_all.json')}catch(e){}
+  try{S.full=await getJSON('hardware/scenes/fullsim.json')}catch(e){S.full=[]}
   const f0=S.full[0];if(f0){const e=f0.day0;
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
   parts();charts();requestAnimationFrame(frame);loadCombos();await onScene();
-  try{SCREENS=await getJSON('hardware/data/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
+  try{SCREENS=await getJSON('hardware/scenes/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
     $('sens').innerHTML='<option value="">All sensors</option>'+ss.map(s=>`<option value="${s}">${(SCREENS.sensors[s]||{}).name||s}</option>`).join('');screensTable()}catch(e){}
 })();
 </script>
