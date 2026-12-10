@@ -2543,3 +2543,34 @@ body:has(.plate-view[open]) {
   outline: 1px solid var(--color-accent);
   outline-offset: 3px;
 }
+
+
+/* ── offering 03: the hardware playground, embedded ──
+
+   Its own section after the two offerings, so it repeats their rule and spacing
+   instead of relying on `.offering + .offering`. The frame is the playground
+   page itself; it reports its height, so the frame grows rather than scrolls. */
+.hw-section .offering {
+  border-top: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent);
+  padding-top: clamp(5rem, 11vh, 9rem);
+}
+.hw-section { padding-top: 0; }
+.hw-frame {
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+}
+.hw-frame iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.hw-open {
+  margin: 1rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hw-open a { color: var(--color-accent); text-decoration: none; }
+.hw-open a:hover { text-decoration: underline; }

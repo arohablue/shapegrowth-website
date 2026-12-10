@@ -116,8 +116,12 @@ td.l,th.l{font-family:var(--display)}
 #critique,#combos,#critique~details,#critique~section,#critique~div{display:none!important}
 td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);border-radius:2px}
 .pimg{display:block;width:100%;max-width:240px;background:var(--soft);border-radius:2px;margin-bottom:8px}
+.embed body{padding-block:8px 24px}.embed .off,.embed .bridge{display:none}
 </style>
 
+<script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
+  const post=()=>parent.postMessage({hwHeight:document.documentElement.scrollHeight},location.origin);
+  addEventListener('load',()=>{post();new ResizeObserver(post).observe(document.body)})}</script>
 <div class="wrap">
 <header class="off">
   <span class="off-i">03</span>
