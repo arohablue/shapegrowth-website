@@ -1,0 +1,828 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardware Playground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* One 3D viewer is the page. Everything else (answer, parts, comparisons) hangs off it.
+   Colour is semantic: green = reconstructed, amber = missed, blue = camera. */
+:root{
+  --bg:#f2f0e8; --panel:#ecebe3; --ink:#1b1d18; --muted:#6b6e66; --line:#d6d4ca;
+  --accent:#5f7f3f; --good:#4f7a36; --miss:#c27a12; --bad:#b4442f; --cam:#2a5bd7; --soft:#e6e4da; --hi:#2a5bd7;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;
+  --display:"Inter Tight",ui-sans-serif,system-ui,sans-serif; --body:"Instrument Serif",ui-serif,Georgia,serif; --mono:"JetBrains Mono",ui-monospace,"SF Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141512; --panel:#1c1d19; --ink:#e8e6dc; --muted:#9a9b92; --line:#2f302a; --accent:#9dbb7a; --good:#8fb36b; --miss:#e0a03c;
+  --bad:#e07a62; --cam:#7aa2ff; --soft:#22231e; --hi:#7aa2ff; --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141512; --panel:#1c1d19; --ink:#e8e6dc; --muted:#9a9b92; --line:#2f302a; --accent:#9dbb7a; --good:#8fb36b;
+  --miss:#e0a03c; --bad:#e07a62; --cam:#7aa2ff; --soft:#22231e; --hi:#7aa2ff; --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
+h2{font-size:21px} h3{font-size:15px}
+p{margin:0;max-width:72ch}
+.lede{color:var(--muted);font-size:16px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card b.t{font-family:var(--display);font-size:17px;font-weight:600}
+.card span,.card li{color:var(--muted);font-size:13.5px}
+.card ul{margin:0;padding-left:17px}
+.card.warn{border-color:color-mix(in srgb,var(--miss) 55%,var(--line))}
+section{display:flex;flex-direction:column;gap:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.toolbar label,.fld{display:flex;flex-direction:column;gap:4px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+select,button{font:14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:7px 10px}
+button{cursor:pointer} button:hover{border-color:var(--accent)} button:disabled{opacity:.45;cursor:default}
+select:focus-visible,button:focus-visible,tr:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line);background:var(--panel)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.toolbar label.chk{flex-direction:row;align-items:center;gap:6px;font:13.5px/1.3 var(--body);color:var(--ink);text-transform:none;letter-spacing:0}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:min(66vh,640px);min-height:380px;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.cap{position:absolute;top:10px;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);pointer-events:none;background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 6px;border-radius:4px}
+.divider{position:absolute;background:var(--line);pointer-events:none}
+.rmsg{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--muted);font-size:14px}
+.rmsg[hidden],.cap[hidden],.divider[hidden]{display:none}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font:12px var(--mono);color:var(--muted);pointer-events:none;background:color-mix(in srgb,var(--panel) 85%,transparent);padding:4px 8px;border-radius:4px;max-width:calc(100% - 20px)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.stage.split .legend{max-width:calc(50% - 20px)}
+.hint{position:absolute;left:10px;top:32px;font:12px var(--mono);color:var(--muted);pointer-events:none}
+.timeline{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center}
+.timeline input[type=range]{width:100%;accent-color:var(--cam)}
+.readout{font:12.5px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.readout b{color:var(--ink);font-weight:500}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{display:flex;flex-direction:column;gap:2px}
+.stats b{font:600 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stats span{font:10.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--soft);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left;white-space:normal}
+tr.grp td{background:var(--soft);font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--soft)}
+tr.sel td{background:color-mix(in srgb,var(--hi) 16%,transparent)}
+td.na{color:var(--muted);text-align:left;white-space:normal;min-width:160px}
+.bar{display:inline-block;height:7px;border-radius:2px;background:var(--good);vertical-align:1px;margin-right:6px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:520px;height:auto}
+.chart text{fill:var(--muted);font:11px var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.note{font-size:13.5px;color:var(--muted)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+details summary{cursor:pointer;font:600 16px var(--display)}
+details[open] summary{margin-bottom:10px}
+ul.plain{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;max-width:82ch}
+.scatter{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;position:relative}
+.scatter svg{display:block;width:100%;height:auto}
+.scatter text{fill:var(--muted);font:11px var(--mono)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 9px;font:12px/1.4 var(--body);box-shadow:0 2px 8px rgb(0 0 0/.12);max-width:260px}
+.tip[hidden]{display:none}
+.keyrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.win{border:2px solid var(--accent)}
+table.mini{border-collapse:collapse;font-size:14px;margin:6px 0}table.mini td,table.mini th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--line)}table.mini .l{text-align:left}table.mini .bad{color:var(--miss);font-weight:600}
+details{margin:14px 0}a.buy{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}a.buy:hover{text-decoration:underline}.go{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:3px 10px;cursor:pointer}.go:hover{border-color:var(--accent)}details>summary{cursor:pointer;font-weight:600}
+ol.crit{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:90ch}
+ol.crit b{color:var(--ink)}
+@media (max-width:700px){.timeline{grid-template-columns:auto minmax(0,1fr)}.timeline .readout{grid-column:1/-1}.stats b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* shape-growth.com section style */
+body{font-size:18px;line-height:1.5;padding-block:60px 80px}
+.wrap{max-width:1180px;gap:44px}
+.off{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start;padding-bottom:28px;border-bottom:1px solid var(--line);max-width:560px}
+.off-i{font:400 44px/1 var(--mono);color:var(--accent)}
+.off-t{font:500 24px/1.2 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:4px 0 10px}
+.off-l{font:400 22px/1.35 var(--body);color:var(--ink);max-width:34ch}
+.bridge{display:flex;flex-direction:column;color:var(--muted);font-size:18px;max-width:none}
+h2{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px}
+label,select,button,.toolbar,.seg button,th,td,.note,.mini{font-family:var(--mono);font-size:13px}
+td.l,th.l{font-family:var(--display)}
+.card,.panel,canvas{border-radius:2px}
+#critique,#combos,#critique~details,#critique~section,#critique~div{display:none!important}
+td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);border-radius:2px}
+.pimg{display:block;width:100%;max-width:240px;background:var(--soft);border-radius:2px;margin-bottom:8px}
+</style>
+
+<div class="wrap">
+<header class="off">
+  <span class="off-i">03</span>
+  <div><h1 class="off-t">Hardware Playground</h1>
+  <p class="off-l">Build the rig, pick a camera path and a sensor, and see the 3D reconstruction it gives.</p></div>
+</header>
+<p class="bridge"><span>A plant can only be measured where the camera has seen it.</span><span>Where the camera goes decides what the reconstruction recovers.</span><span>Every run below is a real reconstruction of a simulated scan.</span></p>
+
+<section id="viewer">
+  <h2>Rig viewer</h2>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Scene" id="sceneSeg"><button type="button" aria-pressed="true" data-go="tomato,medium,4,perimeter_z5">Tomato ×4</button><button type="button" aria-pressed="false" data-go="maize,medium,9,perimeter_z5">Maize ×9</button><button type="button" aria-pressed="false" data-go="lettuce,medium,4,perimeter_z5">Lettuce ×4</button></div><span class="note" style="align-self:center">Camera path: ring at 5 heights + overhead · these three scenes have full dense 3D surfaces</span><div hidden><label for="sp">Crop<select id="sp"><option value="tomato">Tomato</option><option value="maize">Maize</option><option value="rice">Rice</option><option value="lettuce">Lettuce</option></select></label>
+    <label for="sz">Plant size<select id="sz"><option value="medium">Medium</option><option value="large">Large</option></select></label>
+    <label for="nn">Plants<select id="nn"><option>1</option><option selected>4</option><option>9</option><option>20</option></select></label>
+    <label for="path">Camera path<select id="path"></select></label></div>
+    <div class="fld"><span>View</span><div class="seg" role="group" aria-label="View mode">
+      <button type="button" data-mode="model" aria-pressed="false">Model</button>
+      <button type="button" data-mode="colmap" aria-pressed="true">Model | Real COLMAP</button>
+      <button type="button" data-mode="camera" aria-pressed="false">Model | Camera's view</button></div></div>
+  </div>
+  <div class="toolbar">
+    <label class="chk"><input type="checkbox" id="lCov" checked> Colour leaves by predicted coverage</label>
+    <label class="chk"><input type="checkbox" id="lRig" checked> Hardware</label>
+    <label class="chk"><input type="checkbox" id="lPath"> Camera path</label>
+    <span id="colmapOpts" style="display:contents">
+      <label for="lRsurf" style="flex-direction:row;align-items:center;gap:6px">Real result as<select id="lRsurf"><option value="surface">3D surface</option><option value="points">Points</option></select></label>
+      <label class="chk"><input type="checkbox" id="lRcol" checked> Photo colour (off: error vs true plant)</label>
+      <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
+      <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
+    <span class="cap" id="capR" hidden></span>
+    <div class="divider" id="div" hidden></div>
+    <div class="rmsg" id="rmsg" hidden></div>
+    <div class="legend" id="legend"></div>
+    <span class="hint" id="hint">drag to orbit · scroll to zoom · click a part</span>
+  </div>
+  <div class="timeline">
+    <button type="button" id="play">Pause</button>
+    <input type="range" id="scrub" min="0" max="1" value="0" aria-label="Camera stop">
+    <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="10">10×</option></select>
+    <span class="readout" id="readout"></span>
+  </div>
+  <div class="panels">
+    <div class="card"><span class="eyebrow">This scene and path · model prediction</span>
+      <div class="stats"><div><b id="mCov">–</b><span>leaf area</span></div><div><b id="mBase">–</b><span>plant base</span></div><div><b id="mWorst">–</b><span>worst plant</span></div>
+        <div><b id="mPh">–</b><span>photos</span></div><div><b id="mScan">–</b><span>scan time</span></div><div><b id="mCost">–</b><span>parts (est.)</span></div></div>
+      <span id="mMach"></span></div>
+    <div class="card" id="realCard"><span class="eyebrow">Real COLMAP for this scene</span><div id="realBody"><span>No COLMAP run for this scene yet.</span></div></div>
+    <div class="card" id="partCard"><span class="eyebrow">Part</span><div id="partBody"><span>Click any part of the rig, or a row in the parts list below.</span></div></div>
+  </div>
+</section>
+
+<section id="parts"><h2 id="partsH">Hardware</h2>
+  
+  <p class="note">Quantities are for one 2.4 × 1.8 × 2.4 m frame. Prices are US estimates before tax. Raspberry Pi parts link to the official product page; other links are retailer searches for the exact spec, not checked listings. Click a row to find the part in the viewer. The path comparison uses a coarser catalogue estimate ($1,116 for this design).</p>
+  <div class="tbl"><table id="ptab"><thead><tr><th></th><th class="l">Part</th><th class="l">Spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</section>
+
+<section id="paths">
+  <h2>Dense 3D reconstructions</h2>
+  <p class="note">Every path below ran through the full pipeline: rendered photos, then COLMAP from the gantry's known poses. Share of the true plant surface within 5 mm. "View in 3D" loads the run in the viewer above.</p>
+  <div class="tbl"><table><thead><tr><th class="l">Camera path</th><th class="l">Scene</th><th>Photos</th><th>Within 5 mm</th><th>Within 10 mm</th><th class="l">Note</th><th></th></tr></thead><tbody><tr><td class="l"><b>Ring at 5 heights + overhead</b></td><td class="l">tomato ×4</td><td>473</td><td><b>79.1%</b></td><td>95.1%</td><td class="l">best; 3D surface F-score 92.4</td><td><button class="go" data-go="tomato,medium,4,perimeter_z5">View in 3D</button></td></tr><tr><td class="l">Ring at 5 heights + overhead</td><td class="l">maize ×9</td><td>519</td><td>60.5%</td><td>89.9%</td><td class="l">58 photos per plant; surface F-score 87.9</td><td><button class="go" data-go="maize,medium,9,perimeter_z5">View in 3D</button></td></tr><tr><td class="l">Ring at 5 heights + overhead</td><td class="l">lettuce ×4</td><td>238</td><td>72.6%</td><td>91.2%</td><td class="l">surface F-score 80.8</td><td><button class="go" data-go="lettuce,medium,4,perimeter_z5">View in 3D</button></td></tr></tbody></table></div>
+</section>
+
+<section id="sensors">
+  <h2>Sensors</h2>
+  <p class="note">Screened with the coverage model on gantry designs over 4 crops, 2 sizes and up to 4 densities. The model overestimates in absolute terms, so only the large gaps between sensor types are meaningful. Only the Pi HQ + 6 mm has real reconstructions.</p>
+  <div class="tbl"><table><thead><tr><th class="l">Sensor</th><th class="l">Kind</th><th>Surface covered</th><th>Point error</th><th class="l">Verdict</th></tr></thead><tbody><tr><td class="l"><b>Raspberry Pi HQ + 6 mm</b></td><td class="l">2D, 12.3 MP</td><td><b>75%</b></td><td><b>0.22 mm</b></td><td class="l"><b>chosen</b>: tied best, most accurate, $75</td></tr><tr><td class="l">Arducam 64 MP</td><td class="l">2D, 64 MP</td><td>76%</td><td>0.29 mm</td><td class="l">tie; less accurate</td></tr><tr><td class="l">12 MP machine vision + 12 mm</td><td class="l">2D, 12 MP</td><td>75%</td><td>0.22 mm</td><td class="l">tie; twice the rig cost</td></tr><tr><td class="l">Pi Camera Module 3</td><td class="l">2D, 12 MP</td><td>75%</td><td>0.25 mm</td><td class="l">tie; fixed lens</td></tr><tr><td class="l">Pi Global Shutter + 6 mm</td><td class="l">2D, 1.6 MP</td><td>72%</td><td>0.29 mm</td><td class="l">too few pixels</td></tr><tr><td class="l">Pi HQ + 12 mm</td><td class="l">2D, 12.3 MP</td><td>66%</td><td>0.21 mm</td><td class="l">field of view too narrow</td></tr><tr><td class="l">RealSense D435 / D455, Orbbec Gemini 335</td><td class="l">3D stereo</td><td>29–36%</td><td>1.4–2.3 mm</td><td class="l">noise larger than leaves and stems</td></tr><tr><td class="l">RealSense D405, Orbbec Femto Bolt</td><td class="l">3D stereo / ToF</td><td>0–15%</td><td>2–3 mm</td><td class="l">fails on thin leaves</td></tr><tr><td class="l">Livox Mid-360, Unitree L2</td><td class="l">LiDAR</td><td>0%</td><td>~20 mm</td><td class="l">far too coarse</td></tr></tbody></table></div>
+</section>
+
+
+
+<section id="critique">
+  <h2>Self-critique: what this study can and cannot tell you</h2>
+  <ol class="crit note">
+    <li><b>The coverage model is not a ranking tool near the top.</b> It predicted ~99% where real reconstruction gave 79%. Numbers on this page come from real COLMAP / OpenMVS runs.</li>
+    <li><b>Real motor poses are not perfect.</b> At 3 mm / 0.3° pose error per photo, triangulating straight from the motor poses collapses (1% within 5 mm); plain bundle adjustment gives a consistent model that drifts ~17 mm (33% within 5 mm, 86% within 10 mm). A low-backlash head and pose-anchored refinement are needed.</li>
+    <li><b>Known poses matter.</b> On the same photos COLMAP's own pose estimation misplaced 127 of 473 cameras and reached 50% at the plant base; known poses reach 69% and place every photo.</li>
+    <li><b>Meshing loses thin leaves.</b> Maize: 97% of dense points within 5 mm, 84% of the surface. Lettuce: the mesh is accurate (97% of it is real plant) but 69% complete.</li>
+    <li><b>Growth accuracy is limited by the estimator.</b> ~6 mm error on 29 mm of tomato growth, ~8–9 mm on 36 mm of maize; 3 mm of lettuce growth is not measurable.</li>
+    <li><b>Small, clean samples.</b> One random seed per scene; plants never move; even flash and a plain floor.</li>
+    <li><b>Costs are catalogue estimates.</b> Checked buy links and a pin-level wiring table are still to do.</li>
+  </ol>
+</section>
+
+<details id="combos"><summary>All model combinations (sensor × path × design) · prediction, not real reconstructions</summary>
+
+  <p class="note" id="cmbProg">Loading…</p>
+  <div class="card win" id="winCard"><span class="eyebrow">Best by the rule below · updates as the sweep runs</span><div id="winBody">–</div></div>
+  <div class="toolbar">
+    <label for="fSen">Sensor<select id="fSen"><option value="">All sensors</option></select></label>
+    <label for="fDes">Design<select id="fDes"><option value="">All designs</option></select></label>
+    <label class="chk"><input type="checkbox" id="fPar"> Pareto front only</label>
+  </div>
+  <div class="scatter" id="scat"><div class="tip" id="tip" hidden></div></div>
+  <div class="keyrow" id="cmbKey"></div>
+  <div class="tbl" style="max-height:440px;overflow:auto"><table id="cmbTab"><thead><tr><th class="l">Design</th><th class="l">Sampling path</th><th class="l">Sensor</th><th>3D score</th><th>Leaf</th><th>Base</th><th>Stems</th><th>Works (no lettuce)</th><th>Lettuce</th><th>Cost</th><th>Moving parts</th><th>Build</th><th>Scan</th><th>Photos</th><th>Scenes</th></tr></thead><tbody></tbody></table></div>
+  <details><summary style="font-size:14px">How the winner is picked</summary><pre class="note" id="cmbRule" style="white-space:pre-wrap;margin:0"></pre></details>
+</details>
+
+
+
+<details><summary>Every camera path on this scene · model prediction</summary>
+  <p class="note">Model prediction for the scene picked above. Click a row to switch paths; the view stays where it is.</p>
+  <div class="tbl"><table id="cmp"><thead><tr><th>Path</th><th>Leaf</th><th>Base</th><th>Worst plant</th><th>Photos</th><th>Scan</th><th>Cost</th><th>Build</th></tr></thead><tbody></tbody></table></div>
+</details>
+
+<details id="zhelp"><summary>Does moving the camera up and down help? · model</summary>
+  <p class="note">Mean over all 56 bench scenes (4 crops × 2 sizes × 1/4/9/20 plants × normal/tight spacing). A path that cannot run (canopy too tall to pass over) counts as 0.</p>
+  <div class="grid2"><div class="chart" id="zchart"></div><div class="chart" id="pathchart"></div></div>
+</details>
+
+
+
+
+
+
+
+
+<details><summary>Earlier screen: SPAR chamber, imaging chamber and greenhouse</summary>
+  <p class="note" style="margin-bottom:10px">Every design family × every sensor, scored over 4 crops, 3 sizes and up to 4 densities. "Works" means it fits, never touches a plant, and reconstructs at least 80% of the leaf area.</p>
+  <div class="toolbar" style="margin-bottom:10px"><label for="setting">Setting<select id="setting"><option value="spar">SPAR chamber</option><option value="chamber">Imaging chamber</option><option value="greenhouse">Greenhouse</option></select></label>
+  <label for="sens">Sensor<select id="sens"><option value="">All sensors</option></select></label></div>
+  <div class="tbl" style="max-height:420px;overflow:auto"><table id="stab"><thead><tr><th>Design</th><th class="l">Sensor</th><th>Works</th><th>Leaf (mean)</th><th>Error</th><th>Cost</th><th>Build</th><th>Scan</th></tr></thead><tbody></tbody></table></div>
+</details>
+
+<details><summary>How the numbers are made</summary>
+  <ul class="plain note">
+    <li>Plants are procedural meshes with exact geometry and exact growth between days, so every number is checked against the truth.</li>
+    <li>Predicted coverage: ray casting against all leaves. A leaf point counts when at least 3 photos see it at under 75° incidence with a pixel footprint of 1.5&nbsp;mm or finer, and the best pair of views triangulates it under 2&nbsp;mm (calibrated to your COLMAP's 0.2–0.4&nbsp;mm).</li>
+    <li>Real COLMAP: photos rendered in MuJoCo along the exact path (Pi HQ + 6 mm lens, flash, sensor noise), then COLMAP from the rig's known camera poses (SIFT, matching with spatial neighbours, triangulation, two rounds of bundle adjustment), aligned to the true cameras with a robust fit and compared with the true leaf surface. Day 0 vs day 3 goes through your CPD growth-field code.</li>
+    <li>Every gantry stop is checked for collisions with leaves, pots and the frame (5&nbsp;cm clearance for the pod and mast).</li>
+    <li>The 3D leaves are simplified to ~24k triangles per scene for the browser; coverage colours come from the nearest of 6,000 evaluated leaf points.</li>
+  </ul>
+</details>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NAMES={overhead_grid:'Overhead grid',overhead_oblique45:'Overhead, 45° obliques',lanes_z3:'Down the gaps, 3 heights',
+ lanes_z4_4dir:'Down the gaps, 4 heights × 4 dirs',perimeter_z3:'Ring around group, 3 heights',perimeter_z5:'Ring around group, 5 heights',
+ orbit_z3:'Circle each plant',comb4:'Fixed-camera mast, through gaps',comb4_perimeter:'Fixed-camera mast, outside only',bar7:'Camera bar sweep',turntable_booth:'Turntable booth (one at a time)',loop_rail5:'Loop rail, 5 side cams + 1 top',loop_rail5_boom:'Loop rail, 5 side cams + top on boom',loop_rail3:'Loop rail, 3 side cams + 1 top'};
+const MACH={overhead_grid:'XY gantry with a pan/tilt head. The camera stays 30 cm above the canopy.',overhead_oblique45:'XY gantry with a pan/tilt head, steeper 45° side views.',
+ lanes_z3:'XYZ gantry. The camera drops on the mast into the gaps between pots.',lanes_z4_4dir:'XYZ gantry. Gaps at 4 heights, 4 directions per stop.',
+ perimeter_z3:'XYZ gantry. The camera rings the group at 3 heights, then an overhead pass.',perimeter_z5:'XYZ gantry. The camera rings the group at 5 heights, then an overhead pass.',
+ orbit_z3:'XYZ gantry. Circles each plant wherever the pod fits.',comb4:'XY gantry only: a hanging mast with fixed cameras (no Z, no servos) drives through the gaps.',
+ comb4_perimeter:'XY gantry only: a hanging mast with fixed cameras drives around the outside.',bar7:'One axis: a bar of 7 fixed cameras sweeps along the frame.',loop_rail5:'Floor loop rail: one motor drives a cart around the pots; a rigid column carries 5 side cameras and 1 top camera, all fired together at each stop. No frame overhead.'};
+const RIG={overhead_grid:'xy',overhead_oblique45:'xy',lanes_z3:'xyz',lanes_z4_4dir:'xyz',perimeter_z3:'xyz',perimeter_z5:'xyz',orbit_z3:'xyz',comb4:'comb',comb4_perimeter:'comb',bar7:'bar'};
+// Pi HQ (IMX477, 4056×3040, 1.55 µm) + 6 mm lens
+const CAM_FOVY=2*Math.atan(3040*1.55e-6/2/0.006)*180/Math.PI, CAM_ASPECT=4056/3040;
+
+// ---------------- parts catalogue (recommended XYZ gantry). id -> meshes tagged with userData.part
+const PARTS=[
+ ['Frame',[
+  ['upright','2040 V-slot aluminium profile','2.4 m, vertical posts',4,28,'The four posts. 2040 V-slot so the frame can be squared and extended with T-nuts.'],
+  ['xrail','2040 V-slot aluminium profile','2.4 m, X rails on top',2,28,'Top rails along X. The X plates roll on their V-grooves.'],
+  ['yend','2040 V-slot aluminium profile','1.8 m, top end rails',2,21,'Close the top rectangle and keep it square.'],
+  ['corner','Corner cube + angle gussets','for 2040, with M5 screws',16,2.5,'Join posts and rails. Gussets keep the frame from racking when the gantry stops.'],
+  ['foot','Levelling foot','M8, swivel base',4,4,'Level the frame on an uneven floor so the rails stay flat.'],
+  ['fasten','T-nuts and M5 screws','pack of 200',1,25,'All profile joints and plate mounts.']]],
+ ['X / Y motion',[
+  ['motor','NEMA17 stepper motor','0.59 Nm, 1.8°, 5 mm shaft',4,14,'Two drive X (one per rail, so the beam cannot skew), one drives Y, one drives Z.'],
+  ['belt','GT2 timing belt','6 mm wide, 10 m roll',1,15,'X belts on both rails, Y belt on the beam, Z belt on the mast (about 9.5 m used).'],
+  ['pulley','GT2 20-tooth pulley','5 mm bore',4,3,'On each motor shaft.'],
+  ['idler','GT2 idler pulley','toothless, 5 mm bore',4,3,'At the far end of each belt.'],
+  ['wheel','V-wheel kit','solid V-wheel, bearings, eccentric spacer',16,3,'4 per X plate, 4 on the Y carriage, 4 on the Z guide. Eccentric spacers take out play.'],
+  ['xplate','Gantry plate','for 2040 V-slot, 4-wheel',2,15,'Rides each X rail and carries the Y beam.'],
+  ['ybeam','2040 V-slot aluminium profile','1.8 m, Y beam',1,21,'Spans the frame between the X plates; the Y carriage rolls along it.'],
+  ['ycar','Gantry plate','for 2040 V-slot, 4-wheel, Y carriage',1,15,'Rides the Y beam and carries the Z guide.'],
+  ['endstop','Limit switch','micro switch, NC wiring',4,2,'Homing at power-up: X (2), Y, Z.'],
+  ['chain','Cable chain','10 × 15 mm, 1 m lengths',7,6,'Carries motor and camera cables along X and Y without snagging.']]],
+ ['Z mast and camera pod',[
+  ['zguide','Z guide plate','4-wheel, for 2020 V-slot',1,10,'Holds the mast vertical under the Y carriage.'],
+  ['mast','2020 V-slot aluminium profile','2.0 m, sliding Z mast',1,18,'Slides through the guide. Belt-driven. Open issue: rises ~1.1 m above the frame on the overhead pass.'],
+  ['servo','Metal-gear servo','270°, 20 kg·cm, pan and tilt',2,18,'Pan the camera around the ring; tilt it down for the overhead pass.'],
+  ['cam','Raspberry Pi HQ Camera','IMX477, 12.3 MP',1,50,'The only sensor. Fixed focus and exposure for the whole scan.'],
+  ['lens','6 mm lens','CS-mount, 3 MP',1,25,'About 43° vertical field of view: 0.25 mm/pixel at 0.35 m.'],
+  ['ring','LED ring flash','12 V, 24 LEDs, MOSFET trigger',1,20,'Even light on every shot, so photos match for COLMAP.'],
+  ['pizero','Raspberry Pi Zero 2 W','with 32 GB SD card',1,25,'In the pod: captures each photo and sends it over Wi-Fi.'],
+  ['pod','3D-printed pod and brackets','PETG',1,15,'Houses servos, camera, flash and Pi Zero.'],
+  ['podcable','Flexible pod cable','4-core, 4 m, power + servo',1,15,'Runs down the mast to the pod.']]],
+ ['Electronics box',[
+  ['ctrl','Controller board','ESP32, FluidNC (e.g. MKS DLC32)',1,35,'Runs FluidNC: G-code motion, homing, servo and flash outputs.'],
+  ['drivers','Stepper drivers','TMC2209, quiet mode',4,7,'One per motor.'],
+  ['psu','Power supply','24 V, 10 A',1,30,'Motors and flash; a buck converter feeds 5 V to the Pis.'],
+  ['pi5','Raspberry Pi 5','4 GB, with SD and power supply',1,90,'Runs the scan script, stores photos, runs COLMAP or uploads.'],
+  ['estop','Emergency stop button','latching, 22 mm',1,10,'Cuts motor power.'],
+  ['ebox','Enclosure, wiring, connectors','',1,45,'Box, terminal blocks, JST/DuPont connectors, 18 AWG power wire.']]]];
+
+const LOOP_PARTS=[
+ ['Track and cart',[
+  ['track','Aluminium U-channel','25 × 25 mm, laid as a rounded rectangle round the pots (~8 m)',8,7.5,'The cart\'s guide rollers run inside it. Its length sets the bench size, so the same cart serves 1 to 20 pots.'],
+  ['corner','3D-printed corner guides','PETG, 4 radiused corners',4,2.5,'Let the cart turn the corners smoothly; screwed to the floor.'],
+  ['cart','Cart base plate','6 mm aluminium, 260 × 200 mm',1,20,'Carries the column, motor, controller and cable entry.'],
+  ['roller','Guide roller bearings','608 bearing on an M8 bolt',8,1.5,'Run inside the channel and keep the cart on the track.'],
+  ['motor','NEMA17 stepper + drive wheel','0.59 Nm, 60 mm rubber wheel',1,22,'The only motor. It drives the cart one lap round the pots per scan.'],
+  ['index','Index sensor','optical (TCRT5000) over reflective marks on the track',1,3,'Gives exact, repeatable stop positions. Pose repeatability matters: with 3 mm / 0.3° per-photo error the reconstruction needs bundle adjustment to recover.'],
+  ['ctrl','Controller + stepper driver','ESP32 (FluidNC) + TMC2209, on the cart',1,30,'Moves to each index mark, then fires all cameras at once.']]],
+ ['Camera column',[
+  ['column','2020 V-slot aluminium profile','1.6 m, vertical',1,15,'Rigid column: the 6 cameras never move relative to each other, so their poses are calibrated once.'],
+  ['mount','3D-printed camera mounts','fixed tilt, one per height',6,2.5,'Hold each camera at its height and tilt. No servos.'],
+  ['cam','Raspberry Pi HQ Camera','IMX477, 12.3 MP',6,50,'5 side cameras at different heights plus 1 looking down.'],
+  ['lens','6 mm CS-mount lens','3 MP, ~43° vertical field of view',6,25,'About 0.25 mm per pixel at 35 cm.'],
+  ['pizero','Raspberry Pi Zero 2 W + 32 GB SD','one per camera',6,23,'Each captures its camera on a shared GPIO trigger and sends the photo over Wi-Fi.'],
+  ['flash','LED light bar','24 V, diffused',2,20,'Even light on every shot so photos match for COLMAP.']]],
+ ['Power and data',[
+  ['psu','Power supply','24 V 10 A, with a 5 V 10 A buck for the Pis',1,45,'Powers motor, lights and the 6 Pis.'],
+  ['tether','Tether cable + ceiling swivel','4-core power + trigger, 5 m',1,25,'The cart does one lap and comes back, so the cable never winds up. A slip ring would allow endless laps but costs more.'],
+  ['pi5','Raspberry Pi 5 (4 GB)','with SD card and power supply',1,90,'Runs the scan, collects photos, runs COLMAP or uploads them.'],
+  ['estop','Emergency stop','latching, 22 mm',1,10,'Cuts motor power.'],
+  ['wiring','Wiring, connectors, fasteners','',1,40,'Trigger bus, power runs, T-nuts and screws.']]]];
+const BUY={"Raspberry Pi HQ Camera": ["https://www.raspberrypi.com/products/raspberry-pi-high-quality-camera/", "Official page"], "Raspberry Pi Zero 2 W": ["https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", "Official page"], "Raspberry Pi 5": ["https://www.raspberrypi.com/products/raspberry-pi-5/", "Official page"], "2040 V-slot aluminium profile": ["https://www.amazon.com/s?k=2040+V-slot+aluminum+extrusion", "Search"], "Corner cube + angle gussets": ["https://www.amazon.com/s?k=2040+aluminum+extrusion+corner+bracket+gusset", "Search"], "Levelling foot": ["https://www.amazon.com/s?k=M8+leveling+foot+swivel", "Search"], "T-nuts and M5 screws": ["https://www.amazon.com/s?k=M5+T-nut+V-slot+kit", "Search"], "NEMA17 stepper motor": ["https://www.amazon.com/s?k=NEMA17+stepper+motor+59Ncm", "Search"], "GT2 timing belt": ["https://www.amazon.com/s?k=GT2+timing+belt+6mm+10m", "Search"], "GT2 20-tooth pulley": ["https://www.amazon.com/s?k=GT2+20+tooth+pulley+5mm+bore", "Search"], "GT2 idler pulley": ["https://www.amazon.com/s?k=GT2+idler+pulley+toothless+5mm+bore", "Search"], "V-wheel kit": ["https://www.amazon.com/s?k=V-slot+solid+V+wheel+kit+eccentric+spacer", "Search"], "Gantry plate": ["https://www.amazon.com/s?k=V-slot+gantry+plate+2040", "Search"], "Limit switch": ["https://www.amazon.com/s?k=micro+limit+switch+3D+printer+endstop", "Search"], "Cable chain": ["https://www.amazon.com/s?k=cable+drag+chain+10x15mm", "Search"], "Z guide plate": ["https://www.amazon.com/s?k=V-slot+2020+gantry+plate+4+wheel", "Search"], "2020 V-slot aluminium profile": ["https://www.amazon.com/s?k=2020+V-slot+aluminum+extrusion+2m", "Search"], "Metal-gear servo": ["https://www.amazon.com/s?k=DS3218+270+degree+servo+20kg", "Search"], "6 mm lens": ["https://www.amazon.com/s?k=Raspberry+Pi+6mm+CS+mount+wide+angle+lens", "Search"], "LED ring flash": ["https://www.amazon.com/s?k=12V+LED+ring+light+24+LED", "Search"], "3D-printed pod and brackets": ["https://www.amazon.com/s?k=PETG+filament+1kg", "Search"], "Flexible pod cable": ["https://www.amazon.com/s?k=4+core+flexible+cable+22AWG", "Search"], "Controller board": ["https://www.amazon.com/s?k=MKS+DLC32+FluidNC+ESP32", "Search"], "Stepper drivers": ["https://www.amazon.com/s?k=TMC2209+stepper+driver", "Search"], "Power supply": ["https://www.amazon.com/s?k=24V+10A+power+supply+Mean+Well", "Search"], "Emergency stop button": ["https://www.amazon.com/s?k=22mm+emergency+stop+button+latching", "Search"], "Enclosure, wiring, connectors": ["https://www.amazon.com/s?k=electronics+enclosure+DIN+rail+terminal+block", "Search"]};
+const curParts=()=>RIG[S.name]==='loop'?LOOP_PARTS:PARTS;
+// ---------------- three.js: one renderer, one scene, two viewports
+const cv=$('cv');const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();
+const camA=new THREE.PerspectiveCamera(40,1,0.02,60);camA.up.set(0,0,1);camA.position.set(3.4,-2.6,2.6);
+const camB=new THREE.PerspectiveCamera(40,1,0.02,60);camB.up.set(0,0,1);
+const camG=new THREE.PerspectiveCamera(CAM_FOVY,CAM_ASPECT,0.03,30);camG.up.set(0,0,1);
+const ctl=new THREE.OrbitControls(camA,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.target.set(1.2,.9,.6);ctl.update();
+// layers: 0 shared (floor, pots), 1 leaves, 2 COLMAP, 3 moving rig + path (orbit view only), 4 static frame (not in the COLMAP view)
+camA.layers.enable(1);camA.layers.enable(3);camA.layers.enable(4);
+camB.layers.enable(2);
+camG.layers.enable(1);camG.layers.enable(4);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f88,.9));const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(3,-2,5);scene.add(sun);
+const lay=(o,n)=>{o.traverse(c=>c.layers.set(n));return o};
+
+const Mt=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.1},o));
+const MAT={alu:[0xc3c8cc,{metalness:.25,roughness:.4}],dark:[0x2a2d30],plate:[0x3a3f45,{metalness:.35}],motor:[0x30343a,{metalness:.45,roughness:.45}],
+ belt:[0x111111,{roughness:.9}],print:[0xe07b39,{roughness:.8}],pcb:[0x1f5f3a,{roughness:.7}],lens:[0x111111,{metalness:.6,roughness:.25}],
+ led:[0xffffff,{emissive:0xfff4d8,emissiveIntensity:.8}],red:[0xc0392b],chain:[0x1b1b1b,{roughness:.8}],steel:[0x9aa0a6,{metalness:.6,roughness:.35}],yellow:[0xe2b714],
+ anod:[0x18191b,{metalness:.55,roughness:.35}],satin:[0x1d1f23,{metalness:.3,roughness:.3}],delrin:[0x141414,{roughness:.45}],
+ servo:[0x1e2c6e,{roughness:.45}],pcbg:[0x1f6b3a,{roughness:.45}],pcbb:[0x1d3f8a,{roughness:.45}],purple:[0x5b2b8c,{roughness:.45}],
+ psu:[0xb9bdc1,{metalness:.65,roughness:.35}],acrylic:[0xdfe9ff,{transparent:true,opacity:.16,roughness:.05,depthWrite:false}],
+ violet:[0x6e3ce6,{roughness:.5}],white:[0xeeeeea,{roughness:.4}],gold:[0xd9a441,{metalness:.8,roughness:.3}],tgreen:[0x1f7a3a,{roughness:.5}],
+ back:[0xd9dbdc,{roughness:.6}],glass:[0x0b1220,{metalness:.2,roughness:.05}]};
+// every part mesh gets its own material so it can be highlighted
+function P(geo,mat,part){const m=new THREE.Mesh(geo,Mt(...MAT[mat]));m.userData.part=part;return m}
+const Box=(w,d,h,mat,part)=>P(new THREE.BoxGeometry(w,d,h),mat,part);
+const Cyl=(r,h,mat,part,s=16)=>{const m=P(new THREE.CylinderGeometry(r,r,h,s),mat,part);m.rotation.x=Math.PI/2;return m};  // axis along z
+const at=(o,x,y,z)=>{o.position.set(x,y,z);return o};
+
+// V-slot aluminium profile: w x h section with a slot on every 20 mm face, extruded along z, centred
+function vslotGeo(w,h,len){const pts=[],sw=.0062,sd=.006;
+  const face=(ax,ay,bx,by,nx,ny)=>{const L=Math.hypot(bx-ax,by-ay),k=Math.max(1,Math.round(L/.02)),dx=(bx-ax)/L,dy=(by-ay)/L;
+    for(let i=0;i<k;i++){const c=(i+.5)/k*L,cx=ax+dx*c,cy=ay+dy*c;
+      pts.push([cx-dx*sw/2,cy-dy*sw/2],[cx-dx*sw/2+nx*sd,cy-dy*sw/2+ny*sd],[cx+dx*sw/2+nx*sd,cy+dy*sw/2+ny*sd],[cx+dx*sw/2,cy+dy*sw/2])}
+    pts.push([bx,by])};
+  const a=w/2,b=h/2;pts.push([a,-b]);face(a,-b,a,b,-1,0);face(a,b,-a,b,0,-1);face(-a,b,-a,-b,1,0);face(-a,-b,a,-b,0,1);pts.pop();
+  const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))s.lineTo(q[0],q[1]);
+  const g=new THREE.ExtrudeGeometry(s,{depth:len,bevelEnabled:false,curveSegments:1});g.translate(0,0,-len/2);return g}
+// axis 'z': w along x, h along y. 'x': w along z, h along y. 'y': w along x, h along z.
+function VS(w,h,len,axis,part){const m=P(vslotGeo(w,h,len),'alu',part);if(axis==='x')m.rotation.y=Math.PI/2;if(axis==='y')m.rotation.x=Math.PI/2;return m}
+// NEMA17 stepper (42 x 42 x 48 mm): black stack between machined end caps, 5 mm shaft, side connector, GT2 pulley on the shaft
+function motorAt(x,y,z,part='motor',dir='z'){const g=new THREE.Group();
+  g.add(at(Box(.042,.042,.034,'motor',part),0,0,0));for(const s of[-1,1])g.add(at(Box(.0415,.0415,.006,'steel',part),0,0,s*.02));
+  g.add(at(Cyl(.011,.002,'steel',part),0,0,.024));g.add(at(Cyl(.0025,.02,'steel',part),0,0,.033));
+  g.add(at(Box(.006,.016,.01,'white',part),.024,0,-.01));
+  g.add(at(Cyl(.0065,.016,'steel','pulley',20),0,0,.036));for(const s of[-1,1])g.add(at(Cyl(.0093,.0012,'steel','pulley',20),0,0,.036+s*.008));
+  if(dir==='x')g.rotation.y=Math.PI/2;if(dir==='-x')g.rotation.y=-Math.PI/2;if(dir==='y')g.rotation.x=-Math.PI/2;if(dir==='-y')g.rotation.x=Math.PI/2;if(dir==='-z')g.rotation.x=Math.PI;
+  return at(g,x,y,z)}
+function vWheel(){const g=new THREE.Group();g.add(Cyl(.012,.011,'delrin','wheel',24));g.add(Cyl(.0055,.0118,'steel','wheel',16));g.add(at(Cyl(.0035,.003,'steel','wheel',6),0,0,.007));return g}
+// drag chain: a row of plastic links along +x, length 1 (scaled in use)
+function chainLinks(n=40){const g=new THREE.Group();for(let i=0;i<n;i++){const l=Box(1/n*.86,.018,.015,'chain','chain');g.add(at(l,-.5+(i+.5)/n,0,0))}return g}
+function wheelSet(g,cx,cy,cz,axis,span){for(const s of[-1,1])for(const t of[-1,1]){const w=vWheel();
+  w.rotation.set(axis==='y'?Math.PI/2:0,axis==='x'?Math.PI/2:0,0);
+  g.add(at(w,cx+(axis==='y'?s*span:0)+(axis==='x'?0:0),cy+(axis==='x'?s*span:0),cz+t*.03))}}
+
+// static frame (layer 0)
+function frameModel(L,W,H){
+  const g=new THREE.Group();
+  for(const[x,y]of[[0,0],[L,0],[0,W],[L,W]]){g.add(at(VS(.04,.02,H-.07,'z','upright'),x,y,(H-.07)/2+.03));
+    g.add(at(Cyl(.03,.006,'dark','foot',24),x,y,.012));g.add(at(Cyl(.006,.022,'steel','foot',12),x,y,.022));
+    g.add(at(Box(.044,.044,.044,'dark','corner'),x,y,H-.02));
+    g.add(at(Box(.02,.006,.05,'dark','corner'),x+(x?-.03:.03),y+(y?.023:-.023),H-.07));g.add(at(Box(.006,.02,.05,'dark','corner'),x+(x?.023:-.023),y+(y?-.03:.03),H-.07))
+    // M5 button-head screws into T-nuts: two through each gusset, one on each corner cube face
+    for(const dz of[-.012,.012]){const s1=Cyl(.0042,.003,'steel','fasten',12);s1.rotation.x=0;g.add(at(s1,x+(x?-.03:.03),y+(y?.0275:-.0275),H-.07+dz));
+      const s2=Cyl(.0042,.003,'steel','fasten',12);s2.rotation.set(0,0,Math.PI/2);g.add(at(s2,x+(x?.0275:-.0275),y+(y?-.03:.03),H-.07+dz))}
+    for(const[sx,sy]of[[1,0],[-1,0],[0,1],[0,-1]]){const s3=Cyl(.0042,.003,'steel','fasten',12);if(sx)s3.rotation.set(0,0,Math.PI/2);else s3.rotation.x=0;g.add(at(s3,x+sx*.0235,y+sy*.0235,H-.02))}}
+  for(const y of[0,W]){const s=y?1:-1;g.add(at(VS(.04,.02,L+.04,'x','xrail'),L/2,y,H-.02));
+    g.add(at(Box(L-.06,.006,.0015,'belt','belt'),L/2,y+s*.016,H-.004));
+    g.add(at(Cyl(.0055,.01,'steel','idler',16),L-.05,y+s*.016,H-.012));g.add(at(Cyl(.0055,.01,'steel','idler',16),.05,y+s*.016,H-.012));
+    const ls=at(new THREE.Group(),.06,y+s*.022,H-.045);ls.add(Box(.02,.006,.01,'red','endstop'));ls.add(at(Box(.013,.004,.007,'dark','endstop'),0,s*.004,.002));g.add(ls)}
+  for(const x of[0,L])g.add(at(VS(.02,.04,W-.04,'y','yend'),x,W/2,H-.02));
+  const chF=chainLinks(36);chF.scale.x=L/2;g.add(at(chF,L/4,W+.05,H+.012));
+  // electronics enclosure on the front-left post: back plate, clear acrylic walls, PSU, controller with 4 drivers, Pi 5, terminals, e-stop
+  const eb=new THREE.Group(),ew=.42,ed=.12,eh=.34;
+  eb.add(at(Box(ew,.006,eh,'back','ebox'),0,ed/2-.003,0));
+  for(const s of[-1,1]){eb.add(at(Box(.006,ed,eh,'acrylic','ebox'),s*(ew/2-.003),0,0));eb.add(at(Box(ew,ed,.006,'acrylic','ebox'),0,0,s*(eh/2-.003)))}
+  eb.add(at(Box(.215,.05,.115,'psu','psu'),-.09,.02,.09));for(let k=0;k<8;k++)eb.add(at(Box(.007,.012,.012,'tgreen','psu'),-.19+k*.0115,-.006,.028));
+  eb.add(at(Box(.11,.0016,.09,'pcbb','ctrl'),.07,.045,.05));eb.add(at(Box(.025,.004,.018,'steel','ctrl'),.035,.04,.07));
+  for(let k=0;k<4;k++){eb.add(at(Box(.015,.002,.02,'purple','drivers'),.06+k*.02,.042,.03));eb.add(at(Box(.009,.008,.009,'anod','drivers'),.06+k*.02,.036,.03))}
+  eb.add(at(Box(.085,.0016,.056,'pcbg','pi5'),.07,.045,-.07));eb.add(at(Box(.017,.016,.031,'steel','pi5'),.105,.036,-.07));eb.add(at(Box(.017,.014,.013,'steel','pi5'),.105,.037,-.045));
+  for(let k=0;k<10;k++)eb.add(at(Box(.01,.018,.02,'back','ebox'),-.17+k*.013,.03,-.12));
+  eb.add(at(Cyl(.024,.018,'yellow','estop',24),.14,-.015,eh/2+.012));eb.add(at(Cyl(.02,.022,'red','estop',24),.14,-.015,eh/2+.032));
+  g.add(at(eb,.24,-.13,1.0));
+  return g}
+
+// moving rig (layer 3). upd(C,dir) places it for a camera stop. Returns mast-top height for xyz.
+function makeLoop(d,p){
+  // floor loop rail: U-channel track round the pots, one-motor cart, rigid 6-camera column. Part ids match LOOP_PARTS.
+  const g=new THREE.Group(),C=p.cams.map(c=>c.map(v=>v/1000));
+  const stops=[];for(const c of C){const l=stops[stops.length-1];if(!l||Math.hypot(l[0]-c[0],l[1]-c[1])>.005)stops.push([c[0],c[1]])}
+  let prevAng=null;
+  for(let i=0;i<stops.length;i++){const a=stops[i],b=stops[(i+1)%stops.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.001||len>.6)continue;
+    const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    const r=at(Box(len+.012,.03,.022,'alu','track'),mx,my,.011);r.rotation.z=ang;g.add(r);
+    const s=at(Box(len+.012,.016,.004,'dark','track'),mx,my,.0225);s.rotation.z=ang;g.add(s);        // open slot of the channel
+    if(prevAng!==null&&Math.abs(Math.atan2(Math.sin(ang-prevAng),Math.cos(ang-prevAng)))>.5)g.add(at(Cyl(.05,.026,'print','corner',20),a[0],a[1],.013));
+    prevAng=ang}
+  const first=C.map((c,i)=>[c,p.dirs[i]]).filter(([c])=>Math.hypot(c[0]-C[0][0],c[1]-C[0][1])<.005);
+  const top=Math.max(...first.map(([c])=>c[2]));
+  const cart=new THREE.Group();g.add(cart);
+  cart.add(at(Box(.2,.26,.012,'plate','cart'),0,0,.05));
+  for(const y of[-.09,.09])for(const x of[-.012,.012]){const r=Cyl(.011,.008,'steel','roller');cart.add(at(r,x,y,.03))}
+  cart.add(at(Box(.042,.042,.048,'motor','motor'),-.06,.07,.082));
+  const wh=P(new THREE.CylinderGeometry(.03,.03,.025,20),'dark','motor');wh.rotation.z=Math.PI/2;cart.add(at(wh,-.06,.07,.03));
+  cart.add(at(Box(.02,.014,.01,'red','index'),0,-.125,.035));
+  cart.add(at(Box(.09,.07,.035,'dark','ctrl'),-.06,-.07,.075));
+  cart.add(at(Box(.02,.02,top+.08,'alu','column'),0,0,(top+.08)/2+.056));
+  cart.add(at(Cyl(.004,2.6-(top+.14),'dark','tether',6),-.01,.012,(2.6+top+.14)/2));
+  const zs=first.map(([c])=>c[2]).sort((a,b)=>a-b);
+  for(const z of[zs[0]+(zs[1]-zs[0])/2,zs[zs.length-2]-(zs[zs.length-2]-zs[zs.length-3])/2])cart.add(at(Box(.012,.03,.3,'led','flash'),.016,-.03,z));
+  for(const[c,dd]of first){const v=new THREE.Vector3(dd[0],dd[1],dd[2]).normalize(),cg=new THREE.Group();
+    cg.add(at(Box(.02,.045,.045,'print','mount'),.0,0,0));cg.add(at(Box(.004,.038,.038,'pcb','cam'),.013,0,0));
+    const ln=P(new THREE.CylinderGeometry(.015,.015,.03,16),'lens','lens');ln.rotation.z=Math.PI/2;cg.add(at(ln,.03,0,0));
+    cg.rotation.y=-Math.asin(Math.max(-1,Math.min(1,v.z)));cart.add(at(cg,.022,0,c[2]));
+    cart.add(at(Box(.004,.065,.03,'pcb','pizero'),-.015,0,c[2]))}
+  // base station by the track: power supply, Pi 5, e-stop
+  const xs=stops.map(s=>s[0]),ys=stops.map(s=>s[1]),bx=Math.min(...xs)-.35,by=Math.min(...ys)-.25;
+  g.add(at(Box(.24,.12,.3,'dark','psu'),bx,by,.15));g.add(at(Box(.09,.06,.02,'pcb','pi5'),bx,by,.31));
+  g.add(at(Cyl(.025,.03,'red','estop'),bx+.08,by,.315));
+  const upd=(Cc,dir)=>{cart.position.set(Cc[0],Cc[1],0);cart.rotation.z=Math.atan2(dir[1],dir[0])};
+  return{g,upd,top:()=>null}}
+function makeRig(type,d,p){
+  if(type==='loop')return makeLoop(d,p);
+  const[L,W,H]=d.frame;const g=new THREE.Group();const beam=new THREE.Group();g.add(beam);
+  for(const y of[0,W]){const s=y?1:-1;beam.add(at(Box(.127,.006,.088,'anod','xplate'),0,y+s*.03,H-.045));
+    for(const du of[-1,1])for(const dv of[-1,1])beam.add(at(Cyl(.0028,.007,'steel','xplate',6),du*.046,y+s*.034,H-.045+dv*.032));
+    wheelSet(beam,0,y+s*.021,H-.02,'y',.045);beam.add(motorAt(0,y+s*.05,H-.06,'motor',y?'-y':'y'))}
+  beam.add(at(VS(.04,.02,W-.06,'y','ybeam'),0,W/2,H-.07));
+  beam.add(motorAt(.03,.09,H-.085,'motor','-x'));beam.add(at(Box(.003,W-.1,.006,'belt','belt'),.022,W/2,H-.085));beam.add(at(Cyl(.008,.012,'steel','idler'),.02,W-.05,H-.085));
+  beam.add(at(Box(.012,.008,.02,'red','endstop'),0,.06,H-.1));
+  const chX=at(chainLinks(30),0,W+.05,H+.044);g.add(chX);           // moving upper run of X chain
+  const chY=chainLinks(30);chY.rotation.z=Math.PI/2;at(chY,-.03,0,H-.02);beam.add(chY);
+  const car=new THREE.Group();beam.add(car);
+  car.add(at(Box(.006,.1,.1,'anod','ycar'),.016,0,H-.085));wheelSet(car,.006,0,H-.085,'x',.036);car.add(motorAt(.04,0,H-.085,'motor','x'));
+  let upd,mastTop=null;
+  const lowZ=Math.min(...p.cams.map(c=>c[2]))/1000;
+  if(type==='xyz'||type==='xy'){
+    const guideZ=H-.16;
+    if(type==='xyz'){car.add(at(Box(.006,.08,.08,'anod','zguide'),.03,0,guideZ));wheelSet(car,.02,0,guideZ,'x',.028);car.add(motorAt(.054,0,guideZ,'motor','x'))}
+    const Lm=type==='xyz'?(guideZ-(lowZ+.1))+.12:1;
+    const mast=VS(.02,.02,1,'z','mast');car.add(mast);const zb=Box(.0015,.006,1,'belt','belt');car.add(zb);
+    const cable=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,1,6),Mt(0x222222));cable.rotation.x=Math.PI/2;cable.userData.part='podcable';car.add(cable);
+    const pod=new THREE.Group();car.add(pod);
+    pod.add(at(Box(.06,.06,.006,'anod','pod'),0,0,.095));for(const sx of[-1,1])for(const sy of[-1,1])pod.add(at(Cyl(.0035,.003,'steel','pod',8),sx*.022,sy*.022,.0995));
+    pod.add(at(Box(.02,.04,.038,'servo','servo'),0,0,.072));pod.add(at(Cyl(.012,.004,'white','servo',20),0,0,.051));
+    pod.add(at(Box(.05,.074,.004,'violet','pod'),0,0,.047));for(const s of[-1,1])pod.add(at(Box(.032,.004,.067,'violet','pod'),0,s*.035,.0135));
+    pod.add(at(Box(.003,.065,.03,'pcbg','pizero'),-.03,0,.03));pod.add(at(Box(.003,.012,.012,'dark','pizero'),-.0325,.02,.036));
+    const head=new THREE.Group();pod.add(head);
+    head.add(at(Box(.02,.02,.04,'servo','servo'),0,.05,0));const hn=Cyl(.009,.003,'white','servo',16);hn.rotation.x=0;head.add(at(hn,0,.039,0));
+    const cm=new THREE.Group();head.add(cm);
+    const X=(o)=>{o.rotation.set(0,0,Math.PI/2);return o};
+    cm.add(at(Box(.0016,.038,.038,'pcbg','cam'),-.006,0,0));for(const sy of[-1,1])for(const sz of[-1,1])cm.add(at(X(Cyl(.0016,.003,'gold','cam',8)),-.0052,sy*.0145,sz*.0145));
+    cm.add(at(Box(.009,.036,.036,'dark','cam'),-.001,0,0));
+    cm.add(at(X(Cyl(.0155,.006,'steel','lens',24)),.006,0,0));cm.add(at(X(Cyl(.0145,.03,'satin','lens',24)),.024,0,0));
+    cm.add(at(X(Cyl(.0155,.005,'steel','lens',24)),.016,0,0));cm.add(at(X(Cyl(.0155,.004,'steel','lens',24)),.03,0,0));cm.add(at(X(Cyl(.0115,.002,'glass','lens',24)),.0395,0,0));
+    const rg=P(new THREE.TorusGeometry(.024,.0035,8,32),'pcbg','ring');rg.rotation.y=Math.PI/2;cm.add(at(rg,.036,0,0));
+    for(let k=0;k<24;k++){const a=2*Math.PI*k/24;cm.add(at(Box(.002,.0035,.0035,'led','ring'),.0388,.024*Math.cos(a),.024*Math.sin(a)))}
+    upd=(C,dir)=>{beam.position.x=C[0];car.position.y=C[1];chX.scale.x=Math.max(.05,Math.abs(C[0]-L/2)+.02);chX.position.x=(C[0]+L/2)/2-beam.position.x*0;
+      chX.position.x=(C[0]+L/2)/2;chY.scale.x=Math.max(.05,C[1]);chY.position.y=C[1]/2;
+      const bot=C[2]+.1;let len,cz;
+      if(type==='xyz'){len=Lm;cz=bot+len/2;mastTop=bot+len}else{len=Math.max(.02,guideZ-bot);cz=bot+len/2;mastTop=null}
+      mast.scale.z=len;mast.position.set(0,0,cz);zb.scale.z=len;zb.position.set(.012,0,cz);
+      const cl=Math.max(.02,(H-.1)-bot);cable.scale.y=cl;cable.position.set(-.02,.02,bot+cl/2);
+      pod.position.set(0,0,C[2]+.0);const v=new THREE.Vector3(dir[0],dir[1],dir[2]).normalize();
+      pod.rotation.set(0,0,Math.atan2(v.y,v.x));head.rotation.set(0,-Math.asin(Math.max(-1,Math.min(1,v.z))),0);cm.position.set(.0,0,0)}}
+  else if(type==='comb'){
+    const levels=[...new Set(p.cams.map(c=>c[2]))].sort((a,b)=>a-b).map(z=>z/1000);const lo=levels[0];
+    const mast=Box(.02,.02,1,'alu','mast');car.add(mast);const cams=[];
+    for(const z of levels)for(const s of[1,-1]){const c=new THREE.Group();c.add(Box(.012,.038,.038,'pcb','cam'));const ln=P(new THREE.CylinderGeometry(.015,.015,.03,16),'lens','lens');ln.rotation.z=Math.PI/2;c.add(at(ln,.022,0,0));
+      car.add(at(c,0,0,z));cams.push([c,s])}
+    upd=(C,dir)=>{beam.position.x=C[0];car.position.y=C[1];const top=H-.1;mast.scale.z=top-lo+.05;mast.position.set(0,0,(top+lo-.05)/2);
+      chX.scale.x=Math.max(.05,Math.abs(C[0]-L/2)+.02);chX.position.x=(C[0]+L/2)/2;chY.scale.x=Math.max(.05,C[1]);chY.position.y=C[1]/2;
+      const ax=Math.abs(dir[0])>Math.abs(dir[1])?0:Math.PI/2;for(const[c,s]of cams)c.rotation.set(0,.27,ax+(s<0?Math.PI:0))}}
+  else{ // bar
+    beam.remove(car);const z0=Math.max(...p.cams.map(c=>c[2]))/1000;
+    for(const y of[.05,W-.05])beam.add(at(Box(.02,.02,H-z0,'alu','mast'),0,y,(H+z0)/2));beam.add(at(Box(.04,W-.1,.04,'alu','ybeam'),0,W/2,z0+.03));
+    const ys=[...new Set(p.cams.map(c=>c[1]))];ys.forEach(y=>{const c=new THREE.Group();c.add(Box(.038,.038,.012,'pcb','cam'));const ln=P(new THREE.CylinderGeometry(.015,.015,.03,16),'lens','lens');ln.rotation.x=Math.PI/2;c.add(at(ln,0,0,-.02));beam.add(at(c,0,y/1000,z0))});
+    upd=C=>{beam.position.x=C[0];chX.scale.x=Math.max(.05,Math.abs(C[0]-L/2)+.02);chX.position.x=(C[0]+L/2)/2;chY.visible=false}}
+  return{g,upd,top:()=>mastTop}}
+
+// ---------------- state
+const S={surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
+let world=null,leafMesh=null,rig=null,pathLine=null,marker=null,colmapGrp=null;
+const cache={},meshCache={};
+const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
+const unb64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+const fmt=(v,u='')=>v==null?'–':(typeof v==='number'?(Number.isInteger(v)?v:v.toFixed(1)):v)+u;
+
+function sceneKey(){return `${$('sp').value}_${$('sz').value}_n${$('nn').value}`}
+function groupCenter(d){const P=d.pots;const cx=P.reduce((a,p)=>a+p[0],0)/P.length/1000,cy=P.reduce((a,p)=>a+p[1],0)/P.length/1000;
+  let r=0;for(const p of P)r=Math.max(r,Math.hypot(p[0]/1000-cx,p[1]/1000-cy));return{cx,cy,r:r+.3}}
+
+async function loadScene(){
+  const key=sceneKey();if(key===S.key)return false;
+  const d=cache[key]||(cache[key]=await getJSON(`data/bench_${key}.json`));
+  let m=meshCache[key];if(!m){const j=await getJSON(`data/mesh_${key}.json`);
+    const v=unb64(j.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setIndex(new THREE.BufferAttribute(unb64(j.f,Uint16Array),1));
+    geo.computeVertexNormals();geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.length),3));m=meshCache[key]={geo,nn:unb64(j.nn,Uint16Array)}}
+  const prev=S.d?groupCenter(S.d):null;
+  S.d=d;S.key=key;
+  if(world)scene.remove(world);world=new THREE.Group();scene.add(world);
+  const[L,W,H]=d.frame;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(L+1.2,W+1.2),new THREE.MeshStandardMaterial({color:new THREE.Color(css('--soft')),roughness:1}));floor.position.set(L/2,W/2,-.001);world.add(floor);
+  for(const p of d.pots){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,d.soil,28),new THREE.MeshStandardMaterial({color:0x34373b,roughness:.8}));pot.rotation.x=Math.PI/2;pot.position.set(p[0]/1000,p[1]/1000,d.soil/2);world.add(pot);
+    const soil=new THREE.Mesh(new THREE.CircleGeometry(.105,28),new THREE.MeshStandardMaterial({color:0x5a4330,roughness:1}));soil.position.set(p[0]/1000,p[1]/1000,d.soil-.006);world.add(soil)}
+  lay(world,0);S.frameObj=lay(frameModel(L,W,H),4);world.add(S.frameObj);
+  leafMesh=new THREE.Mesh(m.geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,side:THREE.DoubleSide}));lay(leafMesh,1);world.add(leafMesh);
+  // keep the view direction; re-centre on the new pot group
+  const c=groupCenter(d);
+  if(prev){const off=camA.position.clone().sub(ctl.target);const k=c.r/prev.r;ctl.target.set(c.cx,c.cy,.6);camA.position.copy(ctl.target).add(off.multiplyScalar(k))}
+  else{ctl.target.set(L/2,W/2,1.0);camA.position.set(L/2+2.6,W/2-3.6,2.9)}
+  ctl.update();return true}
+
+function applyPath(){
+  const d=S.d,name=$('path').value;S.name=name;const p=d.paths[name];
+  if(rig){world.remove(rig.g);rig=null}if(pathLine){world.remove(pathLine);world.remove(marker);pathLine=marker=null}
+  colourLeaves();
+  if(S.frameObj)S.frameObj.visible=RIG[name]!=='loop';
+  if(p&&p.feasible){
+    rig=makeRig(RIG[name],d,p);lay(rig.g,3);world.add(rig.g);
+    pathLine=lay(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p.cams.map(c=>new THREE.Vector3(c[0]/1000,c[1]/1000,c[2]/1000))),new THREE.LineBasicMaterial({color:new THREE.Color(css('--cam')),transparent:true,opacity:.4})),3);world.add(pathLine);
+    marker=lay(new THREE.Mesh(new THREE.SphereGeometry(.014,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(css('--cam'))})),3);world.add(marker);
+    $('scrub').max=p.cams.length-1;S.i=Math.min(S.i,p.cams.length-1)}
+  layers();placeStop();stats();parts();highlight(S.sel)}
+
+function colourLeaves(){
+  const d=S.d,m=meshCache[S.key],p=d.paths[S.name],C=m.geo.attributes.color;
+  const leaf=new THREE.Color(0x5f8a46),good=new THREE.Color(css('--good')),miss=new THREE.Color(css('--miss')),grey=new THREE.Color(0x8a8f88);
+  const on=$('lCov').checked&&p&&p.feasible;
+  for(let i=0;i<m.nn.length;i++){const c=!on?(p&&!p.feasible?grey:leaf):((d.mask[m.nn[i]]>>p.k)&1?good:miss);C.setXYZ(i,c.r,c.g,c.b)}C.needsUpdate=true;
+  $('legend').innerHTML=(on?`<span><i class="dot" style="background:var(--good)"></i>predicted &lt;2 mm</span><span><i class="dot" style="background:var(--miss)"></i>predicted missed</span>`:'')+
+   `<span><i class="dot" style="background:var(--cam)"></i>camera</span>`+(S.mode==='colmap'&&S.recD?`<span>right: COLMAP ${$('lRcol').checked?'in photo colour':'error <span style="color:#1a9850">0</span>→<span style="color:#b0402a">3+ mm</span>'}</span>`:'')}
+
+function layers(){
+  if(rig)rig.g.visible=$('lRig').checked;if(pathLine)pathLine.visible=$('lPath').checked;if(marker)marker.visible=$('lPath').checked||!$('lRig').checked}
+
+function placeStop(){
+  const p=S.d&&S.d.paths[S.name];if(!p||!p.feasible){$('readout').innerHTML=p?`<b>${NAMES[S.name]}</b> cannot run on this scene${p.why?': '+p.why:''}.`:`<b>${NAMES[S.name]||S.name}</b>: 3D view of this path is not exported yet (numbers are in the table above).`;return}
+  const i=S.i,c=p.cams[i],dd=p.dirs[i];const C=[c[0]/1000,c[1]/1000,c[2]/1000],D=[dd[0]/100,dd[1]/100,dd[2]/100];
+  if(rig)rig.upd(C,D);if(marker)marker.position.set(...C);
+  const v=new THREE.Vector3(...D).normalize();camG.position.set(...C);camG.up.set(...(Math.abs(v.z)>.95?[0,1,0]:[0,0,1]));camG.lookAt(C[0]+v.x,C[1]+v.y,C[2]+v.z);
+  $('scrub').value=i;
+  const zs=[...new Set(p.cams.map(c=>c[2]))].sort((a,b)=>a-b),lv=zs.indexOf(c[2])+1;
+  const pan=Math.round((Math.atan2(v.y,v.x)*180/Math.PI+360)%360),tilt=Math.round(Math.asin(v.z)*180/Math.PI);
+  const top=rig&&rig.top();
+  $('readout').innerHTML=`stop <b>${i+1}</b>/${p.cams.length} · height <b>${C[2].toFixed(2)} m</b> (level ${lv} of ${zs.length}) · pan ${pan}° tilt ${tilt}°`+(top?` · mast top <b style="color:${top>S.d.frame[2]?'var(--miss)':'inherit'}">${top.toFixed(2)} m</b>`:'')}
+
+// ---------------- COLMAP layer
+async function buildColmap(){
+  if(colmapGrp){scene.remove(colmapGrp);colmapGrp=null}S.recD=null;
+  const runs=S.full.filter(f=>`${f.species}_${f.size}_n${f.n}`===S.key);
+  const run=runs.find(f=>f.strategy===S.name)||runs[0];S.run=run;
+  realCard(run);
+  if(!run){return}
+  const D=S.recon[run.tag]||(S.recon[run.tag]=await getJSON(`data/recon_${run.tag}.json`));
+  if(S.run!==run)return;S.recD=D;
+  colmapGrp=new THREE.Group();
+  // 3D surface (dense MVS mesh) when it exists for this run; points otherwise
+  let SF=S.surf[run.tag];if(SF===undefined){try{SF=await getJSON(`data/surface_${run.tag}_day0.json`)}catch(e){SF=null}S.surf[run.tag]=SF;realCard(run)}
+  if(S.run!==run)return;
+  const wantSurf=$('lRsurf').value==='surface'&&SF;$('lRsurf').querySelector('[value=surface]').textContent=SF?'3D surface':'3D surface (not built yet)';
+  if(wantSurf){
+    if(!SF.geo){const v=unb64(SF.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(unb64(SF.f,Uint32Array),1));g.computeVertexNormals();
+      g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.length),3));SF.geo=g;SF.cc=unb64(SF.c,Uint8Array);SF.ee=unb64(SF.e,Uint8Array)}
+    const C=SF.geo.attributes.color,photo=$('lRcol').checked;
+    const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
+    for(let i=0;i<SF.ee.length;i++){const c=photo?[SF.cc[3*i]/255,SF.cc[3*i+1]/255,SF.cc[3*i+2]/255]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
+    colmapGrp.add(new THREE.Mesh(SF.geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
+  }
+  const n=wantSurf?0:D.xyz.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);const photo=$('lRcol').checked;
+  const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
+  for(let i=0;i<n;i++){pos[3*i]=D.xyz[3*i]/1000;pos[3*i+1]=D.xyz[3*i+1]/1000;pos[3*i+2]=D.xyz[3*i+2]/1000;
+    const c=photo?[D.rgb[3*i]/255,D.rgb[3*i+1]/255,D.rgb[3*i+2]/255]:ec(D.err[i]/10);col[3*i]=c[0];col[3*i+1]=c[1];col[3*i+2]=c[2]}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  colmapGrp.add(new THREE.Points(g,new THREE.PointsMaterial({size:.006,vertexColors:true})));
+  if($('lRcam').checked){const ok=[],bad=[];for(let i=0;i<D.cam_gt.length;i+=3){const d=Math.hypot(D.cam_est[i]-D.cam_gt[i],D.cam_est[i+1]-D.cam_gt[i+1],D.cam_est[i+2]-D.cam_gt[i+2]);(d<50?ok:bad).push(D.cam_gt[i]/1000,D.cam_gt[i+1]/1000,D.cam_gt[i+2]/1000)}
+    for(const[a,c]of[[ok,css('--cam')],[bad,css('--bad')]]){const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(a,3));colmapGrp.add(new THREE.Points(gg,new THREE.PointsMaterial({size:.02,color:new THREE.Color(c)})))}}
+  $('lGrow').disabled=true;$('lGrow').checked=false;$('growNote').hidden=!!D.growth;
+  if(D.growth&&$('lGrow').checked){const s=D.growth.src,a=[],b=[],k=4;
+    for(let i=0;i<s.length;i+=3){const o=[s[i]/1000,s[i+1]/1000,s[i+2]/1000];a.push(...o,o[0]+k*D.growth.pred[i]/1000,o[1]+k*D.growth.pred[i+1]/1000,o[2]+k*D.growth.pred[i+2]/1000);b.push(...o,o[0]+k*D.growth.true[i]/1000,o[1]+k*D.growth.true[i+1]/1000,o[2]+k*D.growth.true[i+2]/1000)}
+    for(const[q,c]of[[a,0x7b3294],[b,0x444444]]){const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(q,3));colmapGrp.add(new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:c})))}}
+  lay(colmapGrp,2);scene.add(colmapGrp);colourLeaves()}
+
+function realCard(run){ovSig='';
+  if(!run){const done=S.full.map(f=>`<button type="button" data-go="${f.tag}">${NAMES[f.strategy]||f.strategy} · ${f.species} ×${f.n}</button>`).join(' ');
+    $('realBody').innerHTML=`<span>No COLMAP run for this scene yet. Done so far:</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${done||'<span>none</span>'}</div>`;return}
+  const e=run.day0,g=run.growth,sm=S.surf[run.tag]&&S.surf[run.tag].metrics;
+  $('realBody').innerHTML=`<dl class="kv"><dt>Path</dt><dd>${NAMES[run.strategy]}${run.strategy!==S.name?' <span class="note">(the only run for this scene)</span>':''}</dd>
+    <dt>Photos registered</dt><dd>${e.images_registered}</dd><dt>Leaf point error</dt><dd>${e.plant_point_err_mm?`median ${e.plant_point_err_mm.median} mm, 90% under ${e.plant_point_err_mm.p90} mm`:'–'}</dd>
+    <dt>Sparse points</dt><dd>${e.surface_within_5mm_pct}% of the true surface within 5 mm</dd>${sm?`
+    <dt><b>3D surface</b></dt><dd><b>${sm.completeness.whole_plant.within_5mm}%</b> of the plant within 5 mm (${sm.completeness.stems?`stems ${sm.completeness.stems.within_5mm}%, `:''}base ${sm.completeness.base?sm.completeness.base.within_5mm:'–'}%) · ${sm.precision_pct.at_5mm}% of the mesh is real plant · F-score ${sm.fscore.at_5mm}</dd>`:''}
+    <dt>Cameras misplaced</dt><dd>${e.cameras_off} of ${e.images_registered.split('/')[0].trim()} (over 5 cm off)</dd></dl>`}
+
+// ---------------- stats and tables
+function stats(){
+  const sp=$('sp').value,sz=$('sz').value,n=+$('nn').value,name=S.name;
+  const r=S.all.find(r=>r.species===sp&&r.size===sz&&r.n===n&&!r.tight&&r.strategy===name),ok=r&&r.feasible;
+  $('mCov').textContent=ok?r.cov.toFixed(1)+'%':'–';$('mBase').textContent=ok?r.cov_base.toFixed(1)+'%':'–';$('mWorst').textContent=ok?fmt(r.cov_worst_plant,'%'):'–';
+  $('mPh').textContent=ok?r.photos:'–';$('mScan').textContent=ok?fmt(r.scan_min,' min'):'–';$('mCost').textContent=ok?'$'+r.cost_usd.toLocaleString():'–';
+  $('mMach').textContent=(MACH[name]||'')+(r&&!r.feasible?` Cannot run here: ${r.why}.`:'')+(r?'':' Model numbers are not computed for this path on this scene; the real COLMAP result is on the right.');
+  const rows=S.all.filter(r=>r.species===sp&&r.size===sz&&r.n===n&&!r.tight&&r.strategy!=='turntable_booth').sort((a,b)=>(b.feasible?b.cov:-1)-(a.feasible?a.cov:-1));
+  $('cmp').tBodies[0].innerHTML=rows.map(r=>`<tr tabindex="0" class="click ${r.strategy===name?'sel':''}" data-s="${r.strategy}">`+(r.feasible?
+    `<td>${NAMES[r.strategy]}</td><td><i class="bar" style="width:${r.cov*.5}px"></i>${r.cov.toFixed(1)}%</td><td>${r.cov_base.toFixed(1)}%</td><td>${fmt(r.cov_worst_plant,'%')}</td><td>${r.photos}</td><td>${fmt(r.scan_min,' min')}</td><td>$${r.cost_usd.toLocaleString()}</td><td>${r.build_h} h</td>`:
+    `<td>${NAMES[r.strategy]}</td><td class="na" colspan="7">cannot run: ${r.why}</td>`)+'</tr>').join('')}
+
+// ---------------- part images: each part rendered on its own from the 3D model (no retailer photos)
+const THUMB={};
+function makeThumbs(){
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(240,180);
+  const cam=new THREE.PerspectiveCamera(28,240/180,.001,10);cam.up.set(0,0,1);cam.layers.enableAll();
+  const byPart={};scene.traverse(o=>{if(o.isMesh&&o.userData.part){(byPart[o.userData.part]=byPart[o.userData.part]||[]).push(o)}});
+  if(Object.keys(byPart).length<20){r.dispose();return}           // rig not built yet: try again on the next parts() call
+  const c=new THREE.Vector3(),b=new THREE.Box3();
+  for(const[id,ms]of Object.entries(byPart)){
+    ms[0].updateWorldMatrix(true,false);const a=new THREE.Box3().setFromObject(ms[0]).getCenter(new THREE.Vector3());
+    const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x8a8f88,1.0));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(2,-3,4);s.add(dl);
+    b.makeEmpty();
+    for(const m of ms){const bb=new THREE.Box3().setFromObject(m);bb.getCenter(c);if(c.distanceTo(a)>.09&&m!==ms[0])continue;
+      const k=new THREE.Mesh(m.geometry,m.material);k.matrixAutoUpdate=false;k.matrix.copy(m.matrixWorld);k.layers.enableAll();s.add(k);b.union(bb)}
+    const ctr=b.getCenter(new THREE.Vector3()),sz=Math.min(.26,Math.max(.035,b.getSize(new THREE.Vector3()).length()));
+    if(b.getSize(new THREE.Vector3()).length()>.26)ctr.copy(a);
+    const dir=new THREE.Vector3(1,-1.3,.85).normalize();cam.position.copy(ctr).addScaledVector(dir,sz*1.9);cam.lookAt(ctr);
+    r.render(s,cam);THUMB[id]=r.domElement.toDataURL('image/png')}
+  r.dispose();THUMB.done=true}
+
+function parts(){
+  if(!THUMB.done)try{makeThumbs()}catch(e){THUMB.done=true}
+  if(!THUMB.done)setTimeout(()=>{if(!THUMB.done){try{makeThumbs()}catch(e){THUMB.done=true}if(THUMB.done)parts()}},800);
+  let tot=0,h='';
+  for(const[grp,list]of curParts()){h+=`<tr class="grp"><td colspan="7">${grp}</td></tr>`;
+    for(const[id,name,spec,q,each]of list){const t=q*each;tot+=t;const bu=BUY[name];h+=`<tr tabindex="0" class="click ${S.sel===id?'sel':''}" data-p="${id}"><td class="th">${THUMB[id]?`<img src="${THUMB[id]}" alt="${name}" width="64" height="48">`:''}</td><td class="l">${name}</td><td class="l">${spec}</td><td>${q}</td><td>$${each}</td><td>$${t.toFixed(0)}</td><td class="l">${bu?`<a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]}</a>`:''}</td></tr>`}}
+  $('ptab').tBodies[0].innerHTML=h;if($('partsH'))$('partsH').textContent=RIG[S.name]==='loop'?'Hardware':'Hardware · XYZ camera gantry';$('ptab').tFoot.innerHTML=`<tr><td></td><td class="l" colspan="4"><b>Total (estimate)</b></td><td><b>$${Math.round(tot).toLocaleString()}</b></td><td></td></tr>`}
+
+function partInfo(id){
+  const items=[];for(const[grp,list]of curParts())for(const it of list)if(it[0]===id)items.push([grp,...it]);
+  if(!items.length){$('partBody').innerHTML='<span>Click any part of the rig, or a row in the parts list below.</span>';return}
+  $('partBody').innerHTML=items.map(([grp,_,name,spec,q,each,why])=>{const bu=BUY[name];return `<div style="margin-bottom:6px">${THUMB[id]?`<img class="pimg" src="${THUMB[id]}" alt="${name}, rendered from the 3D model">`:''}<b>${name}</b> <span class="note">· ${grp}</span><dl class="kv"><dt>Spec</dt><dd>${spec||'–'}</dd><dt>Qty</dt><dd>${q} × $${each} = $${(q*each).toFixed(0)} (est.)</dd><dt>Role</dt><dd>${why}</dd>${bu?`<dt>Order</dt><dd><a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]==='Official page'?'Official product page':'Find on Amazon'}</a></dd>`:''}</dl></div>`}).join('')}
+
+function highlight(id){
+  S.sel=id;const hi=new THREE.Color(css('--hi'));
+  scene.traverse(o=>{if(!(o.isMesh&&o.userData.part&&o.material.emissive))return;const m=o.material;
+    if(!m.userData.base)m.userData.base={e:m.emissive.getHex(),i:m.emissiveIntensity};
+    if(o.userData.part===id){m.emissive.copy(hi);m.emissiveIntensity=.65}else{m.emissive.setHex(m.userData.base.e);m.emissiveIntensity=m.userData.base.i}});
+  for(const tr of $('ptab').tBodies[0].rows)tr.classList.toggle('sel',tr.dataset.p===id);partInfo(id)}
+
+// ---------------- rendering: one canvas, one or two viewports
+function vp(){const w=cv.clientWidth,h=cv.clientHeight,split=S.mode!=='model',stack=w<640;
+  if(!split)return{w,h,A:[0,0,w,h],B:null,stack};
+  return stack?{w,h,A:[0,h/2,w,h/2],B:[0,0,w,h/2],stack}:{w,h,A:[0,0,w/2,h],B:[w/2,0,w/2,h],stack}}
+let ovSig='';
+function overlay(v){
+  const sig=[S.mode,!!S.run,S.run&&S.run.tag,v.stack,!!v.B].join('|');if(sig===ovSig)return;ovSig=sig;$('stage').classList.toggle('split',!!v.B&&!v.stack);
+  const s=v.B&&v.stack,R=$('capR'),Dv=$('div'),M=$('rmsg');
+  $('capL').textContent=S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction';
+  R.hidden=!v.B;Dv.hidden=!v.B;
+  if(v.B){R.textContent=S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view · Pi HQ + 6 mm`;
+    R.style.left=s?'10px':`calc(50% + 10px)`;R.style.top=s?'calc(50% + 10px)':'10px';
+    Object.assign(Dv.style,s?{left:0,right:0,top:'50%',height:'1px',width:'auto',bottom:'auto'}:{top:0,bottom:0,left:'50%',width:'1px',height:'auto',right:'auto'})}
+  const need=S.mode==='colmap'&&!S.run;M.hidden=!need;
+  if(need){Object.assign(M.style,s?{left:0,right:0,top:'50%',bottom:0}:{left:'50%',right:0,top:0,bottom:0});
+    M.innerHTML=`<span>No COLMAP run for this scene yet.</span><span>Runs finished: ${S.full.map(f=>`<button type="button" data-go="${f.tag}">${f.species} ${f.size}, ${f.n} plants</button>`).join(' ')||'none'}</span>`}}
+let lastSize='';
+function frame(t){
+  requestAnimationFrame(frame);
+  const w=cv.clientWidth,h=cv.clientHeight;if(w+'x'+h!==lastSize){renderer.setSize(w,h,false);lastSize=w+'x'+h}
+  const p=S.d&&S.d.paths[S.name];
+  if(p&&p.feasible&&S.play){S.acc+=(t-(S.last||t))*(+$('speed').value);if(S.acc>140){const k=Math.floor(S.acc/140);S.acc-=k*140;S.i=(S.i+k)%p.cams.length;placeStop()}}
+  S.last=t;ctl.update();
+  const v=vp();overlay(v);
+  renderer.setScissorTest(true);renderer.setClearColor(0x000000,0);
+  const draw=(r,cam,aspect)=>{renderer.setViewport(...r);renderer.setScissor(...r);if(aspect){cam.aspect=r[2]/r[3];cam.updateProjectionMatrix()}renderer.render(scene,cam)};
+  draw(v.A,camA,true);
+  if(v.B){
+    if(S.mode==='colmap'){camB.position.copy(camA.position);camB.quaternion.copy(camA.quaternion);camB.fov=camA.fov;if(S.run)draw(v.B,camB,true);else{renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear()}}
+    else if(p&&p.feasible){const[x,y,bw,bh]=v.B;let cw=bw,ch=bw/CAM_ASPECT;if(ch>bh){ch=bh;cw=bh*CAM_ASPECT}  // letterbox to the sensor's 4:3
+      renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear();draw([x+(bw-cw)/2,y+(bh-ch)/2,cw,ch],camG,false)}}
+  renderer.setScissorTest(false)}
+
+// ---------------- picking parts (left/model viewport only)
+const ray=new THREE.Raycaster();if(ray.layers&&ray.layers.enableAll)ray.layers.enableAll();let down=null;
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;down=null;
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,v=vp();const[ax,ay,aw,ah]=v.A;const yb=r.height-y;  // viewport origin is bottom-left
+  if(x<ax||x>ax+aw||yb<ay||yb>ay+ah)return;
+  ray.setFromCamera({x:(x-ax)/aw*2-1,y:(yb-ay)/ah*2-1},camA);
+  const objs=[];scene.traverse(o=>{if(o.isMesh&&o.userData.part&&o.visible){let vis=true,q=o;while(q){if(!q.visible)vis=false;q=q.parent}if(vis)objs.push(o)}});
+  const hit=ray.intersectObjects(objs,false)[0];highlight(hit?hit.object.userData.part:null)});
+
+// ---------------- controls
+async function onScene(){try{await loadScene()}catch(e){$('readout').textContent='Could not load this scene.';return}applyPath();await buildColmap()}
+['sp','sz','nn'].forEach(id=>$(id).addEventListener('change',onScene));
+$('path').addEventListener('change',async()=>{applyPath();await buildColmap()});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',async()=>{document.querySelectorAll('#sceneSeg [data-go]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.go===b.dataset.go));const[sp,sz,nn,pa]=b.dataset.go.split(',');$('sp').value=sp;$('sz').value=sz;$('nn').value=nn;
+  document.getElementById('viewer').scrollIntoView({behavior:'smooth'});try{await loadScene()}catch(e){return}$('path').value=pa;applyPath();await buildColmap()}));
+
+document.querySelectorAll('.seg button[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));colourLeaves()}));
+$('lCov').addEventListener('change',colourLeaves);['lRig','lPath'].forEach(id=>$(id).addEventListener('change',layers));
+['lRcol','lRcam','lGrow','lRsurf'].forEach(id=>$(id).addEventListener('change',buildColmap));
+$('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'});
+$('scrub').addEventListener('input',e=>{S.i=+e.target.value;S.play=false;$('play').textContent='Play';placeStop()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-go]');if(!b)return;const f=S.full.find(f=>f.tag===b.dataset.go);if(!f)return;
+  $('sp').value=f.species;$('sz').value=f.size;$('nn').value=String(f.n);$('path').value=f.strategy;await onScene()});
+const rowGo=e=>{const tr=e.target.closest('tr[data-s]');if(!tr)return;$('path').value=tr.dataset.s;$('path').dispatchEvent(new Event('change'))};
+$('cmp').addEventListener('click',rowGo);$('cmp').addEventListener('keydown',e=>{if(e.key==='Enter')rowGo(e)});
+const partGo=e=>{const tr=e.target.closest('tr[data-p]');if(!tr)return;
+  $('lRig').checked=true;layers();highlight(tr.dataset.p);$('viewer').scrollIntoView({behavior:'smooth',block:'start'})};
+$('ptab').addEventListener('click',partGo);$('ptab').addEventListener('keydown',e=>{if(e.key==='Enter')partGo(e)});
+
+// ---------------- charts + earlier screen
+function barChart(el,groups,series,title){
+  const W=560,H=230,l=40,b=36,t=26,cw=(W-l-10)/groups.length,bw=Math.min(26,(cw-14)/series.length);const y=v=>t+(H-t-b)*(1-v/100);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}"><text x="${l}" y="14">${title}</text>`;
+  for(const v of[0,25,50,75,100])s+=`<line x1="${l}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  groups.forEach((g,i)=>{const x0=l+i*cw+(cw-bw*series.length)/2;series.forEach((se,j)=>{const v=se.vals[i];s+=`<rect x="${x0+j*bw}" y="${y(v)}" width="${bw-3}" height="${y(0)-y(v)}" fill="${se.color}"><title>${se.name}: ${v.toFixed(1)}%</title></rect>`});
+    s+=`<text x="${l+i*cw+cw/2}" y="${H-14}" text-anchor="middle">${g}</text>`});
+  s+=`</svg><div class="note" style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px">${series.map(se=>`<span><i class="dot" style="background:${se.color}"></i>${se.name}</span>`).join('')}</div>`;el.innerHTML=s}
+function charts(){const A=S.all;const sps=['maize','rice','tomato','lettuce'];const m=(sp,st,k)=>{const r=A.filter(r=>r.species===sp&&r.strategy===st);return r.reduce((a,r)=>a+(r.feasible?r[k]:0),0)/Math.max(1,r.length)};
+  barChart($('zchart'),sps,[{name:'Overhead only, leaf',color:'var(--muted)',vals:sps.map(s=>m(s,'overhead_grid','cov'))},{name:'Overhead only, base',color:'var(--line)',vals:sps.map(s=>m(s,'overhead_grid','cov_base'))},
+    {name:'Z ring, leaf',color:'var(--accent)',vals:sps.map(s=>m(s,'perimeter_z5','cov'))},{name:'Z ring, base',color:'var(--good)',vals:sps.map(s=>m(s,'perimeter_z5','cov_base'))}],'Leaf and base coverage by crop (%)');
+  const ns=[1,4,9,20];const mn=(n,st)=>{const r=A.filter(r=>r.n===n&&r.strategy===st&&r.species!=='lettuce');return r.reduce((a,r)=>a+(r.feasible?r.cov:0),0)/Math.max(1,r.length)};
+  barChart($('pathchart'),ns.map(n=>n+' plants'),[{name:'Overhead grid',color:'var(--muted)',vals:ns.map(n=>mn(n,'overhead_grid'))},{name:'Gaps, 4 heights',color:'var(--cam)',vals:ns.map(n=>mn(n,'lanes_z4_4dir'))},
+    {name:'Z ring, 5 heights',color:'var(--accent)',vals:ns.map(n=>mn(n,'perimeter_z5'))},{name:'Fixed mast',color:'var(--miss)',vals:ns.map(n=>mn(n,'comb4_perimeter'))}],'Leaf coverage vs number of plants (maize, rice, tomato; %)')}
+let SCREENS=null;
+function screensTable(){if(!SCREENS)return;const rows=(SCREENS.B||SCREENS.A||[]).filter(r=>r.setting===$('setting').value&&(!$('sens').value||r.sensor===$('sens').value));
+  rows.sort((a,b)=>(+b.works_pct)-(+a.works_pct)||(+a.cost_usd)-(+b.cost_usd));const sn=s=>(SCREENS.sensors[s]||{}).name||s;
+  $('stab').tBodies[0].innerHTML=rows.slice(0,60).map(r=>`<tr><td>${r.name}</td><td class="l">${sn(r.sensor)}</td><td><i class="bar" style="width:${(+r.works_pct)*.5}px"></i>${(+r.works_pct).toFixed(0)}%</td><td>${(+r.cov_mean).toFixed(1)}%</td><td>${r.err_med_mm?(+r.err_med_mm).toFixed(2)+' mm':'–'}</td><td>${r.cost_usd?'$'+(+r.cost_usd).toLocaleString():'–'}</td><td>${r.build_h?r.build_h+' h':'–'}</td><td>${r.scan_s?r.scan_s+' s':'–'}</td></tr>`).join('')}
+['setting','sens'].forEach(id=>$(id).addEventListener('change',screensTable));
+
+// ---------------- combinations explorer
+const DES_ORDER=['Floor loop rail + camera column','XYZ gantry','XY gantry','XY gantry + fixed-camera mast','Camera bar (1 axis)','Turntable booth'];
+const desCol=d=>`var(--s${DES_ORDER.indexOf(d)+1})`;
+const SEN_NAME={picam3:'Pi Camera 3',pihq_6mm:'Pi HQ + 6 mm',pihq_12mm:'Pi HQ + 12 mm',pigs_6mm:'Pi Global Shutter + 6 mm',arducam64:'Arducam 64 MP',industrial12:'Industrial 12 MP',gemini335:'Orbbec Gemini 335 (depth)',d405:'RealSense D405 (depth)',femtobolt:'Femto Bolt (ToF)'};
+let CMB=null;
+function drawCombos(){
+  if(!CMB)return;const fs=$('fSen').value,fd=$('fDes').value,fp=$('fPar').checked;
+  const all=CMB.combos.filter(c=>c.cost!=null&&!/loop/.test(c.strategy||'')&&!/loop/i.test(c.design||'')),rows=all.filter(c=>(!fs||c.sensor===fs)&&(!fd||c.design===fd)&&(!fp||c.pareto));
+  const W=880,H=360,l=52,r=16,t=16,b=42;const xs=all.map(c=>c.cost),x0=Math.max(300,Math.min(...xs)*.9),x1=Math.max(...xs)*1.05;
+  const X=v=>l+(Math.log(v)-Math.log(x0))/(Math.log(x1)-Math.log(x0))*(W-l-r),Y=v=>t+(H-t-b)*(1-v/100);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="3D score vs parts cost for every sensor, path and design">`;
+  for(const v of[0,25,50,75,100])s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const v of[500,1000,2000,5000,10000,20000])if(v>=x0&&v<=x1)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H-b}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H-b+16}" text-anchor="middle">$${v>=1000?v/1000+'k':v}</text>`;
+  s+=`<text x="${l}" y="${H-6}">parts cost (log scale) →</text><text x="12" y="${t+4}" transform="rotate(-90 12 ${t+4})" text-anchor="end">3D score</text>`;
+  rows.forEach((c,i)=>{const cx=X(c.cost),cy=Y(c.score),w=c.winner;
+    s+=`<g class="pt" data-i="${CMB.combos.indexOf(c)}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="12" fill="transparent"/>`+
+      (w?`<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="var(--ink)" stroke-width="2"/>`:'')+
+      `<circle cx="${cx}" cy="${cy}" r="${c.pareto?6:4.5}" fill="${desCol(c.design)}" stroke="var(--panel)" stroke-width="2" opacity="${c.complete?1:.45}"/></g>`});
+  const wc=rows.find(c=>c.winner);if(wc)s+=`<text x="${X(wc.cost)+14}" y="${Y(wc.score)-10}" style="fill:var(--ink);font-weight:500">best: ${wc.design}</text>`;
+  s+='</svg>';const sc=$('scat');sc.querySelector('svg')?.remove();sc.insertAdjacentHTML('beforeend',s);
+  $('cmbKey').innerHTML=DES_ORDER.filter(d=>all.some(c=>c.design===d)).map(d=>`<span><i class="dot" style="background:${desCol(d)}"></i>${d}</span>`).join('')+`<span>larger dot = Pareto front · ring = best by rule · faded = sweep still running for that combo</span>`;
+  const fmtc=v=>v==null?'–':'$'+Math.round(v).toLocaleString();
+  $('cmbTab').tBodies[0].innerHTML=rows.map(c=>`<tr class="click ${c.winner?'sel':''}" data-i="${CMB.combos.indexOf(c)}"><td class="l"><i class="dot" style="background:${desCol(c.design)}"></i>${c.design}</td><td class="l">${NAMES[c.strategy]||c.strategy}</td><td class="l">${SEN_NAME[c.sensor]||c.sensor}</td>
+    <td><b>${c.score.toFixed(1)}</b>${c.pareto?' ◆':''}</td><td>${c.leaf}%</td><td>${c.base}%</td><td>${c.stem==null?'–':c.stem+'%'}</td><td>${c.works_no_lettuce??'–'}%</td><td>${c.by_crop.lettuce??'–'}%</td><td>${fmtc(c.cost)}</td><td>${c.moving??'–'}</td><td>${c.build_h??'–'} h</td><td>${c.scan_min==null?"–":Math.round(c.scan_min*10)/10} min</td><td>${c.photos==null?"–":Math.round(c.photos)}</td><td>${c.scenes}/56</td></tr>`).join('');
+}
+function showTip(e){const g=e.target.closest('.pt');const tp=$('tip');if(!g){tp.hidden=true;return}const c=CMB.combos[+g.dataset.i];
+  tp.innerHTML=`<b>${c.design}</b><br>${NAMES[c.strategy]||c.strategy} · ${SEN_NAME[c.sensor]||c.sensor}<br>3D score ${c.score} · leaf ${c.leaf}% · base ${c.base}%<br>$${Math.round(c.cost).toLocaleString()} · ${c.moving} moving parts · ${c.scenes}/56 scenes`;
+  const b=$('scat').getBoundingClientRect();tp.hidden=false;tp.style.left=Math.min(e.clientX-b.left+12,b.width-270)+'px';tp.style.top=(e.clientY-b.top+12)+'px'}
+function pickCombo(i){const c=CMB.combos[i];if(!c)return;if($('path').querySelector(`option[value="${c.strategy}"]`)){$('path').value=c.strategy;$('path').dispatchEvent(new Event('change'))}$('viewer').scrollIntoView({behavior:'smooth'})}
+$('scat').addEventListener('mousemove',showTip);$('scat').addEventListener('mouseleave',()=>$('tip').hidden=true);
+$('scat').addEventListener('click',e=>{const g=e.target.closest('.pt');if(g)pickCombo(+g.dataset.i)});
+$('cmbTab').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(tr)pickCombo(+tr.dataset.i)});
+['fSen','fDes','fPar'].forEach(id=>$(id).addEventListener('change',drawCombos));
+async function loadCombos(){
+  try{CMB=await getJSON('data/combos.json?'+Date.now())}catch(e){$('cmbProg').textContent='Sweep results not exported yet.';return}
+  const sens=[...new Set(CMB.combos.map(c=>c.sensor))],des=DES_ORDER.filter(d=>CMB.combos.some(c=>c.design===d));
+  $('fSen').innerHTML='<option value="">All sensors</option>'+sens.map(s=>`<option value="${s}">${SEN_NAME[s]||s}</option>`).join('');
+  $('fDes').innerHTML='<option value="">All designs</option>'+des.map(d=>`<option>${d}</option>`).join('');
+  const done=CMB.combos.filter(c=>c.complete).length;
+  $('cmbProg').textContent=`${CMB.combos.length} combinations so far (${done} complete over all 56 scenes) · ${CMB.sensors_swept.length} of 9 sensors started · 13 sampling paths · 6 hardware designs. The sweep keeps running; this page is republished as results land.`;
+  const w=(CMB.winner&&!/loop/.test(CMB.winner.strategy||''))?CMB.winner:null;if(!w&&$('winCard'))$('winCard').style.display='none';$('winBody').innerHTML=w?`<b class="t" style="font:600 19px var(--display)">${w.design} · ${NAMES[w.strategy]||w.strategy} · ${SEN_NAME[w.sensor]||w.sensor}</b>
+    <dl class="kv" style="margin-top:6px"><dt>3D score</dt><dd>${w.score} (leaf ${w.leaf}%, base ${w.base}%, stems ${w.stem==null?'not scored yet':w.stem+'%'}, lettuce ${w.by_crop.lettuce??'–'}%)</dd><dt>Works</dt><dd>${w.works_no_lettuce}% of non-lettuce scenes reach 80% leaf coverage</dd>
+    <dt>Cost</dt><dd>$${Math.round(w.cost).toLocaleString()} parts (estimate) · ${w.moving} moving parts · ~${w.build_h} h to build</dd><dt>Scan</dt><dd>${Math.round(w.scan_min*10)/10} min · ${Math.round(w.photos)} photos</dd></dl>
+    <span class="note">Provisional: model prediction until this combination has its own real COLMAP run.</span>`:'No complete combination yet.';
+  $('cmbRule').textContent=CMB.rule;drawCombos()}
+
+// ---------------- boot
+(async()=>{
+  $('path').innerHTML=Object.keys(RIG).map(k=>`<option value="${k}">${NAMES[k]}</option>`).join('');$('path').value='perimeter_z5';
+  try{S.all=await getJSON('data/bench_all.json')}catch(e){}
+  try{S.full=await getJSON('data/fullsim.json')}catch(e){S.full=[]}
+  const f0=S.full[0];if(f0){const e=f0.day0;
+    if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
+  parts();charts();requestAnimationFrame(frame);loadCombos();await onScene();
+  try{SCREENS=await getJSON('data/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
+    $('sens').innerHTML='<option value="">All sensors</option>'+ss.map(s=>`<option value="${s}">${(SCREENS.sensors[s]||{}).name||s}</option>`).join('');screensTable()}catch(e){}
+})();
+</script>
