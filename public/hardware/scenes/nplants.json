@@ -1,0 +1,239 @@
+{
+ "path": "perimeter_z5",
+ "rows": [
+  {
+   "species": "tomato",
+   "n": 1,
+   "model": {
+    "cov": 100.0,
+    "cov_base": 100.0,
+    "worst": 100.0,
+    "photos": 333,
+    "scan_min": 8.1
+   },
+   "real": null
+  },
+  {
+   "species": "tomato",
+   "n": 4,
+   "model": {
+    "cov": 100.0,
+    "cov_base": 99.9,
+    "worst": 99.8,
+    "photos": 473,
+    "scan_min": 11.4
+   },
+   "real": {
+    "photos": 473,
+    "sparse5": 79.1,
+    "sparse10": 95.1,
+    "point_err": 0.18,
+    "dense5": 99.3,
+    "surf_compl5": 92.4,
+    "surf_prec5": 92.4,
+    "surf_f5": 92.4,
+    "surf_acc": 0.44,
+    "surf_base5": 89.3,
+    "per_plant": 118.2
+   }
+  },
+  {
+   "species": "tomato",
+   "n": 9,
+   "model": {
+    "cov": 99.7,
+    "cov_base": 99.2,
+    "worst": 98.3,
+    "photos": 487,
+    "scan_min": 12.6
+   },
+   "real": null
+  },
+  {
+   "species": "tomato",
+   "n": 20,
+   "model": {
+    "cov": 92.9,
+    "cov_base": 84.8,
+    "worst": 90.3,
+    "photos": 363,
+    "scan_min": 8.6
+   },
+   "real": null
+  },
+  {
+   "species": "maize",
+   "n": 1,
+   "model": {
+    "cov": 99.9,
+    "cov_base": 99.6,
+    "worst": 99.9,
+    "photos": 443,
+    "scan_min": 10.8
+   },
+   "real": null
+  },
+  {
+   "species": "maize",
+   "n": 4,
+   "model": {
+    "cov": 99.9,
+    "cov_base": 99.8,
+    "worst": 99.7,
+    "photos": 542,
+    "scan_min": 13.3
+   },
+   "real": {
+    "photos": 542,
+    "sparse5": 86.9,
+    "sparse10": 99.0,
+    "point_err": 0.64,
+    "per_plant": 135.5
+   }
+  },
+  {
+   "species": "maize",
+   "n": 9,
+   "model": {
+    "cov": 99.8,
+    "cov_base": 99.5,
+    "worst": 99.6,
+    "photos": 519,
+    "scan_min": 13.2
+   },
+   "real": {
+    "photos": 519,
+    "sparse5": 60.5,
+    "sparse10": 89.9,
+    "point_err": 0.26,
+    "dense5": 97.1,
+    "surf_compl5": 84.1,
+    "surf_prec5": 92.1,
+    "surf_f5": 87.9,
+    "surf_acc": 0.55,
+    "surf_base5": 82.6,
+    "per_plant": 57.7
+   }
+  },
+  {
+   "species": "maize",
+   "n": 20,
+   "model": {
+    "cov": 97.1,
+    "cov_base": 94.9,
+    "worst": 93.1,
+    "photos": 428,
+    "scan_min": 11.9
+   },
+   "real": null
+  },
+  {
+   "species": "lettuce",
+   "n": 1,
+   "model": {
+    "cov": 48.5,
+    "cov_base": 48.5,
+    "worst": 48.5,
+    "photos": 132,
+    "scan_min": 3.1
+   },
+   "real": null
+  },
+  {
+   "species": "lettuce",
+   "n": 4,
+   "model": {
+    "cov": 50.3,
+    "cov_base": 47.3,
+    "worst": 48.8,
+    "photos": 238,
+    "scan_min": 5.6
+   },
+   "real": {
+    "photos": 238,
+    "sparse5": 72.6,
+    "sparse10": 91.2,
+    "point_err": 0.14,
+    "dense5": 75.9,
+    "surf_compl5": 69.0,
+    "surf_prec5": 97.4,
+    "surf_f5": 80.8,
+    "surf_acc": 0.4,
+    "surf_base5": 85.4,
+    "per_plant": 59.5
+   }
+  },
+  {
+   "species": "lettuce",
+   "n": 9,
+   "model": {
+    "cov": 44.5,
+    "cov_base": 39.7,
+    "worst": 40.1,
+    "photos": 335,
+    "scan_min": 8.0
+   },
+   "real": null
+  },
+  {
+   "species": "lettuce",
+   "n": 20,
+   "model": {
+    "cov": 42.3,
+    "cov_base": 35.4,
+    "worst": 33.7,
+    "photos": 504,
+    "scan_min": 12.0
+   },
+   "real": null
+  },
+  {
+   "species": "rice",
+   "n": 1,
+   "model": {
+    "cov": 100.0,
+    "cov_base": 100.0,
+    "worst": 100.0,
+    "photos": 406,
+    "scan_min": 9.7
+   },
+   "real": null
+  },
+  {
+   "species": "rice",
+   "n": 4,
+   "model": {
+    "cov": 100.0,
+    "cov_base": 100.0,
+    "worst": 100.0,
+    "photos": 471,
+    "scan_min": 11.5
+   },
+   "real": null
+  },
+  {
+   "species": "rice",
+   "n": 9,
+   "model": {
+    "cov": 100.0,
+    "cov_base": 100.0,
+    "worst": 100.0,
+    "photos": 497,
+    "scan_min": 12.6
+   },
+   "real": null
+  },
+  {
+   "species": "rice",
+   "n": 20,
+   "model": {
+    "cov": 98.2,
+    "cov_base": 94.4,
+    "worst": 95.5,
+    "photos": 325,
+    "scan_min": 10.3
+   },
+   "real": null
+  }
+ ]
+}

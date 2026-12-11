@@ -136,10 +136,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 <section id="viewer">
   <h2>Rig viewer</h2>
   <div class="toolbar">
-    <div class="seg" role="group" aria-label="Scene" id="sceneSeg"><button type="button" aria-pressed="true" data-go="tomato,medium,4,perimeter_z5">Tomato ×4</button><button type="button" aria-pressed="false" data-go="maize,medium,9,perimeter_z5">Maize ×9</button><button type="button" aria-pressed="false" data-go="lettuce,medium,4,perimeter_z5">Lettuce ×4</button></div><span class="note" style="align-self:center">Camera path: ring at 5 heights + overhead · these three scenes have full dense 3D surfaces</span><div hidden><label for="sp">Crop<select id="sp"><option value="tomato">Tomato</option><option value="maize">Maize</option><option value="rice">Rice</option><option value="lettuce">Lettuce</option></select></label>
-    <label for="sz">Plant size<select id="sz"><option value="medium">Medium</option><option value="large">Large</option></select></label>
-    <label for="nn">Plants<select id="nn"><option>1</option><option selected>4</option><option>9</option><option>20</option></select></label>
-    <label for="path">Camera path<select id="path"></select></label></div>
+    <div class="seg" role="group" aria-label="Scene" id="sceneSeg"><button type="button" aria-pressed="true" data-go="tomato,medium,4,perimeter_z5">Tomato ×4</button><button type="button" aria-pressed="false" data-go="maize,medium,9,perimeter_z5">Maize ×9</button><button type="button" aria-pressed="false" data-go="lettuce,medium,4,perimeter_z5">Lettuce ×4</button></div><span class="note" style="align-self:center">Camera path: ring at 5 heights + overhead. Quick picks have full dense 3D surfaces; other crop × plant counts show the model until their real run lands.</span><label for="sp">Crop<select id="sp"><option value="tomato">Tomato</option><option value="maize">Maize</option><option value="rice">Rice</option><option value="lettuce">Lettuce</option></select></label><label for="nn">Plants per scan<select id="nn"><option>1</option><option selected>4</option><option>9</option><option>20</option></select></label><div hidden><label for="sz">Plant size<select id="sz"><option value="medium">Medium</option><option value="large">Large</option></select></label><label for="path">Camera path<select id="path"></select></label></div>
     <div class="fld"><span>View</span><div class="seg" role="group" aria-label="View mode">
       <button type="button" data-mode="model" aria-pressed="false">Model</button>
       <button type="button" data-mode="colmap" aria-pressed="true">Model | Real COLMAP</button>
@@ -181,9 +178,18 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
   </div>
 </section>
 
+
+<section id="nplants">
+  <h2>Does it get harder with more plants?</h2>
+  <p class="note">Same rig, same camera path (ring at 5 heights + overhead), 1 to 20 potted plants. Dashed: the coverage model's prediction. Solid: real reconstructions of simulated scans, scored against the true plant surface: share of the plant within 5 mm on the cleaned 3D surface (sparse COLMAP points where no surface exists yet). Real runs are added as they finish.</p>
+  <div class="chart" id="npChart" style="max-width:760px"></div>
+  <div class="tbl"><table id="npTab"><thead><tr><th class="l">Crop</th><th>Plants</th><th>Photos</th><th>Photos / plant</th><th>Model: leaf coverage</th><th>Real: sparse ≤5 mm</th><th>Real: dense ≤5 mm</th><th>Real: 3D surface ≤5 mm</th><th>Surface F-score</th><th class="l">Status</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="npRead"></p>
+</section>
+
 <section id="parts"><h2 id="partsH">Hardware</h2>
   
-  <p class="note">Quantities are for one 2.4 × 1.8 × 2.4 m frame. Prices are US estimates before tax. Raspberry Pi parts link to the official product page; other links are retailer searches for the exact spec, not checked listings. Click a row to find the part in the viewer. The path comparison uses a coarser catalogue estimate ($1,116 for this design).</p>
+  <p class="note">Quantities are for one 2.4 × 1.8 × 2.4 m frame. Prices are US estimates before tax. Links go to a vendor product page where one was checked to load on Dec 10, 2026 (Raspberry Pi, Rat Rig, StepperOnline, BIQU, SparkFun); the rest are Amazon searches for the exact spec, not checked listings. Click a row to find the part in the viewer. The path comparison uses a coarser catalogue estimate ($1,116 for this design).</p>
   <div class="tbl"><table id="ptab"><thead><tr><th></th><th class="l">Part</th><th class="l">Spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </section>
 
@@ -344,7 +350,7 @@ const LOOP_PARTS=[
   ['pi5','Raspberry Pi 5 (4 GB)','with SD card and power supply',1,90,'Runs the scan, collects photos, runs COLMAP or uploads them.'],
   ['estop','Emergency stop','latching, 22 mm',1,10,'Cuts motor power.'],
   ['wiring','Wiring, connectors, fasteners','',1,40,'Trigger bus, power runs, T-nuts and screws.']]]];
-const BUY={"Raspberry Pi HQ Camera": ["https://www.raspberrypi.com/products/raspberry-pi-high-quality-camera/", "Official page"], "Raspberry Pi Zero 2 W": ["https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", "Official page"], "Raspberry Pi 5": ["https://www.raspberrypi.com/products/raspberry-pi-5/", "Official page"], "2040 V-slot aluminium profile": ["https://www.amazon.com/s?k=2040+V-slot+aluminum+extrusion", "Search"], "Corner cube + angle gussets": ["https://www.amazon.com/s?k=2040+aluminum+extrusion+corner+bracket+gusset", "Search"], "Levelling foot": ["https://www.amazon.com/s?k=M8+leveling+foot+swivel", "Search"], "T-nuts and M5 screws": ["https://www.amazon.com/s?k=M5+T-nut+V-slot+kit", "Search"], "NEMA17 stepper motor": ["https://www.amazon.com/s?k=NEMA17+stepper+motor+59Ncm", "Search"], "GT2 timing belt": ["https://www.amazon.com/s?k=GT2+timing+belt+6mm+10m", "Search"], "GT2 20-tooth pulley": ["https://www.amazon.com/s?k=GT2+20+tooth+pulley+5mm+bore", "Search"], "GT2 idler pulley": ["https://www.amazon.com/s?k=GT2+idler+pulley+toothless+5mm+bore", "Search"], "V-wheel kit": ["https://www.amazon.com/s?k=V-slot+solid+V+wheel+kit+eccentric+spacer", "Search"], "Gantry plate": ["https://www.amazon.com/s?k=V-slot+gantry+plate+2040", "Search"], "Limit switch": ["https://www.amazon.com/s?k=micro+limit+switch+3D+printer+endstop", "Search"], "Cable chain": ["https://www.amazon.com/s?k=cable+drag+chain+10x15mm", "Search"], "Z guide plate": ["https://www.amazon.com/s?k=V-slot+2020+gantry+plate+4+wheel", "Search"], "2020 V-slot aluminium profile": ["https://www.amazon.com/s?k=2020+V-slot+aluminum+extrusion+2m", "Search"], "Metal-gear servo": ["https://www.amazon.com/s?k=DS3218+270+degree+servo+20kg", "Search"], "6 mm lens": ["https://www.amazon.com/s?k=Raspberry+Pi+6mm+CS+mount+wide+angle+lens", "Search"], "LED ring flash": ["https://www.amazon.com/s?k=12V+LED+ring+light+24+LED", "Search"], "3D-printed pod and brackets": ["https://www.amazon.com/s?k=PETG+filament+1kg", "Search"], "Flexible pod cable": ["https://www.amazon.com/s?k=4+core+flexible+cable+22AWG", "Search"], "Controller board": ["https://www.amazon.com/s?k=MKS+DLC32+FluidNC+ESP32", "Search"], "Stepper drivers": ["https://www.amazon.com/s?k=TMC2209+stepper+driver", "Search"], "Power supply": ["https://www.amazon.com/s?k=24V+10A+power+supply+Mean+Well", "Search"], "Emergency stop button": ["https://www.amazon.com/s?k=22mm+emergency+stop+button+latching", "Search"], "Enclosure, wiring, connectors": ["https://www.amazon.com/s?k=electronics+enclosure+DIN+rail+terminal+block", "Search"]};
+const BUY={"Raspberry Pi HQ Camera": ["https://www.raspberrypi.com/products/raspberry-pi-high-quality-camera/", "Raspberry Pi"], "Raspberry Pi Zero 2 W": ["https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", "Raspberry Pi"], "Raspberry Pi 5": ["https://www.raspberrypi.com/products/raspberry-pi-5/", "Raspberry Pi"], "2040 V-slot aluminium profile": ["https://www.amazon.com/s?k=2040+V-slot+aluminum+extrusion", "Amazon search"], "Corner cube + angle gussets": ["https://ratrig.com/products/openbuilds-three-way-cube-corner-connector-v-slot", "Rat Rig"], "Levelling foot": ["https://www.amazon.com/s?k=M8+leveling+foot+swivel", "Amazon search"], "T-nuts and M5 screws": ["https://ratrig.com/products/spring-loaded-tee-nuts-1-unit", "Rat Rig"], "NEMA17 stepper motor": ["https://www.omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-connector-17hs19-2004s1", "StepperOnline"], "GT2 timing belt": ["https://www.amazon.com/s?k=GT2+timing+belt+6mm+10m", "Amazon search"], "GT2 20-tooth pulley": ["https://www.amazon.com/s?k=GT2+20+tooth+pulley+5mm+bore", "Amazon search"], "GT2 idler pulley": ["https://ratrig.com/products/openbuilds-idler-pulley-kit", "Rat Rig"], "V-wheel kit": ["https://ratrig.com/products/solid-v-wheel-kit", "Rat Rig"], "Gantry plate": ["https://www.amazon.com/s?k=V-slot+gantry+plate+2040", "Amazon search"], "Limit switch": ["https://www.amazon.com/s?k=micro+limit+switch+3D+printer+endstop", "Amazon search"], "Cable chain": ["https://www.amazon.com/s?k=cable+drag+chain+10x15mm", "Amazon search"], "Z guide plate": ["https://www.amazon.com/s?k=V-slot+2020+gantry+plate+4+wheel", "Amazon search"], "2020 V-slot aluminium profile": ["https://ratrig.com/products/v-slot-2020-standard", "Rat Rig"], "Metal-gear servo": ["https://www.amazon.com/s?k=DS3218+270+degree+servo+20kg", "Amazon search"], "6 mm lens": ["https://www.sparkfun.com/raspberry-pi-hq-camera-lens-6mm-wide-angle.html", "SparkFun"], "LED ring flash": ["https://www.amazon.com/s?k=12V+LED+ring+light+24+LED", "Amazon search"], "3D-printed pod and brackets": ["https://www.amazon.com/s?k=PETG+filament+1kg", "Amazon search"], "Flexible pod cable": ["https://www.amazon.com/s?k=4+core+flexible+cable+22AWG", "Amazon search"], "Controller board": ["https://www.amazon.com/s?k=MKS+DLC32+FluidNC+ESP32", "Amazon search"], "Stepper drivers": ["https://biqu.equipment/products/btt-tmc2209-stepper-driver", "BIQU (BTT)"], "Power supply": ["https://www.amazon.com/s?k=24V+10A+power+supply+Mean+Well", "Amazon search"], "Emergency stop button": ["https://www.amazon.com/s?k=22mm+emergency+stop+button+latching", "Amazon search"], "Enclosure, wiring, connectors": ["https://www.amazon.com/s?k=electronics+enclosure+DIN+rail+terminal+block", "Amazon search"]};
 const curParts=()=>RIG[S.name]==='loop'?LOOP_PARTS:PARTS;
 // ---------------- three.js: one renderer, one scene, two viewports
 const cv=$('cv');const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -685,7 +691,7 @@ function parts(){
 function partInfo(id){
   const items=[];for(const[grp,list]of curParts())for(const it of list)if(it[0]===id)items.push([grp,...it]);
   if(!items.length){$('partBody').innerHTML='<span>Click any part of the rig, or a row in the parts list below.</span>';return}
-  $('partBody').innerHTML=items.map(([grp,_,name,spec,q,each,why])=>{const bu=BUY[name];return `<div style="margin-bottom:6px">${THUMB[id]?`<img class="pimg" src="${THUMB[id]}" alt="${name}, rendered from the 3D model">`:''}<b>${name}</b> <span class="note">· ${grp}</span><dl class="kv"><dt>Spec</dt><dd>${spec||'–'}</dd><dt>Qty</dt><dd>${q} × $${each} = $${(q*each).toFixed(0)} (est.)</dd><dt>Role</dt><dd>${why}</dd>${bu?`<dt>Order</dt><dd><a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]==='Official page'?'Official product page':'Find on Amazon'}</a></dd>`:''}</dl></div>`}).join('')}
+  $('partBody').innerHTML=items.map(([grp,_,name,spec,q,each,why])=>{const bu=BUY[name];return `<div style="margin-bottom:6px">${THUMB[id]?`<img class="pimg" src="${THUMB[id]}" alt="${name}, rendered from the 3D model">`:''}<b>${name}</b> <span class="note">· ${grp}</span><dl class="kv"><dt>Spec</dt><dd>${spec||'–'}</dd><dt>Qty</dt><dd>${q} × $${each} = $${(q*each).toFixed(0)} (est.)</dd><dt>Role</dt><dd>${why}</dd>${bu?`<dt>Order</dt><dd><a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]==='Amazon search'?'Find on Amazon':'Buy from '+bu[1]}</a></dd>`:''}</dl></div>`}).join('')}
 
 function highlight(id){
   S.sel=id;const hi=new THREE.Color(css('--hi'));
@@ -736,6 +742,35 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
   ray.setFromCamera({x:(x-ax)/aw*2-1,y:(yb-ay)/ah*2-1},camA);
   const objs=[];scene.traverse(o=>{if(o.isMesh&&o.userData.part&&o.visible){let vis=true,q=o;while(q){if(!q.visible)vis=false;q=q.parent}if(vis)objs.push(o)}});
   const hit=ray.intersectObjects(objs,false)[0];highlight(hit?hit.object.userData.part:null)});
+
+
+// ---------------- plants per scan: model vs real
+(async()=>{let D;try{D=await getJSON('hardware/scenes/nplants.json')}catch(e){return}
+  const Q=['tomato 1','tomato 9','maize 1','lettuce 1','lettuce 9','tomato 20','maize 20','lettuce 20'];
+  const N=[1,4,9,20],crops=['tomato','maize','lettuce','rice'],col={tomato:'var(--s2)',maize:'var(--s3)',lettuce:'var(--s1)',rice:'var(--s4)'};
+  const f=v=>v==null?'–':v.toFixed?v.toFixed(1)+'%':v;
+  const realV=r=>r.real?(r.real.surf_compl5??r.real.sparse5):null;
+  let h='';for(const r of D.rows){const R=r.real||{},M=r.model||{};const st=r.real?(r.real.surf_compl5!=null?'real 3D surface':'real sparse only'):(Q.includes(r.species+' '+r.n)?'real run queued':'model only');
+    h+=`<tr><td class="l">${r.species}</td><td>${r.n}</td><td>${R.photos??M.photos??'–'}</td><td>${R.per_plant??(M.photos?(M.photos/r.n).toFixed(0):'–')}</td><td>${f(M.cov)}</td><td>${f(R.sparse5)}</td><td>${f(R.dense5)}</td><td>${f(R.surf_compl5)}</td><td>${R.surf_f5??'–'}</td><td class="l">${st}</td></tr>`}
+  $('npTab').tBodies[0].innerHTML=h;
+  // chart: x = plants (categorical), y = % within 5 mm
+  const W=760,H=300,L=46,Rm=120,T=14,B=36,xs=i=>L+(W-L-Rm)*i/(N.length-1),ys=v=>T+(H-T-B)*(1-v/100);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of plant reconstructed versus plants per scan">`;
+  for(const g of[0,25,50,75,100])s+=`<line x1="${L}" x2="${W-Rm}" y1="${ys(g)}" y2="${ys(g)}" stroke="var(--line)"/><text x="${L-6}" y="${ys(g)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${g}%</text>`;
+  N.forEach((n,i)=>s+=`<text x="${xs(i)}" y="${H-14}" text-anchor="middle" font-size="11" fill="var(--muted)">${n}</text>`);
+  s+=`<text x="${(L+W-Rm)/2}" y="${H}" text-anchor="middle" font-size="11" fill="var(--muted)">plants per scan</text>`;
+  let ly=T+10;
+  for(const c of crops){const rows=N.map(n=>D.rows.find(r=>r.species===c&&r.n===n));
+    const mp=rows.map((r,i)=>r&&r.model?[xs(i),ys(r.model.cov)]:null).filter(Boolean);
+    if(mp.length)s+=`<polyline points="${mp.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col[c]}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".7"/>`;
+    const rp=rows.map((r,i)=>r&&realV(r)!=null?[xs(i),ys(realV(r)),r.real.surf_compl5!=null]:null).filter(Boolean);
+    const rs=rp.filter(p=>p[2]);if(rs.length>1)s+=`<polyline points="${rs.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${col[c]}" stroke-width="2.5"/>`;
+    for(const p of rp)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${p[2]?col[c]:'var(--bg)'}" stroke="${col[c]}" stroke-width="2"/>`;
+    s+=`<line x1="${W-Rm+14}" x2="${W-Rm+34}" y1="${ly}" y2="${ly}" stroke="${col[c]}" stroke-width="2.5"/><text x="${W-Rm+40}" y="${ly+4}" font-size="12" fill="var(--ink)">${c}</text>`;ly+=20}
+  s+=`<text x="${W-Rm+14}" y="${ly+8}" font-size="10" fill="var(--muted)">dashed = model</text><text x="${W-Rm+14}" y="${ly+22}" font-size="10" fill="var(--muted)">● surface · ○ sparse</text></svg>`;
+  $('npChart').innerHTML=s;
+  const done=D.rows.filter(r=>r.real).length;
+  $('npRead').textContent=`Real runs so far: ${done} of ${D.rows.filter(r=>r.species!=='rice').length} crop × plant counts. What the finished runs show: what matters is photos per plant, not the number of plants as such — at a fixed stop spacing more plants means fewer photos of each (tomato ×4: 118 per plant; maize ×9: 58), and sparse coverage drops with it. Dense 3D surfaces hold up much better (maize ×9 dense 97% within 5 mm).`})();
 
 // ---------------- controls
 async function onScene(){try{await loadScene()}catch(e){$('readout').textContent='Could not load this scene.';return}applyPath();await buildColmap()}
