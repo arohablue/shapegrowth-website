@@ -113,13 +113,17 @@ h2{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em;col
 label,select,button,.toolbar,.seg button,th,td,.note,.mini{font-family:var(--mono);font-size:13px}
 td.l,th.l{font-family:var(--display)}
 .card,.panel,canvas{border-radius:2px}
-#critique,#combos,#critique~details,#critique~section,#critique~div{display:none!important}
+#critique,#combos,#critique~details,#critique~section:not(#assemble),#critique~div{display:none!important}
 td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);border-radius:2px}
 .pimg{display:block;width:100%;max-width:240px;background:var(--soft);border-radius:2px;margin-bottom:8px}
 .embed body{padding-block:8px 24px}.embed .off,.embed .bridge{display:none}
 .scan .off,.scan .bridge,.scan #viewer>h2,.scan #viewer .toolbar,.scan #viewer .panels,.scan #viewer~*,.scan .legend,.scan #speed{display:none!important}
 .scan .wrap{gap:0}.scan body{padding:0}
 .flash{position:absolute;pointer-events:none;background:#fff;opacity:0;transition:opacity .35s ease-out}.flash.on{opacity:.55;transition:none}
+.asm .off,.asm .bridge,.asm #viewer>h2,.asm #viewer .toolbar,.asm #viewer .panels,.asm #viewer .timeline,.asm #viewer~*,.asm .legend,.asm .cap,.asm .hint,.asm .divider{display:none!important}
+.asm body{padding:0}.asm .wrap{max-width:none;gap:0}.asm .stage{height:100vh!important;border:0}
+#asmCap{position:absolute;left:24px;bottom:22px;right:24px;font-family:var(--display);color:var(--ink);pointer-events:none}
+#asmCap b{display:block;font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}#asmCap span{display:block;font-size:26px;margin:4px 0}#asmCap i{font:400 15px var(--body);font-style:normal;color:var(--muted)}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -194,9 +198,9 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 </section>
 
 <section id="paths">
-  <h2>Dense 3D reconstructions</h2>
-  <p class="note">Every path below ran through the full pipeline: rendered photos, then COLMAP from the gantry's known poses. Share of the true plant surface within 5 mm. "View in 3D" loads the run in the viewer above.</p>
-  <div class="tbl"><table><thead><tr><th class="l">Camera path</th><th class="l">Scene</th><th>Photos</th><th>Within 5 mm</th><th>Within 10 mm</th><th class="l">Note</th><th></th></tr></thead><tbody><tr><td class="l"><b>Ring at 5 heights + overhead</b></td><td class="l">tomato ×4</td><td>473</td><td><b>79.1%</b></td><td>95.1%</td><td class="l">best; 3D surface F-score 92.4</td><td><button class="go" data-go="tomato,medium,4,perimeter_z5">View in 3D</button></td></tr><tr><td class="l">Ring at 5 heights + overhead</td><td class="l">maize ×9</td><td>519</td><td>60.5%</td><td>89.9%</td><td class="l">58 photos per plant; surface F-score 87.9</td><td><button class="go" data-go="maize,medium,9,perimeter_z5">View in 3D</button></td></tr><tr><td class="l">Ring at 5 heights + overhead</td><td class="l">lettuce ×4</td><td>238</td><td>72.6%</td><td>91.2%</td><td class="l">surface F-score 80.8</td><td><button class="go" data-go="lettuce,medium,4,perimeter_z5">View in 3D</button></td></tr></tbody></table></div>
+  <h2>Real 3D reconstructions, every gantry run</h2>
+  <p class="note">Every run below went through the full pipeline on simulated photos: COLMAP from the gantry's known camera positions (sparse), OpenMVS dense points, then a cleaned 3D surface, each scored against the true plant: share of the plant within 5 mm. Runs still processing show "–". "View in 3D" loads the run in the viewer above.</p>
+  <div class="tbl"><table id="runTab"><thead><tr><th class="l">Camera path</th><th class="l">Scene</th><th>Photos</th><th>Photos / plant</th><th>Sparse ≤5 mm</th><th>Dense ≤5 mm</th><th>3D surface ≤5 mm</th><th>Surface F-score</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="sensors">
@@ -206,6 +210,16 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 </section>
 
 
+
+
+<section id="assemble">
+  <h2>How to assemble</h2>
+  <p class="note">Step by step, in build order, rendered from the same 3D model as the viewer above: each step drops its parts into place and names them with quantities. A design rendering of the rig; it has not been built yet. <a class="buy" href="hardware.html?assemble=1" target="_blank" rel="noopener">Play the assembly live in 3D</a></p>
+  <video controls playsinline preload="metadata" poster="hardware/assembly_poster.jpg" style="width:100%;max-width:1100px;display:block;border:1px solid var(--line);background:var(--panel)">
+    <source src="hardware/assembly.mp4" type="video/mp4">
+  </video>
+  <ol id="asmSteps" class="note" style="max-width:1100px;padding-left:20px;line-height:1.6"></ol>
+</section>
 
 <section id="critique">
   <h2>Self-critique: what this study can and cannot tell you</h2>
@@ -409,7 +423,7 @@ function wheelSet(g,cx,cy,cz,axis,span){for(const s of[-1,1])for(const t of[-1,1
 
 // static frame (layer 0)
 function frameModel(L,W,H){
-  const g=new THREE.Group();
+  const g=new THREE.Group();g.userData.g='frame';
   for(const[x,y]of[[0,0],[L,0],[0,W],[L,W]]){g.add(at(VS(.04,.02,H-.07,'z','upright'),x,y,(H-.07)/2+.03));
     g.add(at(Cyl(.03,.006,'dark','foot',24),x,y,.012));g.add(at(Cyl(.006,.022,'steel','foot',12),x,y,.022));
     g.add(at(Box(.044,.044,.044,'dark','corner'),x,y,H-.02));
@@ -475,7 +489,7 @@ function makeLoop(d,p){
   return{g,upd,top:()=>null}}
 function makeRig(type,d,p){
   if(type==='loop')return makeLoop(d,p);
-  const[L,W,H]=d.frame;const g=new THREE.Group();const beam=new THREE.Group();g.add(beam);
+  const[L,W,H]=d.frame;const g=new THREE.Group();g.userData.g='rig';const beam=new THREE.Group();beam.userData.g='beam';g.add(beam);
   for(const y of[0,W]){const s=y?1:-1;beam.add(at(Box(.127,.006,.088,'anod','xplate'),0,y+s*.03,H-.045));
     for(const du of[-1,1])for(const dv of[-1,1])beam.add(at(Cyl(.0028,.007,'steel','xplate',6),du*.046,y+s*.034,H-.045+dv*.032));
     wheelSet(beam,0,y+s*.021,H-.02,'y',.045);beam.add(motorAt(0,y+s*.05,H-.06,'motor',y?'-y':'y'))}
@@ -484,7 +498,7 @@ function makeRig(type,d,p){
   beam.add(at(Box(.012,.008,.02,'red','endstop'),0,.06,H-.1));
   const chX=at(chainLinks(30),0,W+.05,H+.044);g.add(chX);           // moving upper run of X chain
   const chY=chainLinks(30);chY.rotation.z=Math.PI/2;at(chY,-.03,0,H-.02);beam.add(chY);
-  const car=new THREE.Group();beam.add(car);
+  const car=new THREE.Group();car.userData.g='car';beam.add(car);
   car.add(at(Box(.006,.1,.1,'anod','ycar'),.016,0,H-.085));wheelSet(car,.006,0,H-.085,'x',.036);car.add(motorAt(.04,0,H-.085,'motor','x'));
   let upd,mastTop=null;
   const lowZ=Math.min(...p.cams.map(c=>c[2]))/1000;
@@ -494,7 +508,7 @@ function makeRig(type,d,p){
     const Lm=type==='xyz'?(guideZ-(lowZ+.1))+.12:1;
     const mast=VS(.02,.02,1,'z','mast');car.add(mast);const zb=Box(.0015,.006,1,'belt','belt');car.add(zb);
     const cable=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,1,6),Mt(0x222222));cable.rotation.x=Math.PI/2;cable.userData.part='podcable';car.add(cable);
-    const pod=new THREE.Group();car.add(pod);
+    const pod=new THREE.Group();pod.userData.g='pod';car.add(pod);
     pod.add(at(Box(.06,.06,.006,'anod','pod'),0,0,.095));for(const sx of[-1,1])for(const sy of[-1,1])pod.add(at(Cyl(.0035,.003,'steel','pod',8),sx*.022,sy*.022,.0995));
     pod.add(at(Box(.02,.04,.038,'servo','servo'),0,0,.072));pod.add(at(Cyl(.012,.004,'white','servo',20),0,0,.051));
     pod.add(at(Box(.05,.074,.004,'violet','pod'),0,0,.047));for(const s of[-1,1])pod.add(at(Box(.032,.004,.067,'violet','pod'),0,s*.035,.0135));
@@ -718,7 +732,7 @@ function overlay(v){
     M.innerHTML=`<span>No COLMAP run for this scene yet.</span><span>Runs finished: ${S.full.map(f=>`<button type="button" data-go="${f.tag}">${f.species} ${f.size}, ${f.n} plants</button>`).join(' ')||'none'}</span>`}}
 let lastSize='';
 function frame(t){
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame);if(S.assemble)return;
   const w=cv.clientWidth,h=cv.clientHeight;if(w+'x'+h!==lastSize){renderer.setSize(w,h,false);lastSize=w+'x'+h}
   const p=S.d&&S.d.paths[S.name];
   if(p&&p.feasible&&S.play){S.acc+=(t-(S.last||t))*(+$('speed').value);if(S.acc>S.stepMs){const k=Math.floor(S.acc/S.stepMs);S.acc-=k*S.stepMs;S.i=(S.i+k)%p.cams.length;placeStop()}}
@@ -743,6 +757,15 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
   const objs=[];scene.traverse(o=>{if(o.isMesh&&o.userData.part&&o.visible){let vis=true,q=o;while(q){if(!q.visible)vis=false;q=q.parent}if(vis)objs.push(o)}});
   const hit=ray.intersectObjects(objs,false)[0];highlight(hit?hit.object.userData.part:null)});
 
+
+
+// ---------------- every gantry run, built from scenes/nplants.json (updates as runs finish)
+(async()=>{let D;try{D=await getJSON('hardware/scenes/nplants.json')}catch(e){return}
+  const f=v=>v==null?'–':v.toFixed(1)+'%';
+  const rows=[...(D.runs||[])].sort((a,b)=>(b.surf_f5??-1)-(a.surf_f5??-1)||(a.n-b.n));
+  $('runTab').tBodies[0].innerHTML=rows.map(r=>`<tr><td class="l">${NAMES[r.strategy]||r.strategy}</td><td class="l">${r.species} ×${r.n}</td><td>${r.photos??'–'}</td><td>${r.photos?(r.photos/r.n).toFixed(0):'–'}</td><td>${f(r.sparse5)}</td><td>${f(r.dense5)}</td><td>${f(r.surf_compl5)}</td><td>${r.surf_f5??'–'}</td><td>${`<button class="go" data-run="${r.species},${r.size},${r.n},${r.strategy}">View in 3D</button>`}</td></tr>`).join('');
+  $('runTab').addEventListener('click',async e=>{const b=e.target.closest('[data-run]');if(!b)return;const[sp,sz,nn,pa]=b.dataset.run.split(',');$('sp').value=sp;$('sz').value=sz;$('nn').value=nn;
+    document.getElementById('viewer').scrollIntoView({behavior:'smooth'});try{await loadScene()}catch(e){return}$('path').value=pa;applyPath();await buildColmap()})})();
 
 // ---------------- plants per scan: model vs real
 (async()=>{let D;try{D=await getJSON('hardware/scenes/nplants.json')}catch(e){return}
@@ -771,6 +794,67 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
   $('npChart').innerHTML=s;
   const done=D.rows.filter(r=>r.real).length;
   $('npRead').textContent=`Real runs so far: ${done} of ${D.rows.filter(r=>r.species!=='rice').length} crop × plant counts. What the finished runs show: what matters is photos per plant, not the number of plants as such — at a fixed stop spacing more plants means fewer photos of each (tomato ×4: 118 per plant; maize ×9: 58), and sparse coverage drops with it. Dense 3D surfaces hold up much better (maize ×9 dense 97% within 5 mm).`})();
+
+
+// ---------------- assembly guide: 11 steps, each part dropped into place in build order (?assemble=1; &record=URL posts frames)
+const ASM=[
+ ['Frame posts and levelling feet','Four 2040 posts stand on levelling feet.',['upright','foot'],['frame']],
+ ['Top rectangle','Top X rails and end rails join the posts with corner cubes, gussets and M5 screws in T-nuts.',['xrail','yend','corner','fasten'],['frame']],
+ ['Belts, idlers and limit switches on the top rails','A GT2 belt is fixed along each X rail; idlers at the ends; micro switches for homing.',['belt','idler','endstop'],['frame']],
+ ['X gantry plates','A gantry plate rides each X rail on four V-wheels; a NEMA17 with a GT2 pulley on each plate drives X from both sides.',['xplate','wheel','motor','pulley'],['beam']],
+ ['Y beam','The 2040 Y beam spans the two X plates; its belt, motor and idler drive the carriage.',['ybeam','belt','idler','endstop','motor','pulley'],['beam']],
+ ['Y carriage','A gantry plate on four V-wheels rides the Y beam; its NEMA17 drives Y.',['ycar','wheel','motor','pulley'],['car']],
+ ['Z guide and sliding mast','The Z guide plate holds the 2020 mast vertical on four wheels; the Z motor and belt move it up and down.',['zguide','wheel','motor','pulley','mast','belt','podcable'],['car']],
+ ['Camera head','Pan servo, printed U-bracket and tilt servo carry the Raspberry Pi HQ camera, 6 mm lens and LED ring; a Pi Zero 2 W rides on the bracket.',['pod','servo','cam','lens','ring','pizero'],['pod']],
+ ['Electronics box','Power supply, ESP32 controller with four TMC2209 drivers, Raspberry Pi 5, terminal block and e-stop.',['ebox','psu','ctrl','drivers','pi5','estop'],['frame']],
+ ['Cable chains','Drag chains carry the motor and camera cables along X and Y.',['chain'],['frame','rig','beam']],
+ ['Ready to scan','The camera rings the plants at five heights, then passes overhead.',[],[]]];
+const STEP_S=4.2,DROP=.35;
+const grpOf=o=>{let q=o.parent;while(q){if(q.userData&&q.userData.g)return q.userData.g;q=q.parent}return null};
+function asmMeshes(){const ms=[];scene.traverse(o=>{if(o.isMesh&&o.userData.part)ms.push(o)});return ms}
+function asmPlan(){const ms=asmMeshes(),seen=new Set(),plan=ASM.map(()=>[]);
+  ASM.forEach(([,,parts,grps],i)=>{for(const m of ms){if(seen.has(m))continue;if(parts.includes(m.userData.part)&&(!grps.length||grps.includes(grpOf(m)))){plan[i].push(m);seen.add(m)}}});
+  for(const m of ms)if(!seen.has(m))plan[plan.length-2].push(m);           // anything left joins the chains step
+  for(const m of ms){m.userData.p0=m.position.clone()}return plan}
+function asmShow(plan,t){const k=Math.min(ASM.length-1,Math.floor(t/STEP_S)),u=(t-k*STEP_S)/STEP_S;
+  plan.forEach((ms,i)=>{for(const m of ms){if(i>k){m.visible=false;continue}m.visible=true;const e=i<k?1:Math.min(1,u/.45),ez=1-Math.pow(1-e,3);m.position.copy(m.userData.p0);m.position.z+=DROP*(1-ez)}});
+  // leaves only in the last step; camera frames the step's parts and turns slowly
+  if(k===ASM.length-1)camA.layers.enable(1);else camA.layers.disable(1);
+  let set=plan[k].length?plan[k]:plan.flat();const box=new THREE.Box3();set.forEach(m=>{m.updateWorldMatrix(true,false);box.expandByObject(m)});
+  // parts spread across the whole frame (both X plates, both rails): zoom into the front half so they read
+  if(k>1&&k<ASM.length-1&&box.getSize(new THREE.Vector3()).length()>1.2){const cy=box.getCenter(new THREE.Vector3()).y,wp=new THREE.Vector3();
+    const front=set.filter(m=>m.getWorldPosition(wp).y<=cy);if(front.length){set=front;box.makeEmpty();set.forEach(m=>box.expandByObject(m))}}
+  const c=box.getCenter(new THREE.Vector3()),sz=Math.max(.25,box.getSize(new THREE.Vector3()).length());
+  const big=new THREE.Box3();plan.flat().forEach(m=>big.expandByObject(m));const C=big.getCenter(new THREE.Vector3()),Sz=big.getSize(new THREE.Vector3()).length();
+  const whole=k<3||k===ASM.length-1,ctr=whole?C.clone():c.clone(),dist=whole?Sz*1.25:Math.min(Sz*.9,sz*1.7+.3);ctr.z-=whole?-.1:dist*.09;   // aim a little low: the caption bar covers the bottom fifth
+  const a=-1.25+.35*(u-.5),el=k<2||k===ASM.length-1?.5:.32;camA.position.set(ctr.x+dist*Math.cos(a)*Math.cos(el),ctr.y+dist*Math.sin(a)*Math.cos(el),ctr.z+dist*Math.sin(el));camA.lookAt(ctr);
+  const names=[...new Set(plan[k].map(m=>m.userData.part))].map(id=>{for(const[,list]of PARTS)for(const it of list)if(it[0]===id)return /profile|Gantry plate/.test(it[1])?`${it[1].replace(' aluminium profile','')} (${it[2].split(',')[0]}) ×${it[3]}`:`${it[1]} ×${it[3]}`;return null}).filter(Boolean);
+  return{k,title:ASM[k][0],text:ASM[k][1],names}}
+function asmRender(t,cap){const r=asmShow(S.asmPlan,t),w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camA.aspect=w/h;camA.updateProjectionMatrix();
+  renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,camA);
+  if(cap)cap.innerHTML=`<b>Step ${r.k+1} of ${ASM.length}</b><span>${r.title}</span><i>${r.text}${r.names.length?'<br>Parts: '+r.names.join(' · '):''}</i>`;return r}
+async function asmStart(){S.assemble=true;S.play=false;document.documentElement.classList.add('asm');await new Promise(r=>setTimeout(r,300));
+  $('lCov').checked=false;colourLeaves&&colourLeaves();if(S.pathObj)S.pathObj.visible=false;
+  {const cams=(S.d.paths[S.name]||{}).cams||[];let bi=0,by=1e9;cams.forEach((c,i)=>{if(c[2]>600&&c[2]<1100&&c[1]<by){by=c[1];bi=i}});S.i=bi;placeStop()}
+  const st=$('stage');const cap=document.createElement('div');cap.id='asmCap';st.appendChild(cap);S.asmPlan=asmPlan();
+  const rec=new URLSearchParams(location.search).get('record');
+  if(!rec){const t0=performance.now();const loop=()=>{asmRender(((performance.now()-t0)/1000)%(ASM.length*STEP_S),cap);requestAnimationFrame(loop)};loop();return}
+  // recording: fixed 30 fps, composite the 3D view and the caption into one 1280x720 frame, post each as JPEG
+  const FPS=30,NF=Math.round(ASM.length*STEP_S*FPS),out=document.createElement('canvas');out.width=1280;out.height=720;const g2=out.getContext('2d');
+  const bg=getComputedStyle(document.body).backgroundColor,ink=css('--ink'),mut=css('--muted'),acc=css('--accent');
+  const wrap=(s,x,y,maxw,lh)=>{let line='';for(const wd of s.split(' ')){const tt=line?line+' '+wd:wd;if(g2.measureText(tt).width>maxw&&line){g2.fillText(line,x,y);y+=lh;line=wd}else line=tt}g2.fillText(line,x,y);return y+lh};
+  for(let f=0;f<NF;f++){const r=asmRender(f/FPS,null);g2.fillStyle=bg;g2.fillRect(0,0,1280,720);g2.drawImage(cv,0,0,1280,720);
+    g2.fillStyle='rgba(242,240,232,.86)';g2.fillRect(0,560,1280,160);
+    g2.fillStyle=acc;g2.font='500 16px "JetBrains Mono", monospace';g2.fillText(`STEP ${r.k+1} OF ${ASM.length}`,36,594);
+    g2.fillStyle=ink;g2.font='600 30px "Inter Tight", sans-serif';g2.fillText(r.title,36,632);
+    g2.fillStyle=mut;g2.font='19px "Instrument Serif", serif';let y=wrap(r.text,36,662,1200,24);if(r.names.length){g2.font='15px "JetBrains Mono", monospace';wrap('Parts: '+r.names.join(' · '),36,y,1200,20)}
+    g2.fillStyle=mut;g2.font='13px "JetBrains Mono", monospace';g2.textAlign='right';g2.fillText('Shape Growth · camera gantry · design rendering',1244,36);g2.textAlign='left';
+    const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',.9));await fetch(`${rec}/frame/${String(f).padStart(5,'0')}`,{method:'POST',body:blob})}
+  await fetch(`${rec}/done`,{method:'POST',body:String(NF)});document.title='RECORDED '+NF}
+
+// assembly step list under the video (same steps as the animation)
+(()=>{const ol=$('asmSteps');if(!ol)return;ol.innerHTML=ASM.map(([title,text])=>`<li><b>${title}.</b> ${text}</li>`).join('')})();
+if(new URLSearchParams(location.search).has('assemble')){const iv=setInterval(()=>{if(S.d&&asmMeshes().length>200){clearInterval(iv);setTimeout(asmStart,1500)}},500)}
 
 // ---------------- controls
 async function onScene(){try{await loadScene()}catch(e){$('readout').textContent='Could not load this scene.';return}applyPath();await buildColmap()}

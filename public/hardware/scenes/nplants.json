@@ -235,5 +235,89 @@
    },
    "real": null
   }
+ ],
+ "runs": [
+  {
+   "tag": "bench__comb4_perimeter__tomato_medium_n4_known",
+   "strategy": "comb4_perimeter",
+   "species": "tomato",
+   "size": "medium",
+   "n": 4,
+   "photos": 612,
+   "sparse5": 66.0,
+   "sparse10": 87.4
+  },
+  {
+   "tag": "bench__lanes_z4_4dir__tomato_medium_n20_known",
+   "strategy": "lanes_z4_4dir",
+   "species": "tomato",
+   "size": "medium",
+   "n": 20,
+   "photos": 1182,
+   "sparse5": 29.3,
+   "sparse10": 46.6
+  },
+  {
+   "tag": "bench__overhead_grid__tomato_medium_n4_known",
+   "strategy": "overhead_grid",
+   "species": "tomato",
+   "size": "medium",
+   "n": 4,
+   "photos": 715,
+   "sparse5": 60.7,
+   "sparse10": 78.6
+  },
+  {
+   "tag": "bench__perimeter_z5__lettuce_medium_n4_known",
+   "strategy": "perimeter_z5",
+   "species": "lettuce",
+   "size": "medium",
+   "n": 4,
+   "photos": 238,
+   "sparse5": 72.6,
+   "sparse10": 91.2,
+   "dense5": 75.9,
+   "surf_compl5": 69.0,
+   "surf_f5": 80.8,
+   "surf_acc": 0.4
+  },
+  {
+   "tag": "bench__perimeter_z5__maize_medium_n4_known",
+   "strategy": "perimeter_z5",
+   "species": "maize",
+   "size": "medium",
+   "n": 4,
+   "photos": 542,
+   "sparse5": 86.9,
+   "sparse10": 99.0
+  },
+  {
+   "tag": "bench__perimeter_z5__maize_medium_n9_known",
+   "strategy": "perimeter_z5",
+   "species": "maize",
+   "size": "medium",
+   "n": 9,
+   "photos": 519,
+   "sparse5": 60.5,
+   "sparse10": 89.9,
+   "dense5": 97.1,
+   "surf_compl5": 84.1,
+   "surf_f5": 87.9,
+   "surf_acc": 0.55
+  },
+  {
+   "tag": "bench__perimeter_z5__tomato_medium_n4_known",
+   "strategy": "perimeter_z5",
+   "species": "tomato",
+   "size": "medium",
+   "n": 4,
+   "photos": 473,
+   "sparse5": 79.1,
+   "sparse10": 95.1,
+   "dense5": 99.3,
+   "surf_compl5": 92.4,
+   "surf_f5": 92.4,
+   "surf_acc": 0.44
+  }
  ]
 }
