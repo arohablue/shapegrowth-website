@@ -12,5 +12,14 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // Three HTML entries: the live page, the dev page (hardware first) and the
+    // standalone growth-field page. hardware.html is static, under public/.
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        dev: fileURLToPath(new URL('./dev.html', import.meta.url)),
+        growthfield: fileURLToPath(new URL('./growthfield.html', import.meta.url)),
+      },
+    },
   },
 })

@@ -5,7 +5,6 @@ import { StageSection } from '@/ui/StageSection'
 import { ProgressRail } from '@/ui/ProgressRail'
 import { Outro } from '@/ui/Outro'
 import { Offerings } from '@/ui/Offerings'
-import { HardwarePlayground } from '@/ui/HardwarePlayground'
 import { About } from '@/ui/About'
 import { Contact } from '@/ui/Contact'
 import { ThemeToggle } from '@/ui/ThemeToggle'
@@ -65,7 +64,7 @@ const SECTIONS: Array<{ id: StageId; align: 'left' | 'right' }> = [
   { id: 'phenotype', align: 'left' },
 ]
 
-export function App() {
+export function App({ variant = 'main' }: { variant?: 'main' | 'dev' } = {}) {
   const [showHud] = useState(hudEnabled)
   const { theme } = useTheme()
 
@@ -97,8 +96,7 @@ export function App() {
     <ProgressProvider
       trailing={
         <>
-          <Offerings />
-          <HardwarePlayground />
+          <Offerings hardwareFirst={variant === 'dev'} />
           <About />
           <Contact />
         </>

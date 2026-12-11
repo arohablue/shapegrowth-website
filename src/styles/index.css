@@ -2574,3 +2574,14 @@ body:has(.plate-view[open]) {
 }
 .hw-open a { color: var(--color-accent); text-decoration: none; }
 .hw-open a:hover { text-decoration: underline; }
+
+/* standalone growth-field page */
+.growth-page { padding-top: 2rem; }
+.growth-page__back { margin: 0 auto; max-width: 1180px; padding: 0 1.5rem; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.growth-page__back a { color: var(--color-accent); text-decoration: none; }
+/* the offering after the embedded hardware section gets the same rule and spacing as .offering + .offering */
+.hw-section + .offering {
+  margin-top: clamp(5rem, 11vh, 9rem);
+  padding-top: clamp(5rem, 11vh, 9rem);
+  border-top: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent);
+}

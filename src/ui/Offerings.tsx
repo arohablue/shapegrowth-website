@@ -6,6 +6,7 @@ import { aspectOf, aspectValue } from '@/evidence/figure'
 import { EVIDENCE_SOURCES } from '@/evidence/registry'
 import { Figure, rubricOf } from '@/ui/Figure'
 import { ResearcherView, researcherEnabled } from '@/ui/ResearcherView'
+import { HardwareScan } from '@/ui/HardwarePlayground'
 
 /**
  * Read once, at module scope, exactly as `App.tsx` reads `hudEnabled`.
@@ -107,19 +108,28 @@ const RESEARCHER_OFFERING = 'plant-growth-fields'
  * moving. The alternative was fading each of them out on approach, which is five
  * coordinated animations to solve a problem that stacking order already solves.
  */
-export function Offerings() {
+/**
+ * `hardwareFirst` (the dev page): the imaging hardware opens the evidence as 01
+ * and the two offerings below it are renumbered 02 and 03. `only` renders one
+ * offering by id with no masthead (the standalone growth-field page).
+ */
+export function Offerings({ hardwareFirst = false, only }: { hardwareFirst?: boolean; only?: string } = {}) {
+  const list = (only ? OFFERINGS.filter((x) => x.id === only) : OFFERINGS).map((x, i) =>
+    hardwareFirst ? { ...x, index: String(i + 2).padStart(2, '0') } : x,
+  )
   return (
     <section className="offerings" aria-label={OFFERINGS_COPY.title}>
       <div className="offerings__inner">
-        <header className="offerings__masthead">
+        {!only && <header className="offerings__masthead">
           <span className="eyebrow">{OFFERINGS_COPY.eyebrow}</span>
           {/* h2, matching the stage headings above it rather than opening a
               new h1 — this is a continuation of one document. */}
           <h2 className="offerings__title">{OFFERINGS_COPY.title}</h2>
           <p className="offerings__standfirst">{OFFERINGS_COPY.standfirst}</p>
-        </header>
+        </header>}
 
-        {OFFERINGS.map((offering) => (
+        {hardwareFirst && <HardwareScan />}
+        {list.map((offering) => (
           <OfferingSequence key={offering.id} offering={offering} />
         ))}
       </div>

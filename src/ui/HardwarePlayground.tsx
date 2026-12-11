@@ -13,7 +13,18 @@ import { useEffect, useRef, useState } from 'react'
  */
 const SRC = '/hardware.html?embed=1'
 
-export function HardwarePlayground() {
+export function HardwarePlayground({
+  index = '03',
+  title = 'Hardware Playground',
+  src = SRC,
+  lede = 'The camera gantry we designed to take the photographs, and the 3D reconstruction each scan gives.',
+  bridge = [
+    'A plant can only be measured where the camera has seen it.',
+    'Where the camera goes decides what the reconstruction recovers.',
+    'Every run here is a real reconstruction of a simulated scan; the rig is not built yet.',
+  ],
+  link = 'Open the playground full screen',
+}: { index?: string; title?: string; src?: string; lede?: string; bridge?: string[]; link?: string } = {}) {
   const ref = useRef<HTMLIFrameElement>(null)
   const [height, setHeight] = useState(1400)
 
@@ -28,37 +39,57 @@ export function HardwarePlayground() {
   }, [])
 
   return (
-    <section className="offerings hw-section" aria-label="Hardware Playground">
-      <div className="offerings__inner">
+    <section className="hw-section" aria-label={title}>
+      <div>
         <article id="hardware-playground" className="offering">
           <header className="offering__head">
-            <span className="offering__index">03</span>
+            <span className="offering__index">{index}</span>
             <div className="offering__headline">
-              <h3 className="offering__title">Hardware Playground</h3>
-              <p className="offering__lede">
-                The camera gantry we designed to take the photographs, and the 3D reconstruction each scan gives.
-              </p>
+              <h3 className="offering__title">{title}</h3>
+              <p className="offering__lede">{lede}</p>
             </div>
           </header>
           <p className="offering__bridge">
-            <span className="offering__bridge-line">A plant can only be measured where the camera has seen it.</span>
-            <span className="offering__bridge-line">Where the camera goes decides what the reconstruction recovers.</span>
-            <span className="offering__bridge-line">Every run here is a real reconstruction of a simulated scan; the rig is not built yet.</span>
+            {bridge.map((b) => (
+              <span key={b} className="offering__bridge-line">{b}</span>
+            ))}
           </p>
           <div className="hw-frame">
             <iframe
               ref={ref}
-              src={SRC}
+              src={src}
               title="Hardware playground: interactive camera gantry and 3D reconstructions"
               loading="lazy"
               style={{ height }}
             />
           </div>
           <p className="hw-open">
-            <a href="/hardware.html">Open the playground full screen</a>
+            <a href="/hardware.html" target="_blank" rel="noopener">{link}</a>
           </p>
         </article>
       </div>
     </section>
+  )
+}
+
+/**
+ * Offering 01 on the dev page: the gantry scanning, with the camera's own view
+ * beside it and a flash at each photograph. Specs, parts and reconstructions
+ * live on the separate playground page it links to.
+ */
+export function HardwareScan() {
+  return (
+    <HardwarePlayground
+      index="01"
+      title="Imaging Hardware"
+      src="/hardware.html?embed=1&scan=1"
+      lede="A camera gantry moves one camera around the plants and photographs them from every side."
+      bridge={[
+        'The camera rings the plants at five heights, then passes overhead.',
+        'Left: the gantry. Right: what the camera sees at each photograph.',
+        'This is a simulation of the designed rig; it is not built yet.',
+      ]}
+      link="Hardware specs, parts and reconstructions"
+    />
   )
 }

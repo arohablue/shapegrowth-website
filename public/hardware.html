@@ -117,10 +117,13 @@ td.l,th.l{font-family:var(--display)}
 td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);border-radius:2px}
 .pimg{display:block;width:100%;max-width:240px;background:var(--soft);border-radius:2px;margin-bottom:8px}
 .embed body{padding-block:8px 24px}.embed .off,.embed .bridge{display:none}
+.scan .off,.scan .bridge,.scan #viewer>h2,.scan #viewer .toolbar,.scan #viewer .panels,.scan #viewer~*,.scan .legend,.scan #speed{display:none!important}
+.scan .wrap{gap:0}.scan body{padding:0}
+.flash{position:absolute;pointer-events:none;background:#fff;opacity:0;transition:opacity .35s ease-out}.flash.on{opacity:.55;transition:none}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
-  const post=()=>parent.postMessage({hwHeight:document.documentElement.scrollHeight},location.origin);
+  const post=()=>{const w=document.querySelector('.wrap');parent.postMessage({hwHeight:Math.ceil((w?w.getBoundingClientRect().bottom:document.body.scrollHeight)+scrollY+24)},location.origin)};
   addEventListener('load',()=>{post();new ResizeObserver(post).observe(document.body)})}</script>
 <div class="wrap">
 <header class="off">
@@ -160,6 +163,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
     <div class="rmsg" id="rmsg" hidden></div>
     <div class="legend" id="legend"></div>
     <span class="hint" id="hint">drag to orbit · scroll to zoom · click a part</span>
+    <div class="flash" id="flash"></div>
   </div>
   <div class="timeline">
     <button type="button" id="play">Pause</button>
@@ -523,7 +527,8 @@ function makeRig(type,d,p){
   return{g,upd,top:()=>mastTop}}
 
 // ---------------- state
-const S={surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
+const SCAN=new URLSearchParams(location.search).has('scan');if(SCAN)document.documentElement.classList.add('scan');
+const S={stepMs:SCAN?600:140,surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
 let world=null,leafMesh=null,rig=null,pathLine=null,marker=null,colmapGrp=null;
 const cache={},meshCache={};
 const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
@@ -710,7 +715,7 @@ function frame(t){
   requestAnimationFrame(frame);
   const w=cv.clientWidth,h=cv.clientHeight;if(w+'x'+h!==lastSize){renderer.setSize(w,h,false);lastSize=w+'x'+h}
   const p=S.d&&S.d.paths[S.name];
-  if(p&&p.feasible&&S.play){S.acc+=(t-(S.last||t))*(+$('speed').value);if(S.acc>140){const k=Math.floor(S.acc/140);S.acc-=k*140;S.i=(S.i+k)%p.cams.length;placeStop()}}
+  if(p&&p.feasible&&S.play){S.acc+=(t-(S.last||t))*(+$('speed').value);if(S.acc>S.stepMs){const k=Math.floor(S.acc/S.stepMs);S.acc-=k*S.stepMs;S.i=(S.i+k)%p.cams.length;placeStop()}}
   S.last=t;ctl.update();
   const v=vp();overlay(v);
   renderer.setScissorTest(true);renderer.setClearColor(0x000000,0);
@@ -825,6 +830,13 @@ async function loadCombos(){
   try{S.full=await getJSON('hardware/scenes/fullsim.json')}catch(e){S.full=[]}
   const f0=S.full[0];if(f0){const e=f0.day0;
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
+  if(SCAN){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
+    $('sp').value=sc[0];$('nn').value=String(sc[1]);$('speed').value='1';$('lCov').checked=false;$('hint').textContent='drag to orbit · scroll to zoom';
+    S.mode='camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode==='camera'));
+    // photo flash over the camera's view at each stop (skipped when the reader prefers reduced motion)
+    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),_ps=placeStop;
+    placeStop=function(){_ps.apply(this,arguments);if(calm||!S.d)return;const v=vp();if(!v.B)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=v.B;
+      Object.assign(fl.style,{left:x+'px',top:(r.height-y-h)+'px',width:w+'px',height:h+'px'});fl.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>fl.classList.remove('on')))}}
   parts();charts();requestAnimationFrame(frame);loadCombos();await onScene();
   try{SCREENS=await getJSON('hardware/scenes/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
     $('sens').innerHTML='<option value="">All sensors</option>'+ss.map(s=>`<option value="${s}">${(SCREENS.sensors[s]||{}).name||s}</option>`).join('');screensTable()}catch(e){}
