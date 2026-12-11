@@ -59,7 +59,19 @@
     "photos": 487,
     "scan_min": 12.6
    },
-   "real": null
+   "real": {
+    "photos": 487,
+    "sparse5": 48.3,
+    "sparse10": 75.5,
+    "point_err": 0.36,
+    "dense5": 87.4,
+    "surf_compl5": 71.1,
+    "surf_prec5": 89.0,
+    "surf_f5": 79.1,
+    "surf_acc": 0.42,
+    "surf_base5": 47.6,
+    "per_plant": 54.1
+   }
   },
   {
    "species": "tomato",
@@ -344,6 +356,20 @@
    "surf_compl5": 92.4,
    "surf_f5": 92.4,
    "surf_acc": 0.44
+  },
+  {
+   "tag": "bench__perimeter_z5__tomato_medium_n9_known",
+   "strategy": "perimeter_z5",
+   "species": "tomato",
+   "size": "medium",
+   "n": 9,
+   "photos": 487,
+   "sparse5": 48.3,
+   "sparse10": 75.5,
+   "dense5": 87.4,
+   "surf_compl5": 71.1,
+   "surf_f5": 79.1,
+   "surf_acc": 0.42
   }
  ]
 }
