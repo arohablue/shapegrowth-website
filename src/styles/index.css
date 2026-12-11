@@ -2585,3 +2585,9 @@ body:has(.plate-view[open]) {
   padding-top: clamp(5rem, 11vh, 9rem);
   border-top: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent);
 }
+/* standalone growth-field page: the explore widget at full size */
+.growth-widget { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.5rem 0; }
+.growth-widget .growth-page__back { padding: 0; }
+.growth-widget__head { margin: 2rem 0 1.5rem; }
+.growth-widget__frame { height: min(80vh, 820px); border: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent); }
+.growth-widget__loading { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 1rem; }
