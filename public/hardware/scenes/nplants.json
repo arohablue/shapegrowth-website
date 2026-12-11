@@ -95,7 +95,19 @@
     "photos": 443,
     "scan_min": 10.8
    },
-   "real": null
+   "real": {
+    "photos": 443,
+    "sparse5": 97.3,
+    "sparse10": 99.9,
+    "point_err": 0.53,
+    "dense5": 100.0,
+    "surf_compl5": 86.2,
+    "surf_prec5": 88.2,
+    "surf_f5": 87.2,
+    "surf_acc": 1.43,
+    "surf_base5": 81.7,
+    "per_plant": 443.0
+   }
   },
   {
    "species": "maize",
@@ -304,6 +316,20 @@
    "surf_compl5": 69.0,
    "surf_f5": 80.8,
    "surf_acc": 0.4
+  },
+  {
+   "tag": "bench__perimeter_z5__maize_medium_n1_known",
+   "strategy": "perimeter_z5",
+   "species": "maize",
+   "size": "medium",
+   "n": 1,
+   "photos": 443,
+   "sparse5": 97.3,
+   "sparse10": 99.9,
+   "dense5": 100.0,
+   "surf_compl5": 86.2,
+   "surf_f5": 87.2,
+   "surf_acc": 1.43
   },
   {
    "tag": "bench__perimeter_z5__maize_medium_n4_known",
