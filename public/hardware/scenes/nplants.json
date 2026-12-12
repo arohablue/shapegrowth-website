@@ -4,6 +4,7 @@
   {
    "species": "tomato",
    "n": 1,
+   "spacing": 1.0,
    "model": {
     "cov": 100.0,
     "cov_base": 100.0,
@@ -23,11 +24,13 @@
     "surf_acc": 0.55,
     "surf_base5": 97.0,
     "per_plant": 333.0
-   }
+   },
+   "pitch_m": 0.45
   },
   {
    "species": "tomato",
    "n": 4,
+   "spacing": 1.0,
    "model": {
     "cov": 100.0,
     "cov_base": 99.9,
@@ -47,11 +50,13 @@
     "surf_acc": 0.44,
     "surf_base5": 89.3,
     "per_plant": 118.2
-   }
+   },
+   "pitch_m": 0.45
   },
   {
    "species": "tomato",
    "n": 9,
+   "spacing": 1.0,
    "model": {
     "cov": 99.7,
     "cov_base": 99.2,
@@ -71,11 +76,13 @@
     "surf_acc": 0.42,
     "surf_base5": 47.6,
     "per_plant": 54.1
-   }
+   },
+   "pitch_m": 0.45
   },
   {
    "species": "tomato",
    "n": 20,
+   "spacing": 1.0,
    "model": {
     "cov": 92.9,
     "cov_base": 84.8,
@@ -95,11 +102,13 @@
     "surf_acc": 0.46,
     "surf_base5": 3.4,
     "per_plant": 18.1
-   }
+   },
+   "pitch_m": 0.45
   },
   {
    "species": "maize",
    "n": 1,
+   "spacing": 1.0,
    "model": {
     "cov": 99.9,
     "cov_base": 99.6,
@@ -119,11 +128,13 @@
     "surf_acc": 1.43,
     "surf_base5": 81.7,
     "per_plant": 443.0
-   }
+   },
+   "pitch_m": 0.4
   },
   {
    "species": "maize",
    "n": 4,
+   "spacing": 1.0,
    "model": {
     "cov": 99.9,
     "cov_base": 99.8,
@@ -137,11 +148,13 @@
     "sparse10": 99.0,
     "point_err": 0.64,
     "per_plant": 135.5
-   }
+   },
+   "pitch_m": 0.4
   },
   {
    "species": "maize",
    "n": 9,
+   "spacing": 1.0,
    "model": {
     "cov": 99.8,
     "cov_base": 99.5,
@@ -161,11 +174,13 @@
     "surf_acc": 0.55,
     "surf_base5": 82.6,
     "per_plant": 57.7
-   }
+   },
+   "pitch_m": 0.4
   },
   {
    "species": "maize",
    "n": 20,
+   "spacing": 1.0,
    "model": {
     "cov": 97.1,
     "cov_base": 94.9,
@@ -173,23 +188,13 @@
     "photos": 428,
     "scan_min": 11.9
    },
-   "real": {
-    "photos": 428,
-    "sparse5": 3.3,
-    "sparse10": 12.6,
-    "point_err": 11.3,
-    "dense5": 12.2,
-    "surf_compl5": 3.8,
-    "surf_prec5": 6.7,
-    "surf_f5": 4.9,
-    "surf_acc": 34.71,
-    "surf_base5": 0.8,
-    "per_plant": 21.4
-   }
+   "real": null,
+   "pitch_m": 0.4
   },
   {
    "species": "lettuce",
    "n": 1,
+   "spacing": 1.0,
    "model": {
     "cov": 48.5,
     "cov_base": 48.5,
@@ -209,11 +214,13 @@
     "surf_acc": 0.27,
     "surf_base5": 87.2,
     "per_plant": 132.0
-   }
+   },
+   "pitch_m": 0.35
   },
   {
    "species": "lettuce",
    "n": 4,
+   "spacing": 1.0,
    "model": {
     "cov": 50.3,
     "cov_base": 47.3,
@@ -233,11 +240,13 @@
     "surf_acc": 0.4,
     "surf_base5": 85.4,
     "per_plant": 59.5
-   }
+   },
+   "pitch_m": 0.35
   },
   {
    "species": "lettuce",
    "n": 9,
+   "spacing": 1.0,
    "model": {
     "cov": 44.5,
     "cov_base": 39.7,
@@ -257,11 +266,13 @@
     "surf_acc": 0.64,
     "surf_base5": 74.6,
     "per_plant": 37.2
-   }
+   },
+   "pitch_m": 0.35
   },
   {
    "species": "lettuce",
    "n": 20,
+   "spacing": 1.0,
    "model": {
     "cov": 42.3,
     "cov_base": 35.4,
@@ -269,11 +280,19 @@
     "photos": 504,
     "scan_min": 12.0
    },
-   "real": null
+   "real": {
+    "photos": 504,
+    "sparse5": 50.2,
+    "sparse10": 72.0,
+    "point_err": 0.15,
+    "per_plant": 25.2
+   },
+   "pitch_m": 0.35
   },
   {
    "species": "rice",
    "n": 1,
+   "spacing": 1.0,
    "model": {
     "cov": 100.0,
     "cov_base": 100.0,
@@ -281,11 +300,13 @@
     "photos": 406,
     "scan_min": 9.7
    },
-   "real": null
+   "real": null,
+   "pitch_m": 0.3
   },
   {
    "species": "rice",
    "n": 4,
+   "spacing": 1.0,
    "model": {
     "cov": 100.0,
     "cov_base": 100.0,
@@ -293,11 +314,13 @@
     "photos": 471,
     "scan_min": 11.5
    },
-   "real": null
+   "real": null,
+   "pitch_m": 0.3
   },
   {
    "species": "rice",
    "n": 9,
+   "spacing": 1.0,
    "model": {
     "cov": 100.0,
     "cov_base": 100.0,
@@ -305,11 +328,13 @@
     "photos": 497,
     "scan_min": 12.6
    },
-   "real": null
+   "real": null,
+   "pitch_m": 0.3
   },
   {
    "species": "rice",
    "n": 20,
+   "spacing": 1.0,
    "model": {
     "cov": 98.2,
     "cov_base": 94.4,
@@ -317,7 +342,8 @@
     "photos": 325,
     "scan_min": 10.3
    },
-   "real": null
+   "real": null,
+   "pitch_m": 0.3
   }
  ],
  "runs": [
@@ -328,6 +354,7 @@
    "size": "medium",
    "n": 4,
    "photos": 612,
+   "spacing": 1.0,
    "sparse5": 66.0,
    "sparse10": 87.4
   },
@@ -338,6 +365,7 @@
    "size": "medium",
    "n": 20,
    "photos": 1182,
+   "spacing": 1.0,
    "sparse5": 29.3,
    "sparse10": 46.6
   },
@@ -348,6 +376,7 @@
    "size": "medium",
    "n": 4,
    "photos": 715,
+   "spacing": 1.0,
    "sparse5": 60.7,
    "sparse10": 78.6
   },
@@ -358,6 +387,7 @@
    "size": "medium",
    "n": 1,
    "photos": 132,
+   "spacing": 1.0,
    "sparse5": 70.5,
    "sparse10": 86.1,
    "dense5": 68.1,
@@ -366,12 +396,24 @@
    "surf_acc": 0.27
   },
   {
+   "tag": "bench__perimeter_z5__lettuce_medium_n20_known",
+   "strategy": "perimeter_z5",
+   "species": "lettuce",
+   "size": "medium",
+   "n": 20,
+   "photos": 504,
+   "spacing": 1.0,
+   "sparse5": 50.2,
+   "sparse10": 72.0
+  },
+  {
    "tag": "bench__perimeter_z5__lettuce_medium_n4_known",
    "strategy": "perimeter_z5",
    "species": "lettuce",
    "size": "medium",
    "n": 4,
    "photos": 238,
+   "spacing": 1.0,
    "sparse5": 72.6,
    "sparse10": 91.2,
    "dense5": 75.9,
@@ -386,6 +428,7 @@
    "size": "medium",
    "n": 9,
    "photos": 335,
+   "spacing": 1.0,
    "sparse5": 58.0,
    "sparse10": 81.0,
    "dense5": 72.9,
@@ -400,6 +443,7 @@
    "size": "medium",
    "n": 1,
    "photos": 443,
+   "spacing": 1.0,
    "sparse5": 97.3,
    "sparse10": 99.9,
    "dense5": 100.0,
@@ -408,26 +452,13 @@
    "surf_acc": 1.43
   },
   {
-   "tag": "bench__perimeter_z5__maize_medium_n20_known",
-   "strategy": "perimeter_z5",
-   "species": "maize",
-   "size": "medium",
-   "n": 20,
-   "photos": 428,
-   "sparse5": 3.3,
-   "sparse10": 12.6,
-   "dense5": 12.2,
-   "surf_compl5": 3.8,
-   "surf_f5": 4.9,
-   "surf_acc": 34.71
-  },
-  {
    "tag": "bench__perimeter_z5__maize_medium_n4_known",
    "strategy": "perimeter_z5",
    "species": "maize",
    "size": "medium",
    "n": 4,
    "photos": 542,
+   "spacing": 1.0,
    "sparse5": 86.9,
    "sparse10": 99.0
   },
@@ -438,6 +469,7 @@
    "size": "medium",
    "n": 9,
    "photos": 519,
+   "spacing": 1.0,
    "sparse5": 60.5,
    "sparse10": 89.9,
    "dense5": 97.1,
@@ -452,6 +484,7 @@
    "size": "medium",
    "n": 1,
    "photos": 333,
+   "spacing": 1.0,
    "sparse5": 98.8,
    "sparse10": 100.0,
    "dense5": 100.0,
@@ -466,6 +499,7 @@
    "size": "medium",
    "n": 20,
    "photos": 363,
+   "spacing": 1.0,
    "sparse5": 22.9,
    "sparse10": 40.5,
    "dense5": 51.5,
@@ -480,6 +514,7 @@
    "size": "medium",
    "n": 4,
    "photos": 473,
+   "spacing": 1.0,
    "sparse5": 79.1,
    "sparse10": 95.1,
    "dense5": 99.3,
@@ -494,6 +529,7 @@
    "size": "medium",
    "n": 9,
    "photos": 487,
+   "spacing": 1.0,
    "sparse5": 48.3,
    "sparse10": 75.5,
    "dense5": 87.4,
