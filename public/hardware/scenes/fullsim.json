@@ -256,6 +256,31 @@
   }
  },
  {
+  "tag": "bench__perimeter_z5__maize_medium_n20_known",
+  "strategy": "perimeter_z5",
+  "species": "maize",
+  "size": "medium",
+  "n": 20,
+  "day0": {
+   "images_registered": "428 / 428",
+   "photos": 428,
+   "camera_pos_err_mm": {
+    "median": 66.22,
+    "p95": 103.85
+   },
+   "cameras_off": 320,
+   "points": 97397,
+   "plant_points": 60447,
+   "plant_point_err_mm": {
+    "median": 11.3,
+    "p90": 24.76
+   },
+   "surface_within_5mm_pct": 3.3,
+   "surface_within_10mm_pct": 12.6,
+   "reproj_px": 0.25
+  }
+ },
+ {
   "tag": "bench__perimeter_z5__maize_medium_n4_known",
   "strategy": "perimeter_z5",
   "species": "maize",
