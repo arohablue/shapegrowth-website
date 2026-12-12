@@ -130,6 +130,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 .demo #viewer>h2,.demo #viewer>.toolbar,.demo .panels,.demo #viewer~*,.demo .legend,.demo #speed,.demo #readout{display:none!important}
 #demoBar{display:none}.demo #demoBar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-bottom:10px}
 .demo-only{display:none}.demo .demo-only{display:block}
+.demo .wrap{max-width:1640px}.demo .stage{height:min(84vh,860px);min-height:460px}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -595,7 +596,7 @@ function applyPath(){
   if(S.frameObj)S.frameObj.visible=RIG[name]!=='loop';
   if(p&&p.feasible){
     rig=makeRig(RIG[name],d,p);lay(rig.g,3);world.add(rig.g);
-    pathLine=lay(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p.cams.map(c=>new THREE.Vector3(c[0]/1000,c[1]/1000,c[2]/1000))),new THREE.LineBasicMaterial({color:new THREE.Color(css('--cam')),transparent:true,opacity:.4})),3);world.add(pathLine);
+    pathLine=lay(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p.cams.map(c=>new THREE.Vector3(c[0]/1000,c[1]/1000,c[2]/1000))),new THREE.LineBasicMaterial({color:new THREE.Color(css('--cam')),transparent:true,opacity:DEMO?.8:.4})),3);world.add(pathLine);
     marker=lay(new THREE.Mesh(new THREE.SphereGeometry(.014,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(css('--cam'))})),3);world.add(marker);
     $('scrub').max=p.cams.length-1;S.i=Math.min(S.i,p.cams.length-1)}
   layers();placeStop();stats();parts();highlight(S.sel)}
@@ -729,7 +730,7 @@ let ovSig='';
 function overlay(v){
   const sig=[S.mode,!!S.run,S.run&&S.run.tag,v.stack,!!v.B].join('|');if(sig===ovSig)return;ovSig=sig;$('stage').classList.toggle('split',!!v.B&&!v.stack);
   const s=v.B&&v.stack,R=$('capR'),Dv=$('div'),M=$('rmsg');
-  $('capL').textContent=DEMO?'Imaging rig':(S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction');
+  $('capL').textContent=DEMO?'Imaging rig · blue line = camera sampling path':(S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction');
   R.hidden=!v.B;Dv.hidden=!v.B;
   if(v.B){R.textContent=DEMO?(S.mode==='colmap'?'3D reconstruction from the photos':'Live camera'):S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view`;
     R.style.left=s?'10px':`calc(50% + 10px)`;R.style.top=s?'calc(50% + 10px)':'10px';
@@ -754,7 +755,7 @@ function frame(t){
       renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear();draw([x+(bw-cw)/2,y+(bh-ch)/2,cw,ch],camG,false)}}
   // demo: in the reconstruction view, keep the photo being taken as an inset in the rig panel
   const ins=$('insCap');if(ins)ins.hidden=true;
-  if(DEMO&&S.mode==='colmap'&&p&&p.feasible){const[ax,ay,aw,ah]=v.A,iw=Math.round(Math.min(aw*.42,340)),ih=Math.round(iw/CAM_ASPECT),ix=ax+aw-iw-12,iy=ay+12,b=2;
+  if(DEMO&&S.mode==='colmap'&&p&&p.feasible){const[ax,ay,aw,ah]=v.A,iw=Math.round(Math.min(aw*.3,300)),ih=Math.round(iw/CAM_ASPECT),ix=ax+12,iy=ay+12,b=2;
     renderer.setViewport(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setScissor(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setClearColor(0xffffff,1);renderer.clear();renderer.setClearColor(0x000000,0);
     S.ins=[ix,iy,iw,ih];draw([ix,iy,iw,ih],camG,false);if(ins){ins.hidden=false;Object.assign(ins.style,{left:ix+'px',top:(v.h-iy-ih-22)+'px'})}}
   renderer.setScissorTest(false)}
@@ -1179,7 +1180,7 @@ async function loadCombos(){
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
   if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
     $('sp').value=sc[0];$('nn').value=String(sc[1]);$('speed').value='1';$('lCov').checked=false;$('hint').textContent='drag to orbit · scroll to zoom';
-    if(DEMO){$('dCrop').value=$('dCrop').querySelector(`[value^="${sc[0]},"]`).value}
+    if(DEMO){$('lPath').checked=true;$('dCrop').value=$('dCrop').querySelector(`[value^="${sc[0]},"]`).value}
     S.mode=DEMO?'colmap':'camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===S.mode));
     // photo flash over the camera's view at each stop (skipped when the reader prefers reduced motion)
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),_ps=placeStop;
