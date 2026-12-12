@@ -17,12 +17,8 @@ export function HardwarePlayground({
   index = '03',
   title = 'Hardware Playground',
   src = SRC,
-  lede = 'The camera gantry we designed to take the photographs, and the 3D reconstruction each scan gives.',
-  bridge = [
-    'A plant can only be measured where the camera has seen it.',
-    'Where the camera goes decides what the reconstruction recovers.',
-    'Every run here is a real reconstruction of a simulated scan; the rig is not built yet.',
-  ],
+  lede = '',
+  bridge = [],
   link = 'Open the playground full screen',
 }: { index?: string; title?: string; src?: string; lede?: string; bridge?: string[]; link?: string } = {}) {
   const ref = useRef<HTMLIFrameElement>(null)
@@ -46,14 +42,16 @@ export function HardwarePlayground({
             <span className="offering__index">{index}</span>
             <div className="offering__headline">
               <h3 className="offering__title">{title}</h3>
-              <p className="offering__lede">{lede}</p>
+              {lede && <p className="offering__lede">{lede}</p>}
             </div>
           </header>
-          <p className="offering__bridge">
-            {bridge.map((b) => (
-              <span key={b} className="offering__bridge-line">{b}</span>
-            ))}
-          </p>
+          {bridge.length > 0 && (
+            <p className="offering__bridge">
+              {bridge.map((b) => (
+                <span key={b} className="offering__bridge-line">{b}</span>
+              ))}
+            </p>
+          )}
           <div className="hw-frame">
             <iframe
               ref={ref}
