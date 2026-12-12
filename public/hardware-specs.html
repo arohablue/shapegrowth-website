@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hardware Playground · specs (internal)</title>
+<title>Imaging rig · technical details (internal)</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,11 +121,17 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 .scan .off,.scan .bridge,.scan #viewer>h2,.scan #viewer .toolbar,.scan #viewer .panels,.scan #viewer~*,.scan .legend,.scan #speed{display:none!important}
 .scan .wrap{gap:0}.scan body{padding:0}
 .flash{position:absolute;pointer-events:none;background:#fff;opacity:0;transition:opacity .35s ease-out}.flash.on{opacity:.55;transition:none}
+.demo .flash.on{opacity:.18}.demo .flash{transition:opacity .15s ease-out}.demo .hint{display:none}
 .asm .off,.asm .bridge,.asm #viewer>h2,.asm #viewer .toolbar,.asm #viewer .panels,.asm #viewer .timeline,.asm #viewer~*,.asm .legend,.asm .cap,.asm .hint,.asm .divider{display:none!important}
 .asm body{padding:0}.asm .wrap{max-width:none;gap:0}.asm .stage{height:100vh!important;border:0}
 #asmOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tool{color:var(--muted)}
 #asmCap{position:absolute;left:24px;bottom:22px;right:24px;font-family:var(--display);color:var(--ink);pointer-events:none}
 #asmCap b{display:block;font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}#asmCap span{display:block;font-size:26px;margin:4px 0}#asmCap i{font:400 15px var(--body);font-style:normal;color:var(--muted)}
+#critique,#combos,#zhelp,#paths,#partCard,.cust-hide{display:none!important}
+.demo #viewer>h2,.demo #viewer>.toolbar,.demo .panels,.demo .legend,.demo #speed,.demo #readout{display:none!important}
+#demoBar{display:none}.demo #demoBar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-bottom:10px}
+.demo-only{display:none}.demo .demo-only{display:block}
+.demo .wrap{max-width:1640px}.demo .stage{height:min(84vh,860px);min-height:460px}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -133,8 +139,8 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
   addEventListener('load',()=>{post();new ResizeObserver(post).observe(document.body)})}</script>
 <div class="wrap">
 <header class="off">
-  <span class="off-i">03</span>
-  <div><h1 class="off-t">Hardware Playground</h1></div>
+  <span class="off-i cust-hide">03</span>
+  <div><h1 class="off-t">Imaging rig · technical details</h1><p class="lede demo-only" style="margin-top:8px">Internal. The same scan as the customer demo (photos simulated along the rig path, reconstructed by our pipeline), followed by accuracy, parts, sensors and assembly.</p></div>
 </header>
 
 <section id="viewer">
@@ -156,6 +162,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
+  <div id="demoBar"><label for="dCrop">Crop<select id="dCrop"><option value="tomato,medium,4,perimeter_z5">Tomato</option><option value="maize,medium,9,perimeter_z5" selected>Maize</option><option value="lettuce,medium,4,perimeter_z5">Lettuce</option></select></label></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
@@ -163,8 +170,9 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
     <div class="divider" id="div" hidden></div>
     <div class="rmsg" id="rmsg" hidden></div>
     <div class="legend" id="legend"></div>
-    <span class="hint" id="hint">drag to orbit · scroll to zoom · click a part</span>
+    <span class="hint" id="hint">drag to orbit · scroll to zoom</span>
     <div class="flash" id="flash"></div>
+    <span class="cap" id="insCap" hidden>Live camera</span>
   </div>
   <div class="timeline">
     <button type="button" id="play">Pause</button>
@@ -175,7 +183,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
   <div class="panels">
     <div class="card"><span class="eyebrow">This scene and path · model prediction</span>
       <div class="stats"><div><b id="mCov">–</b><span>leaf area</span></div><div><b id="mBase">–</b><span>plant base</span></div><div><b id="mWorst">–</b><span>worst plant</span></div>
-        <div><b id="mPh">–</b><span>photos</span></div><div><b id="mScan">–</b><span>scan time</span></div><div><b id="mCost">–</b><span>parts (est.)</span></div></div>
+        <div><b id="mPh">–</b><span>photos</span></div><div><b id="mScan">–</b><span>scan time</span></div><div class="cust-hide"><b id="mCost">–</b><span>parts (est.)</span></div></div>
       <span id="mMach"></span></div>
     <div class="card" id="realCard"><span class="eyebrow">Real COLMAP for this scene</span><div id="realBody"><span>No COLMAP run for this scene yet.</span></div></div>
     <div class="card" id="partCard"><span class="eyebrow">Part</span><div id="partBody"><span>Click any part of the rig, or a row in the parts list below.</span></div></div>
@@ -251,7 +259,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 
 
 
-<details><summary>Every camera path on this scene · model prediction</summary>
+<details class="cust-hide"><summary>Every camera path on this scene · model prediction</summary>
   <p class="note">Model prediction for the scene picked above. Click a row to switch paths; the view stays where it is.</p>
   <div class="tbl"><table id="cmp"><thead><tr><th>Path</th><th>Leaf</th><th>Base</th><th>Worst plant</th><th>Photos</th><th>Scan</th><th>Cost</th><th>Build</th></tr></thead><tbody></tbody></table></div>
 </details>
@@ -268,14 +276,14 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 
 
 
-<details><summary>Earlier screen: SPAR chamber, imaging chamber and greenhouse</summary>
+<details class="cust-hide"><summary>Earlier screen: SPAR chamber, imaging chamber and greenhouse</summary>
   <p class="note" style="margin-bottom:10px">Every design family × every sensor, scored over 4 crops, 3 sizes and up to 4 densities. "Works" means it fits, never touches a plant, and reconstructs at least 80% of the leaf area.</p>
   <div class="toolbar" style="margin-bottom:10px"><label for="setting">Setting<select id="setting"><option value="spar">SPAR chamber</option><option value="chamber">Imaging chamber</option><option value="greenhouse">Greenhouse</option></select></label>
   <label for="sens">Sensor<select id="sens"><option value="">All sensors</option></select></label></div>
   <div class="tbl" style="max-height:420px;overflow:auto"><table id="stab"><thead><tr><th>Design</th><th class="l">Sensor</th><th>Works</th><th>Leaf (mean)</th><th>Error</th><th>Cost</th><th>Build</th><th>Scan</th></tr></thead><tbody></tbody></table></div>
 </details>
 
-<details><summary>How the numbers are made</summary>
+<details class="cust-hide"><summary>How the numbers are made</summary>
   <ul class="plain note">
     <li>Plants are procedural meshes with exact geometry and exact growth between days, so every number is checked against the truth.</li>
     <li>Predicted coverage: ray casting against all leaves. A leaf point counts when at least 3 photos see it at under 75° incidence with a pixel footprint of 1.5&nbsp;mm or finer, and the best pair of views triangulates it under 2&nbsp;mm (calibrated to your COLMAP's 0.2–0.4&nbsp;mm).</li>
@@ -548,7 +556,8 @@ function makeRig(type,d,p){
 
 // ---------------- state
 const SCAN=new URLSearchParams(location.search).has('scan');if(SCAN)document.documentElement.classList.add('scan');
-const S={stepMs:SCAN?600:140,surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
+const DEMO=!SCAN&&!new URLSearchParams(location.search).has('asm');if(DEMO)document.documentElement.classList.add('demo');
+const S={stepMs:(SCAN||DEMO)?600:140,surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
 let world=null,leafMesh=null,rig=null,pathLine=null,marker=null,colmapGrp=null;
 const cache={},meshCache={};
 const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
@@ -588,7 +597,9 @@ function applyPath(){
   if(S.frameObj)S.frameObj.visible=RIG[name]!=='loop';
   if(p&&p.feasible){
     rig=makeRig(RIG[name],d,p);lay(rig.g,3);world.add(rig.g);
-    pathLine=lay(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p.cams.map(c=>new THREE.Vector3(c[0]/1000,c[1]/1000,c[2]/1000))),new THREE.LineBasicMaterial({color:new THREE.Color(css('--cam')),transparent:true,opacity:.4})),3);world.add(pathLine);
+    {const g=new THREE.BufferGeometry().setFromPoints(p.cams.map(c=>new THREE.Vector3(c[0]/1000,c[1]/1000,c[2]/1000)));
+    pathLine=lay(DEMO?new THREE.Points(g,new THREE.PointsMaterial({color:new THREE.Color(css('--cam')),size:.05,sizeAttenuation:true})):new THREE.Line(g,new THREE.LineBasicMaterial({color:new THREE.Color(css('--cam')),transparent:true,opacity:.4})),3);
+    if(DEMO)g.setDrawRange(0,S.i+1)}world.add(pathLine);
     marker=lay(new THREE.Mesh(new THREE.SphereGeometry(.014,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(css('--cam'))})),3);world.add(marker);
     $('scrub').max=p.cams.length-1;S.i=Math.min(S.i,p.cams.length-1)}
   layers();placeStop();stats();parts();highlight(S.sel)}
@@ -636,7 +647,7 @@ async function buildColmap(){
     const C=SF.geo.attributes.color,photo=$('lRcol').checked;
     const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
     for(let i=0;i<SF.ee.length;i++){const c=photo?[SF.cc[3*i]/255,SF.cc[3*i+1]/255,SF.cc[3*i+2]/255]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
-    colmapGrp.add(new THREE.Mesh(SF.geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
+    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO&&photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
   }
   const n=wantSurf?0:D.xyz.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);const photo=$('lRcol').checked;
   const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
@@ -722,9 +733,9 @@ let ovSig='';
 function overlay(v){
   const sig=[S.mode,!!S.run,S.run&&S.run.tag,v.stack,!!v.B].join('|');if(sig===ovSig)return;ovSig=sig;$('stage').classList.toggle('split',!!v.B&&!v.stack);
   const s=v.B&&v.stack,R=$('capR'),Dv=$('div'),M=$('rmsg');
-  $('capL').textContent=S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction';
+  $('capL').textContent=DEMO?'Imaging rig · blue dots = photos taken so far':(S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction');
   R.hidden=!v.B;Dv.hidden=!v.B;
-  if(v.B){R.textContent=S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view · Pi HQ + 6 mm`;
+  if(v.B){R.textContent=DEMO?(S.mode==='colmap'?'3D reconstruction from the photos':'Live camera'):S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view`;
     R.style.left=s?'10px':`calc(50% + 10px)`;R.style.top=s?'calc(50% + 10px)':'10px';
     Object.assign(Dv.style,s?{left:0,right:0,top:'50%',height:'1px',width:'auto',bottom:'auto'}:{top:0,bottom:0,left:'50%',width:'1px',height:'auto',right:'auto'})}
   const need=S.mode==='colmap'&&!S.run;M.hidden=!need;
@@ -745,6 +756,11 @@ function frame(t){
     if(S.mode==='colmap'){camB.position.copy(camA.position);camB.quaternion.copy(camA.quaternion);camB.fov=camA.fov;if(S.run)draw(v.B,camB,true);else{renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear()}}
     else if(p&&p.feasible){const[x,y,bw,bh]=v.B;let cw=bw,ch=bw/CAM_ASPECT;if(ch>bh){ch=bh;cw=bh*CAM_ASPECT}  // letterbox to the sensor's 4:3
       renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear();draw([x+(bw-cw)/2,y+(bh-ch)/2,cw,ch],camG,false)}}
+  // demo: in the reconstruction view, keep the photo being taken as an inset in the rig panel
+  const ins=$('insCap');if(ins)ins.hidden=true;
+  if(DEMO&&S.mode==='colmap'&&p&&p.feasible){const[ax,ay,aw,ah]=v.A,iw=Math.round(Math.min(aw*.3,300)),ih=Math.round(iw/CAM_ASPECT),ix=ax+12,iy=ay+12,b=2;
+    renderer.setViewport(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setScissor(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setClearColor(0xffffff,1);renderer.clear();renderer.setClearColor(0x000000,0);
+    S.ins=[ix,iy,iw,ih];draw([ix,iy,iw,ih],camG,false);if(ins){ins.hidden=false;Object.assign(ins.style,{left:ix+'px',top:(v.h-iy-ih-22)+'px'})}}
   renderer.setScissorTest(false)}
 
 // ---------------- picking parts (left/model viewport only)
@@ -1080,6 +1096,8 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',asy
 document.querySelectorAll('.seg button[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));colourLeaves()}));
 $('lCov').addEventListener('change',colourLeaves);['lRig','lPath'].forEach(id=>$(id).addEventListener('change',layers));
 ['lRcol','lRcam','lGrow','lRsurf'].forEach(id=>$(id).addEventListener('change',buildColmap));
+$('dCrop').addEventListener('change',()=>{const b=document.querySelector(`#sceneSeg [data-go="${$('dCrop').value}"]`);if(b)b.click()});
+document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
 $('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'});
 $('scrub').addEventListener('input',e=>{S.i=+e.target.value;S.play=false;$('play').textContent='Play';placeStop()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-go]');if(!b)return;const f=S.full.find(f=>f.tag===b.dataset.go);if(!f)return;
@@ -1163,12 +1181,13 @@ async function loadCombos(){
   try{S.full=await getJSON('hardware/scenes/fullsim.json')}catch(e){S.full=[]}
   const f0=S.full[0];if(f0){const e=f0.day0;
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
-  if(SCAN){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
+  if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
     $('sp').value=sc[0];$('nn').value=String(sc[1]);$('speed').value='1';$('lCov').checked=false;$('hint').textContent='drag to orbit · scroll to zoom';
-    S.mode='camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode==='camera'));
+    if(DEMO){$('lPath').checked=true;$('dCrop').value=$('dCrop').querySelector(`[value^="${sc[0]},"]`).value}
+    S.mode=DEMO?'colmap':'camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===S.mode));
     // photo flash over the camera's view at each stop (skipped when the reader prefers reduced motion)
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),_ps=placeStop;
-    placeStop=function(){_ps.apply(this,arguments);if(calm||!S.d)return;const v=vp();if(!v.B)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=v.B;
+    placeStop=function(){_ps.apply(this,arguments);if(DEMO&&pathLine)pathLine.geometry.setDrawRange(0,S.i+1);if(calm||!S.d)return;const v=vp();const R=DEMO?S.ins:(S.mode==='camera'?v.B:null);if(!R)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=R;
       Object.assign(fl.style,{left:x+'px',top:(r.height-y-h)+'px',width:w+'px',height:h+'px'});fl.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>fl.classList.remove('on')))}}
   parts();charts();requestAnimationFrame(frame);loadCombos();await onScene();
   try{SCREENS=await getJSON('hardware/scenes/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
