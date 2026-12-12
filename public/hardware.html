@@ -122,6 +122,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 .flash{position:absolute;pointer-events:none;background:#fff;opacity:0;transition:opacity .35s ease-out}.flash.on{opacity:.55;transition:none}
 .asm .off,.asm .bridge,.asm #viewer>h2,.asm #viewer .toolbar,.asm #viewer .panels,.asm #viewer .timeline,.asm #viewer~*,.asm .legend,.asm .cap,.asm .hint,.asm .divider{display:none!important}
 .asm body{padding:0}.asm .wrap{max-width:none;gap:0}.asm .stage{height:100vh!important;border:0}
+#asmOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tool{color:var(--muted)}
 #asmCap{position:absolute;left:24px;bottom:22px;right:24px;font-family:var(--display);color:var(--ink);pointer-events:none}
 #asmCap b{display:block;font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}#asmCap span{display:block;font-size:26px;margin:4px 0}#asmCap i{font:400 15px var(--body);font-style:normal;color:var(--muted)}
 </style>
@@ -212,7 +213,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 
 <section id="assemble">
   <h2>How to assemble</h2>
-  <p class="note">Step by step, in build order, rendered from the same 3D model as the viewer above: each step drops its parts into place and names them with quantities. A design rendering of the rig; it has not been built yet. <a class="buy" href="hardware.html?assemble=1" target="_blank" rel="noopener">Play the assembly live in 3D</a></p>
+  <p class="note">A narrated build guide, about 15 minutes long, rendered from the same 3D model as the viewer above. It has 34 steps in build order, and every part gets its own moment: the narrator names it and says how many you need, a pulsing outline shows exactly where it goes, then it slides into place. The finished rig shows faintly in the background the whole time, and each step lists the tools and a check to do before you move on. This is a design rendering; the rig has not been built yet. <a class="buy" href="hardware.html?assemble=1" target="_blank" rel="noopener">Play the assembly live in 3D</a> (silent, same steps)</p>
   <video controls playsinline preload="metadata" poster="hardware/assembly_poster.jpg" style="width:100%;max-width:1100px;display:block;border:1px solid var(--line);background:var(--panel)">
     <source src="hardware/assembly.mp4" type="video/mp4">
   </video>
@@ -497,7 +498,7 @@ function makeRig(type,d,p){
   const chX=at(chainLinks(30),0,W+.05,H+.044);g.add(chX);           // moving upper run of X chain
   const chY=chainLinks(30);chY.rotation.z=Math.PI/2;at(chY,-.03,0,H-.02);beam.add(chY);
   const car=new THREE.Group();car.userData.g='car';beam.add(car);
-  car.add(at(Box(.006,.1,.1,'anod','ycar'),.016,0,H-.085));wheelSet(car,.006,0,H-.085,'x',.036);car.add(motorAt(.04,0,H-.085,'motor','x'));
+  car.add(at(Box(.006,.1,.1,'anod','ycar'),.016,0,H-.085));wheelSet(car,.006,0,H-.085,'x',.036);
   let upd,mastTop=null;
   const lowZ=Math.min(...p.cams.map(c=>c[2]))/1000;
   if(type==='xyz'||type==='xy'){
@@ -794,64 +795,278 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
   $('npRead').textContent=`Real runs so far: ${done} of ${D.rows.filter(r=>r.species!=='rice').length} crop × plant counts. What the finished runs show: what matters is photos per plant, not the number of plants as such — at a fixed stop spacing more plants means fewer photos of each (tomato ×4: 118 per plant; maize ×9: 58), and sparse coverage drops with it. Dense 3D surfaces hold up much better (maize ×9 dense 97% within 5 mm).`})();
 
 
-// ---------------- assembly guide: 11 steps, each part dropped into place in build order (?assemble=1; &record=URL posts frames)
-const ASM=[
- ['Frame posts and levelling feet','Four 2040 posts stand on levelling feet.',['upright','foot'],['frame']],
- ['Top rectangle','Top X rails and end rails join the posts with corner cubes, gussets and M5 screws in T-nuts.',['xrail','yend','corner','fasten'],['frame']],
- ['Belts, idlers and limit switches on the top rails','A GT2 belt is fixed along each X rail; idlers at the ends; micro switches for homing.',['belt','idler','endstop'],['frame']],
- ['X gantry plates','A gantry plate rides each X rail on four V-wheels; a NEMA17 with a GT2 pulley on each plate drives X from both sides.',['xplate','wheel','motor','pulley'],['beam']],
- ['Y beam','The 2040 Y beam spans the two X plates; its belt, motor and idler drive the carriage.',['ybeam','belt','idler','endstop','motor','pulley'],['beam']],
- ['Y carriage','A gantry plate on four V-wheels rides the Y beam; its NEMA17 drives Y.',['ycar','wheel','motor','pulley'],['car']],
- ['Z guide and sliding mast','The Z guide plate holds the 2020 mast vertical on four wheels; the Z motor and belt move it up and down.',['zguide','wheel','motor','pulley','mast','belt','podcable'],['car']],
- ['Camera head','Pan servo, printed U-bracket and tilt servo carry the Raspberry Pi HQ camera, 6 mm lens and LED ring; a Pi Zero 2 W rides on the bracket.',['pod','servo','cam','lens','ring','pizero'],['pod']],
- ['Electronics box','Power supply, ESP32 controller with four TMC2209 drivers, Raspberry Pi 5, terminal block and e-stop.',['ebox','psu','ctrl','drivers','pi5','estop'],['frame']],
- ['Cable chains','Drag chains carry the motor and camera cables along X and Y.',['chain'],['frame','rig','beam']],
- ['Ready to scan','The camera rings the plants at five heights, then passes overhead.',[],[]]];
-const STEP_S=4.2,DROP=.35;
-const grpOf=o=>{let q=o.parent;while(q){if(q.userData&&q.userData.g)return q.userData.g;q=q.parent}return null};
+// ---------------- assembly guide (?assemble=1; &record=URL posts frames)
+// Each step: an intro beat, then one narrated beat per part (camera zooms to where it goes, a pulsing ghost marks the spot,
+// then the part slides in and is labelled), then a check beat. Beat lengths come from hardware/assembly_timing.json
+// (the narration clip lengths) so the live view and the narrated video stay in step.
+const ASM_SEC=['Frame','Motion','Camera head','Electronics','Finish'];
+const ASM_DEF=(X)=>{const{pid,box,cyl,grp,isCar,isGuide,podTop,headOnly,xMotor,yMotor}=X;return[
+ // ---- frame
+ {sec:0,t:'Levelling feet',d:'Start with the feet, so the frame can be levelled later.',tools:'Hands',chk:'All four feet screwed in to the same depth, about 10 mm.',
+  items:[['Levelling foot',m=>pid(m,'foot'),[0,0,.25],,'Take the four levelling feet. One goes under each corner of the frame, screwed into the hole in the bottom end of a post. Here is the front-left one. The other three go under the other three corners in exactly the same way.']],focus:'flb'},
+ {sec:0,t:'Stand the four posts',d:'The four posts are the corners of the frame.',tools:'Tape measure',chk:'Posts 2.4 m apart along X and 1.8 m along Y, outside faces. Both floor diagonals equal within 5 mm.',
+  items:[['2040 post, 2.4 m',m=>pid(m,'upright'),[0,0,.9],,'Take the four 2.4 metre 2040 posts. Stand one upright on each foot, so they form a rectangle: 2.4 metres apart along the long side, 1.8 metres along the short side. The wide 40 millimetre face of each post points along the long side.']],focus:'all'},
+ {sec:0,t:'Corner cubes',d:'Corner cubes join each post to the two top rails.',tools:'3 mm hex key',chk:'Each cube sits flat on its post, no gap.',
+  items:[['Corner cube',m=>pid(m,'corner')&&box(m,.044,.044,.044),[0,0,.2],,'Take the four corner cubes. One sits on the very top of each post. Push it down until it touches the post, then fix it with one M5 screw down into the centre hole of the post.']],focus:'fl'},
+ {sec:0,t:'X rails on top',d:'The two long X rails carry the whole gantry.',tools:'Hands',chk:'Rail ends flush with the outer faces of the cubes.',
+  items:[['2040 X rail, 2.4 m',m=>pid(m,'xrail'),[0,0,.5],,'Take the two 2.4 metre X rails. Before you lift them, drop four spring T-nuts into the inside slot of each rail. Then lay one rail across the two front cubes, and the other across the two back cubes.']],focus:'all'},
+ {sec:0,t:'End rails close the top',d:'The two short end rails close the top into a rectangle.',tools:'Tape measure, square',chk:'Both top diagonals equal within 2 mm: the frame is square.',
+  items:[['2040 end rail, 1.8 m',m=>pid(m,'yend'),[0,0,.5],,'Take the two 1.8 metre end rails. Lay one across the two left cubes and one across the two right cubes. Now measure both diagonals of the top rectangle, and push the frame until they are the same.']],focus:'all'},
+ {sec:0,t:'Angle gussets',d:'Gussets stop the frame racking when the gantry stops.',tools:'Hands',chk:'Each gusset touches both the post and the rail.',
+  items:[['Angle gusset',m=>pid(m,'corner')&&!box(m,.044,.044,.044),'out',,'Take the eight angle gussets, two for every top corner. At each corner, one goes against the X rail and one against the end rail, just below the cube, bridging from the post to the rail. Watch the front-left corner: one, then the other.']],focus:'fl'},
+ {sec:0,t:'Screw every joint',d:'Now every joint gets its screws.',tools:'3 mm hex key',chk:'Push a top corner hard: the frame must not rack.',
+  items:[['M5×10 screw + T-nut',m=>pid(m,'fasten'),'out',,'Take thirty-two M5 by 10 button screws, eight per corner. Two go through each gusset into the T-nuts behind it, and one goes into each of the four side faces of the corner cube. Snug them all, check the diagonals once more, then tighten fully.']],focus:'fl'},
+ {sec:0,t:'Level the frame',d:'Put a spirit level on each top rail, along and across. Turn the feet, highlighted, until the bubble is centred both ways, then lock the foot nuts.',tools:'Spirit level, 13 mm spanner',chk:'Rails level both ways; the frame does not rock.',
+  hl:m=>pid(m,'foot'),items:[],focus:'flb'},
+ {sec:0,t:'Idler pulleys',d:'Idlers turn the X belts round at the rail ends.',tools:'3 mm hex key',chk:'Each idler spins freely with no wobble.',
+  items:[['GT2 idler pulley',m=>pid(m,'idler')&&grp(m,'frame'),[0,0,.15],,'Take the four G T 2 idler pulleys. Two go on each X rail, one near each end, on the outer face, level with the top of the rail. Each one turns on an M5 screw with a spacer.']],focus:'fl'},
+ {sec:0,t:'X belts',d:'Each X rail gets its own belt.',tools:'Scissors',chk:'Each belt cut about 30 cm longer than its rail.',
+  items:[['GT2 belt, 6 mm',m=>pid(m,'belt')&&grp(m,'frame'),[0,0,.2],,'Take two lengths of G T 2 belt. Lay one along the top outer edge of the front rail and one along the back rail, from idler to idler, teeth facing down. Leave them loose for now.']],focus:'front'},
+ {sec:0,t:'X homing switches',d:'Homing switches tell the machine where zero is.',tools:'2.5 mm hex key',chk:'Each switch clicks before the plate reaches the idler.',
+  items:[['Limit switch',m=>pid(m,'endstop')&&grp(m,'frame'),'out',.03,'Take two limit switches. Each one mounts on the outer face of an X rail, near the left end, just inside the idler, with two M3 screws into T-nuts. The lever points along the rail, toward where the plate will come.']],focus:'fl'},
+ // ---- motion
+ {sec:1,t:'X gantry plates',d:'The two X plates roll along the rails and carry the beam.',tools:'Hands',chk:'The two plates face each other across the frame.',
+  items:[['Gantry plate',m=>pid(m,'xplate'),'outy',.12,'Take two gantry plates. Each one stands upright against the outer face of an X rail: one on the front rail, one on the back rail, opposite each other.']],focus:'xplate'},
+ {sec:1,t:'V-wheels on the X plates',d:'V-wheels clamp each plate onto its rail.',tools:'3 mm hex key, 8 mm spanner',chk:'All wheels sit in the rail\'s V-groove.',
+  items:[['V-wheel kit',m=>pid(m,'wheel')&&grp(m,'beam'),'outy',.004,'Take eight V-wheel kits, four for each plate. They bolt to the inside face of the plate in a square: two above the rail and two below it, so the rail is held between them. The top two go on plain spacers; the bottom two go on eccentric spacers.']],focus:'xplate',az:1.55,el:.25},
+ {sec:1,t:'Take out the play',d:'Turn each eccentric spacer, on the highlighted lower wheels, until the plate has no wobble but still rolls when pushed with one finger.',tools:'8 mm spanner',chk:'No rattle when you shake the plate; it rolls end to end smoothly.',
+  hl:m=>pid(m,'wheel')&&grp(m,'beam'),items:[],focus:'xplate',az:1.55,el:.25},
+ {sec:1,t:'X motors',d:'One motor on each X plate, so both sides of the beam are driven together.',tools:'2.5 mm hex key',chk:'Motor connectors point down, away from the belt.',
+  items:[['NEMA17 stepper',m=>pid(m,'motor')&&xMotor(m),'outy',,'Take two NEMA 17 motors. Each one bolts to the outside of an X plate, just below the rail, with four M3 by 8 screws. The shaft points in through the plate, toward the frame.'],
+         ['GT2 20T pulley',m=>pid(m,'pulley')&&xMotor(m),'outy',,'Take two G T 2 20-tooth pulleys. Slide one onto each motor shaft, level with the belt, and tighten both grub screws onto the flat of the shaft.']],focus:'xplate'},
+ {sec:1,t:'Tension the X belts',d:'Clamp one end of the highlighted belt to the frame, wrap it over the idler, under the motor pulley and back, pull it tight and clamp the other end. Do the same on the other rail.',tools:'Belt clamps, 2 mm hex key',chk:'Each belt twangs like a low guitar string, and both sides sound the same.',
+  hl:m=>pid(m,'belt')&&grp(m,'frame'),items:[],focus:'xplate'},
+ {sec:1,t:'Y beam',d:'The Y beam bridges the two X plates.',tools:'3 mm hex key, square',chk:'Beam square to the X rails; it rolls the full length without binding.',
+  items:[['2040 Y beam, 1.8 m',m=>pid(m,'ybeam'),[0,0,.4],,'Take the 1.8 metre Y beam. It spans from the front X plate to the back X plate, bolted across their tops with four M5 screws at each end. Now the beam can travel left and right along the frame.']],focus:'step'},
+ {sec:1,t:'Y drive',d:'The Y drive moves the carriage front to back along the beam.',tools:'2.5 mm hex key',chk:'Y belt tight and parallel to the beam.',
+  items:[['NEMA17 stepper',m=>pid(m,'motor')&&yMotor(m),[0,0,.15],,'Take one NEMA 17 motor. It mounts at the front end of the Y beam, lying on its side, with the shaft pointing along the frame. This is the Y motor.'],
+         ['GT2 20T pulley',m=>pid(m,'pulley')&&yMotor(m),[0,0,.15],,'Take one G T 2 pulley, and fix it on the Y motor\'s shaft, lined up with the beam.'],
+         ['GT2 idler pulley',m=>pid(m,'idler')&&grp(m,'beam'),[0,0,.15],,'Take one G T 2 idler. It goes at the back end of the Y beam, opposite the motor.'],
+         ['Limit switch',m=>pid(m,'endstop')&&grp(m,'beam'),[0,0,.15],,'Take one limit switch. It mounts under the beam near the front, so the carriage presses it when it homes.'],
+         ['GT2 belt',m=>pid(m,'belt')&&grp(m,'beam')&&!isCar(m),[0,0,.15],,'Take one length of belt. It runs along the side of the beam, from the motor pulley to the back idler and back again.']],focus:'yfront',az:-.45,el:.55},
+ {sec:1,t:'Y carriage',d:'The carriage rides along the Y beam and carries the mast.',tools:'3 mm hex key, 8 mm spanner',chk:'Carriage rolls the length of the beam with no wobble. Both Y belt ends clamped to it.',
+  items:[['Gantry plate',m=>pid(m,'ycar'),[.15,0,0],,'Take the third gantry plate. It stands upright against the side of the Y beam, facing the right side of the frame.'],
+         ['V-wheel kit',m=>pid(m,'wheel')&&isCar(m)&&!isGuide(m),[.12,0,0],,'Take four V-wheel kits. They bolt to the carriage plate in a square, two above the beam and two below, the lower two on eccentric spacers. Then clamp both ends of the Y belt to the plate.']],focus:'car'},
+ {sec:1,t:'Z guide plate',d:'The Z guide holds the mast upright and moves it up and down.',tools:'3 mm hex key',chk:'Guide plate vertical; its four wheels line up in one plane.',
+  items:[['Z guide plate',m=>pid(m,'zguide'),[.15,0,0],,'Take the Z guide plate. It bolts below the Y carriage, standing upright, so it hangs under the beam.'],
+         ['V-wheel kit',m=>pid(m,'wheel')&&isGuide(m),[.12,0,0],,'Take four V-wheel kits. They bolt to the guide plate in a square, around the place the mast will pass through.'],
+         ['NEMA17 stepper',m=>pid(m,'motor')&&isGuide(m),[.15,0,0],,'Take the last NEMA 17 motor. It bolts to the guide plate beside the wheels. This is the Z motor.'],
+         ['GT2 20T pulley',m=>pid(m,'pulley')&&isGuide(m),[.15,0,0],,'Take the last G T 2 pulley, and fix it on the Z motor\'s shaft.']],focus:'car'},
+ {sec:1,t:'Sliding mast',d:'The mast carries the camera to every height.',tools:'2.5 mm hex key, 8 mm spanner',chk:'Mast slides by hand with no play, and stays put when the motor is powered.',
+  items:[['2020 mast, 2 m',m=>pid(m,'mast'),[0,0,.9],,'Take the 2 metre 2020 mast. Lower it from above, down through the guide plate, between its four wheels, so it hangs straight down toward the plants.'],
+         ['GT2 belt',m=>pid(m,'belt')&&isCar(m),[0,0,.9],,'Take the Z belt. Fix it along the face of the mast, top to bottom, wrapped over the Z motor pulley. Add a Z homing switch at the top stop.']],focus:'mast'},
+ // ---- camera head
+ {sec:2,t:'Pod plate and pan servo',d:'The pod at the bottom of the mast holds the camera.',tools:'2 mm hex key, small screwdriver',chk:'Servo centred, by sending 135 degrees, before fitting the horn.',
+  items:[['Pod plate',m=>podTop(m)&&box(m,.06,.06,.006),[0,0,-.12],,'Take the printed pod plate. It screws flat to the bottom end of the mast, like a small table under it.'],
+         ['M3 screw',m=>podTop(m)&&pid(m,'pod')&&cyl(m,.0035),[0,0,-.12],,'Take four M3 screws. One goes through each corner of the pod plate.'],
+         ['Pan servo, 270°',m=>pid(m,'servo')&&podTop(m),[0,0,-.12],.03,'Take the first servo. This is the pan servo. It hangs under the centre of the pod plate, with its white horn facing down.']],focus:'pod'},
+ {sec:2,t:'U-bracket and tilt servo',d:'The bracket lets the camera turn and tilt.',tools:'Small screwdriver',chk:'The bracket turns plus or minus 135 degrees without hitting the mast.',
+  items:[['Printed U-bracket',m=>pid(m,'pod')&&grp(m,'pod')&&!box(m,.06,.06,.006)&&!cyl(m,.0035),[0,0,-.12],.12,'Take the printed U-bracket. Its flat top screws onto the pan servo\'s horn, and its two arms hang down on either side.'],
+         ['Tilt servo, 270°',m=>pid(m,'servo')&&headOnly(m),[0,.1,0],,'Take the second servo. This is the tilt servo. It fits into one arm of the U-bracket, with its horn facing in.']],focus:'pod'},
+ {sec:2,t:'Camera, lens, LED ring',d:'The camera is the only sensor on the rig.',tools:'Small screwdriver',chk:'Lens focus locked at 0.35 m; the LED ring sits flush with the lens front.',
+  items:[['Pi HQ camera',m=>pid(m,'cam'),[-.1,0,0],,'Take the Raspberry Pi H Q camera board. It screws onto the tilt servo\'s horn, between the two arms of the bracket, with the sensor facing out.'],
+         ['6 mm CS lens',m=>pid(m,'lens'),[.12,0,0],,'Take the 6 millimetre lens. Screw it into the front of the camera, all the way in.'],
+         ['LED ring, 24 LEDs',m=>pid(m,'ring'),[.12,0,0],,'Take the LED ring. It clips around the front of the lens.']],focus:'head'},
+ {sec:2,t:'Pi Zero and pod cable',d:'The Pi Zero takes the photos; one cable brings power down the mast.',tools:'Zip ties',chk:'The camera ribbon has slack through the full tilt range.',
+  items:[['Pi Zero 2 W',m=>pid(m,'pizero')&&grp(m,'pod'),[-.12,0,0],.06,'Take the Pi Zero 2 W. It mounts on the back of the bracket, behind the camera. Plug the camera ribbon into it.'],
+         ['Pod cable, 4-core',m=>pid(m,'podcable'),[0,0,.5],,'Take the pod cable. It runs from the carriage down the side of the mast to the pod, carrying servo and flash power. Zip-tie it to the mast.']],focus:'pod'},
+ // ---- electronics
+ {sec:3,t:'Box back plate',d:'The electronics box hangs on the front-left post.',tools:'3 mm hex key',chk:'Plate level; terminals within reach.',
+  items:[['Back plate',m=>pid(m,'ebox')&&box(m,.42,.006,.34),[0,.2,0],,'Take the back plate of the electronics box. It bolts to the front-left post, about one metre up, facing forward.'],
+         ['Terminal block',m=>pid(m,'ebox')&&box(m,.01,.018,.02),[0,-.15,0],-.001,'Take ten terminal blocks. They clip in a row along the bottom of the back plate.']],focus:'ebox'},
+ {sec:3,t:'Power supply',d:'One supply powers everything.',tools:'Screwdriver',chk:'The supply\'s input switch is set to your mains voltage.',
+  items:[['24 V power supply',m=>pid(m,'psu'),[0,-.2,0],,'Take the 24 volt, 10 amp power supply. It mounts at the top left of the back plate. A small 5 volt converter beside it feeds both Raspberry Pis.']],focus:'ebox'},
+ {sec:3,t:'Controller and drivers',d:'The controller runs the motors, servos and flash.',tools:'Small screwdriver',chk:'Drivers seated the right way round, with the power off.',
+  items:[['ESP32 controller',m=>pid(m,'ctrl'),[0,-.2,0],,'Take the E S P 32 controller board. It mounts on standoffs at the top right of the back plate, beside the power supply.'],
+         ['TMC2209 driver',m=>pid(m,'drivers'),[0,-.2,0],-.012,'Take four T M C 22 09 stepper drivers. Push one into each of the four sockets in a row on the controller board, with the arrow on the driver matching the board.']],focus:'ebox'},
+ {sec:3,t:'Raspberry Pi 5',d:'The Pi 5 runs the scan and stores the photos.',tools:'Small screwdriver',chk:'SD card with the scan software inserted.',
+  items:[['Raspberry Pi 5',m=>pid(m,'pi5'),[0,-.2,0],,'Take the Raspberry Pi 5. It mounts below the controller board, on the right. It talks to the controller over USB.']],focus:'ebox'},
+ {sec:3,t:'Wiring',d:'Mains to the power supply, with earth. 24 volts to the controller, 5 volts to the Pis. Each motor to its own driver. The switches to the X, Y and Z limit inputs. The servos and the flash to the controller outputs. The E-stop breaks motor power.',tools:'Wire stripper, crimper, multimeter',chk:'Measure 24 V and 5 V before plugging in any board. Unsure about mains? Use a fused IEC inlet or ask an electrician.',
+  hl:m=>pid(m,'psu')||pid(m,'ctrl')||pid(m,'drivers')||pid(m,'pi5'),items:[],focus:'ebox'},
+ {sec:3,t:'Close the box, fit the e-stop',d:'Close the box and add the emergency stop.',tools:'2.5 mm hex key',chk:'Pressing the E-stop cuts the motors; twisting releases it.',
+  items:[['Acrylic side / lid',m=>pid(m,'ebox')&&m.material.transparent,'out',-.001,'Take four clear acrylic panels. Two close the left and right sides of the box, one is the lid and one is the floor.'],
+         ['E-stop, 22 mm',m=>pid(m,'estop'),[0,0,.15],,'Take the red E-stop button. It mounts on the lid, at the right-hand end, where it is easy to hit.']],focus:'ebox'},
+ // ---- finish
+ {sec:4,t:'Cable chains',d:'Cable chains guide the wires as the gantry moves.',tools:'Zip ties',chk:'Move the gantry by hand corner to corner: no cable pulls tight.',
+  items:[['Cable chain, 1 m',m=>pid(m,'chain'),[0,0,.25],,'Take the cable chains. One runs along the top of the back X rail, and one along the Y beam. Lay the motor, switch and pod cables inside them.']],focus:'all'},
+ {sec:4,t:'Power up and home',d:'Release the E-stop and power on. Home all axes: each one creeps to its highlighted switch and stops. Then jog X: both X motors must move the beam together.',tools:'Laptop on the Pi 5\'s Wi-Fi',chk:'Homing repeats to within 0.1 mm; the beam stays square.',
+  hl:m=>pid(m,'endstop'),items:[],focus:'all'},
+ {sec:4,t:'Ready to scan',d:'The pots go under the frame. The camera rings the plants at five heights, then passes overhead. Every photo is taken at a known position.',tools:'',chk:'',items:[],focus:'all',scan:true,minDur:10}]};
+
+const ASM_HI=new THREE.Color(0xff7a1a);
+let ASM=[],ASM_TIMING=null;
+fetch('hardware/assembly_timing.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ASM_TIMING=j}).catch(()=>{});
 function asmMeshes(){const ms=[];scene.traverse(o=>{if(o.isMesh&&o.userData.part)ms.push(o)});return ms}
-function asmPlan(){const ms=asmMeshes(),seen=new Set(),plan=ASM.map(()=>[]);
-  ASM.forEach(([,,parts,grps],i)=>{for(const m of ms){if(seen.has(m))continue;if(parts.includes(m.userData.part)&&(!grps.length||grps.includes(grpOf(m)))){plan[i].push(m);seen.add(m)}}});
-  for(const m of ms)if(!seen.has(m))plan[plan.length-2].push(m);           // anything left joins the chains step
-  for(const m of ms){m.userData.p0=m.position.clone()}return plan}
-function asmShow(plan,t){const k=Math.min(ASM.length-1,Math.floor(t/STEP_S)),u=(t-k*STEP_S)/STEP_S;
-  plan.forEach((ms,i)=>{for(const m of ms){if(i>k){m.visible=false;continue}m.visible=true;const e=i<k?1:Math.min(1,u/.45),ez=1-Math.pow(1-e,3);m.position.copy(m.userData.p0);m.position.z+=DROP*(1-ez)}});
-  // leaves only in the last step; camera frames the step's parts and turns slowly
-  if(k===ASM.length-1)camA.layers.enable(1);else camA.layers.disable(1);
-  let set=plan[k].length?plan[k]:plan.flat();const box=new THREE.Box3();set.forEach(m=>{m.updateWorldMatrix(true,false);box.expandByObject(m)});
-  // parts spread across the whole frame (both X plates, both rails): zoom into the front half so they read
-  if(k>1&&k<ASM.length-1&&box.getSize(new THREE.Vector3()).length()>1.2){const cy=box.getCenter(new THREE.Vector3()).y,wp=new THREE.Vector3();
-    const front=set.filter(m=>m.getWorldPosition(wp).y<=cy);if(front.length){set=front;box.makeEmpty();set.forEach(m=>box.expandByObject(m))}}
-  const c=box.getCenter(new THREE.Vector3()),sz=Math.max(.25,box.getSize(new THREE.Vector3()).length());
-  const big=new THREE.Box3();plan.flat().forEach(m=>big.expandByObject(m));const C=big.getCenter(new THREE.Vector3()),Sz=big.getSize(new THREE.Vector3()).length();
-  const whole=k<3||k===ASM.length-1,ctr=whole?C.clone():c.clone(),dist=whole?Sz*1.25:Math.min(Sz*.9,sz*1.7+.3);ctr.z-=whole?-.1:dist*.09;   // aim a little low: the caption bar covers the bottom fifth
-  const a=-1.25+.35*(u-.5),el=k<2||k===ASM.length-1?.5:.32;camA.position.set(ctr.x+dist*Math.cos(a)*Math.cos(el),ctr.y+dist*Math.sin(a)*Math.cos(el),ctr.z+dist*Math.sin(el));camA.lookAt(ctr);
-  const names=[...new Set(plan[k].map(m=>m.userData.part))].map(id=>{for(const[,list]of PARTS)for(const it of list)if(it[0]===id)return /profile|Gantry plate/.test(it[1])?`${it[1].replace(' aluminium profile','')} (${it[2].split(',')[0]}) ×${it[3]}`:`${it[1]} ×${it[3]}`;return null}).filter(Boolean);
-  return{k,title:ASM[k][0],text:ASM[k][1],names}}
-function asmRender(t,cap){const r=asmShow(S.asmPlan,t),w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camA.aspect=w/h;camA.updateProjectionMatrix();
-  renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,camA);
-  if(cap)cap.innerHTML=`<b>Step ${r.k+1} of ${ASM.length}</b><span>${r.title}</span><i>${r.text}${r.names.length?'<br>Parts: '+r.names.join(' · '):''}</i>`;return r}
+const grpOf=o=>{let q=o.parent;while(q){if(q.userData&&q.userData.g)return q.userData.g;q=q.parent}return null};
+function asmPlan(){
+  const ms=asmMeshes();scene.updateMatrixWorld(true);
+  for(const m of ms){m.userData.p0=m.position.clone();m.userData.w0=m.getWorldPosition(new THREE.Vector3());const mt=m.material;
+    if(!m.userData.e0)m.userData.e0={e:mt.emissive.getHex(),i:mt.emissiveIntensity,tr:mt.transparent,op:mt.opacity,dw:mt.depthWrite}}
+  const ups=ms.filter(m=>m.userData.part==='upright'),xs=ups.map(m=>m.userData.w0.x),ys=ups.map(m=>m.userData.w0.y);
+  const fx0=Math.min(...xs),fx1=Math.max(...xs),fy0=Math.min(...ys),fy1=Math.max(...ys),H=S.d.frame[2];
+  const gp=m=>m.geometry.parameters||{},eq=(a,b)=>Math.abs(a-b)<2e-4;
+  const carG=ms.find(m=>m.userData.part==='ycar'),guide=ms.find(m=>m.userData.part==='zguide');
+  const X={pid:(m,id)=>m.userData.part===id,box:(m,w,d,h)=>{const p=gp(m);return eq(p.width,w)&&eq(p.height,d)&&eq(p.depth,h)},
+    cyl:(m,r)=>eq(gp(m).radiusTop,r),grp:(m,g)=>grpOf(m)===g,
+    isCar:m=>grpOf(m)==='car'||grpOf(m)==='pod',isGuide:m=>grpOf(m)==='car'&&guide&&Math.abs(m.userData.w0.z-guide.userData.w0.z)<.035,
+    podTop:m=>m.parent&&m.parent.userData.g==='pod',headOnly:m=>grpOf(m)==='pod'&&!(m.parent&&m.parent.userData.g==='pod'),
+    xMotor:m=>grpOf(m)==='beam'&&(m.userData.w0.y<fy0+.005||m.userData.w0.y>fy1-.005),
+    yMotor:m=>grpOf(m)==='beam'&&m.userData.w0.y>fy0+.005&&m.userData.w0.y<fy1-.005};
+  ASM=ASM_DEF(X);
+  const seen=new Set(),ctr=new THREE.Vector3((fx0+fx1)/2,(fy0+fy1)/2,H/2);
+  const unitOf=m=>{const p=m.parent;return p&&!p.userData.g&&p!==scene&&p!==world?p:m};
+  for(const st of ASM){st.its=[];
+    for(let[label,sel,from,rad,say]of st.items){if(rad==null)rad=.016;const pick=ms.filter(m=>!seen.has(m)&&sel(m));pick.forEach(m=>seen.add(m));
+      const own=rad<0;rad=Math.abs(rad);const units=new Map();for(const m of pick){const u=own?m:unitOf(m);if(!units.has(u))units.set(u,[]);units.get(u).push(m)}
+      let U=[...units.values()].map(u=>({ms:u,c:u.reduce((a,m)=>a.add(m.userData.w0),new THREE.Vector3()).multiplyScalar(1/u.length)}));
+      for(let i=0;i<U.length;i++)for(let j=U.length-1;j>i;j--)if(U[i].c.distanceTo(U[j].c)<rad||U[i].ms.some(a=>U[j].ms.some(b=>a.userData.w0.distanceTo(b.userData.w0)<rad))){U[i].ms.push(...U[j].ms);U.splice(j,1)}
+      st.its.push({label,say,units:U.map(u=>u.ms),from})}
+    st.hlM=st.hl?ms.filter(st.hl):[]}
+  const left=ms.filter(m=>!seen.has(m));if(left.length){console.warn('assembly: unplaced meshes',[...new Set(left.map(m=>m.userData.part))]);
+    const ch=ASM.find(s=>s.t==='Cable chains');ch.its[0].units.push(...left.map(m=>[m]))}
+  // per unit: world slide-in offset turned into each mesh's parent frame
+  const wv=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3();
+  for(const st of ASM)for(const it of st.its)for(const u of it.units){const c=new THREE.Vector3();u.forEach(m=>c.add(m.userData.w0));c.multiplyScalar(1/u.length);u.c=c;
+    if(Array.isArray(it.from))wv.set(...it.from);
+    else if(it.from==='outy')wv.set(0,c.y<ctr.y?-.14:.14,0);
+    else{wv.set(c.x-ctr.x,c.y-ctr.y,0);if(wv.length()<1e-6)wv.set(0,-1,0);wv.setLength(.1)}
+    for(const m of u){m.parent.updateWorldMatrix(true,false);a.copy(m.userData.w0);b.copy(m.userData.w0).add(wv);m.parent.worldToLocal(a);m.parent.worldToLocal(b);m.userData.off=b.sub(a).clone()}}
+  // camera focus per step
+  const all=new THREE.Box3();ms.forEach(m=>all.expandByObject(m));const AC=all.getCenter(new THREE.Vector3()),AS=all.getSize(new THREE.Vector3()).length();
+  const bb=list=>{const B=new THREE.Box3();list.forEach(m=>B.expandByObject(m));return B};
+  const pick=(st,f)=>{const L=st.its.flatMap(i=>i.units.flat()).concat(st.hlM);return L.filter(f)};
+  const corner=new THREE.Vector3(fx0,fy0,H),cornerB=new THREE.Vector3(fx0,fy0,0);
+  const byName=n=>ms.filter(m=>m.userData.part===n);
+  const camFor=(B,minS,az,el)=>{if(!B||B.isEmpty())B=all;const c=B.getCenter(new THREE.Vector3()),s=Math.max(minS,B.getSize(new THREE.Vector3()).length());return{c,dist:s*1.55+.12,az,el}};
+  for(const st of ASM){let B=null,az=-1.25,el=.32,minS=.3;const f=st.focus;
+    if(f==='all'){st.cam={c:AC.clone().add(new THREE.Vector3(0,0,.05)),dist:AS*1.08,az,el:.42}}
+    else{
+    if(f==='fl'){B=bb(pick(st,m=>Math.hypot(m.userData.w0.x-corner.x,m.userData.w0.y-corner.y)<.3&&m.userData.w0.z>H-.3));az=-2.05;el=.38;minS=.35}
+    else if(f==='flb'){B=bb(pick(st,m=>Math.hypot(m.userData.w0.x-cornerB.x,m.userData.w0.y-cornerB.y)<.3));if(B.isEmpty())B=bb(byName('foot').filter(m=>m.userData.w0.x<fx0+.1&&m.userData.w0.y<fy0+.1));az=-2.05;el=.3;minS=.35}
+    else if(f==='front'){B=bb(pick(st,m=>m.userData.w0.y<ctr.y));el=.4}
+    else if(f==='xplate'){B=bb(byName('xplate').filter(m=>m.userData.w0.y<ctr.y));minS=.42;az=-1.45;el=.2}
+    else if(f==='yfront'){B=bb(pick(st,m=>m.userData.w0.y<ctr.y));minS=.45;az=-1.6;el=.35}
+    else if(f==='car'){B=bb([carG,guide].filter(Boolean));minS=.4;az=-.75;el=.22}
+    else if(f==='mast'){B=bb(byName('mast').concat(byName('zguide')));minS=.6;az=-.75;el=.15}
+    else if(f==='pod'){B=bb(ms.filter(m=>grpOf(m)==='pod'));minS=.3;az=-.6;el=.25}
+    else if(f==='head'){B=bb(ms.filter(m=>['cam','lens','ring'].includes(m.userData.part)));minS=.22;az=-.3;el=.2}
+    else if(f==='ebox'){B=bb(ms.filter(m=>['ebox','psu','ctrl','drivers','pi5','estop'].includes(m.userData.part)));minS=.6;az=-1.57;el=.12}
+    else B=bb(pick(st,()=>true));
+    st.cam=camFor(B,minS,st.az??az,st.el??el)}
+    // each part's own close-up: its units if they are compact, else the one nearest the step's view; whole-frame steps stay wide
+    for(const it of st.its){const fl=it.units.flat();const BB=bb(fl);const big=BB.getSize(new THREE.Vector3()).length()>.9;
+      if(f==='all'||!fl.length){it.cam=st.cam;continue}
+      let L=fl;if(big){const u0=it.units.slice().sort((p,q)=>p.c.distanceTo(st.cam.c)-q.c.distanceTo(st.cam.c))[0];L=u0}
+      const Bi=bb(L);const sz=Bi.getSize(new THREE.Vector3()).length();
+      it.cam=camFor(Bi,Math.max(.18,Math.min(sz,.6)),st.cam.az,st.cam.el);
+      // keep some context: pull back toward the step view when the part is tiny
+      it.cam.dist=Math.max(it.cam.dist,.45);it.cam.c.lerp(st.cam.c,.25)}}
+  // timing: beats = [intro, one per part, check]; lengths from the narration if available
+  const TM=(ASM_TIMING&&ASM_TIMING.segs)||[];let t=0;
+  ASM.forEach((st,si)=>{const tm=TM[si]||[];const nI=st.its.length;
+    const beats=[tm[0]||(st.hlM.length?7:4.5)];for(let j=0;j<nI;j++)beats.push(tm[1+j]||Math.max(4.5,2+.25*st.its[j].units.length));if(st.chk)beats.push(tm[1+nI]||3.5);
+    if(st.minDur){const s=beats.reduce((a,b)=>a+b,0);if(s<st.minDur)beats[0]+=st.minDur-s}
+    st.t0=t;st.beats=beats;st.dur=beats.reduce((a,b)=>a+b,0);t+=st.dur;
+    let bt=beats[0];st.its.forEach((it,j)=>{const L=beats[1+j];it.s0=bt;it.s1=bt+L;bt+=L;
+      const s0=it.s0+.9,span=Math.max(.8,.62*L-.9),n=it.units.length,per=Math.min(.9,Math.max(.35,span/Math.max(1,n)*2.2));
+      it.units.sort((p,q)=>p.c.distanceTo(it.cam.c)-q.c.distanceTo(it.cam.c));
+      it.units.forEach((u,i)=>{u.s=s0+Math.max(0,span-per)*(n>1?i/(n-1):0);u.e=u.s+per})});
+    st.chk0=bt});
+  S.asmT=t;return ASM}
+
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3),ease2=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function asmBeat(st,lt){// which beat: {kind,it,idx,b0}
+  if(lt<st.beats[0])return{kind:'intro',b0:0};for(let j=0;j<st.its.length;j++){const it=st.its[j];if(lt<it.s1)return{kind:'item',it,idx:j,b0:it.s0}}return{kind:'check',b0:st.chk0}}
+function asmShow(T){
+  let k=ASM.findIndex(s=>T<s.t0+s.dur);if(k<0)k=ASM.length-1;const st=ASM[k],lt=T-st.t0,bt=asmBeat(st,lt);
+  const scan=!!st.scan;
+  if(!scan&&S.asmScanned){S.i=S.asmI0;placeStop();S.asmScanned=false}
+  if(world)for(const o of world.children)if(o.isMesh&&!o.userData.part&&o!==leafMesh&&!(o.geometry&&o.geometry.type==='PlaneGeometry'))o.visible=scan;
+  ASM.forEach((s,i)=>s.its.forEach(it=>it.units.forEach(u=>{const vis=i<k||(i===k&&lt>=u.s);const e=i<k?1:ease((lt-u.s)/(u.e-u.s));
+    const hot=i===k&&lt>=u.s&&lt<it.s1;const ghost=i===k&&lt<u.s&&lt>=it.s0+.1;
+    for(const m of u){const mt=m.material,e0=m.userData.e0;
+      if(ghost){m.visible=true;m.position.copy(m.userData.p0);mt.transparent=true;mt.opacity=.2+.15*Math.sin((lt-u.s)*9);mt.depthWrite=false;mt.emissive.copy(ASM_HI);mt.emissiveIntensity=.9;continue}
+      if(mt.transparent!==e0.tr||mt.opacity!==e0.op){mt.transparent=e0.tr;mt.opacity=e0.op;mt.depthWrite=e0.dw}
+      if(!vis&&!scan){m.visible=true;m.position.copy(m.userData.p0);mt.transparent=true;mt.opacity=.07;mt.depthWrite=false;mt.emissive.setHex(e0.e);mt.emissiveIntensity=e0.i;continue}   // faint outline of the finished rig
+      m.visible=vis;if(!scan){m.position.copy(m.userData.p0);if(e<1)m.position.addScaledVector(m.userData.off,1-e)}
+      mt.emissive.setHex(hot?0xff7a1a:e0.e);mt.emissiveIntensity=hot?.5:e0.i}})));
+  if(st.hlM.length&&bt.kind==='intro'){const p=.35+.3*Math.sin(lt*4.5);for(const m of st.hlM){m.material.emissive.copy(ASM_HI);m.material.emissiveIntensity=p}}
+  if(scan){camA.layers.enable(1);const p=S.d.paths[S.name];if(p){const n=p.cams.length,i=Math.floor(ease2(lt/st.dur)*(n-1));if(i!==S.i){S.i=i;placeStop();S.asmScanned=true}}}else camA.layers.disable(1);
+  // camera: step view for intro/check, the part's close-up during its beat; glide 1.1 s between views
+  const camOf=(s,b)=>b.kind==='item'?b.it.cam:s.cam;
+  let prev;if(bt.kind==='intro'){const ps=ASM[Math.max(0,k-1)];prev=k?camOf(ps,asmBeat(ps,ps.dur-.01)):st.cam}
+  else if(bt.kind==='item')prev=bt.idx?st.its[bt.idx-1].cam:st.cam;else prev=st.its.length?st.its[st.its.length-1].cam:st.cam;
+  const cu=camOf(st,bt),w=(k||bt.kind!=='intro')?ease2((lt-bt.b0)/1.1):1,L=(a,b)=>a+(b-a)*w;
+  const c=prev.c.clone().lerp(cu.c,w),dist=L(prev.dist,cu.dist),el=L(prev.el,cu.el),az=L(prev.az,cu.az)+.18*(lt/st.dur-.5);
+  camA.position.set(c.x+dist*Math.cos(az)*Math.cos(el),c.y+dist*Math.sin(az)*Math.cos(el),c.z+dist*Math.sin(el));camA.lookAt(c);
+  return{k,st,lt,bt}}
+
+// 2D overlay: callouts with leader lines, part card, tools/check box, caption (the words being spoken), progress strip.
+function asmOverlay(g,W,Hh,r,sc=1){const{k,st,lt,bt}=r;g.save();g.scale(sc,sc);const w=W/sc,h=Hh/sc;
+  const ink=css('--ink')||'#1d1d1b',mut=css('--muted')||'#6b6b66',acc=css('--accent')||'#c2410c';
+  const capH=150;
+  const v=new THREE.Vector3(),labels=[];
+  st.its.forEach((it,j)=>{if(lt<it.s0+.1)return;const cur=bt.kind==='item'&&bt.idx===j;
+    const pts=[];for(const u of it.units){if(lt<u.s-(cur?99:0))continue;v.copy(u.c).project(camA);if(v.z>1||Math.abs(v.x)>.97||Math.abs(v.y)>.97)continue;pts.push([(v.x+1)/2*w,(1-v.y)/2*h])}
+    if(!pts.length)return;
+    // current part: point at up to 4 visible units; earlier parts: one small label
+    const pp=cur?pts.slice(0,4):[pts.sort((p,q)=>Math.hypot(p[0]-w/2,p[1]-h/2)-Math.hypot(q[0]-w/2,q[1]-h/2))[0]];
+    const ok=pp.filter(p=>p[1]<h-capH-10);if(!ok.length)return;
+    labels.push({pts:ok,txt:`${it.label}${it.units.length>1?'  ×'+it.units.length:''}`,cur,a:ease((lt-it.s0)/.4)})});
+  for(const side of[-1,1]){const L=labels.filter(l=>(l.pts[0][0]<w/2?-1:1)===side).sort((p,q)=>p.pts[0][1]-q.pts[0][1]);let y=120;
+    for(const l of L){l.ly=Math.max(y,Math.min(h-capH-30,l.pts[0][1]));y=l.ly+(l.cur?44:34)}
+    for(const l of L){g.font=l.cur?'700 19px "Inter Tight", system-ui, sans-serif':'500 14px "Inter Tight", system-ui, sans-serif';
+      const tw=g.measureText(l.txt).width+24,bh=l.cur?36:26,lx=side<0?Math.max(18,Math.min(l.pts[0][0]-110-tw,w*.3-tw)):Math.min(w-18-tw,Math.max(l.pts[0][0]+110,w*.7));
+      g.globalAlpha=l.cur?l.a:.75*l.a;g.strokeStyle=l.cur?acc:ink;g.lineWidth=l.cur?2:1.2;
+      for(const p of l.pts){g.beginPath();g.moveTo(side<0?lx+tw:lx,l.ly);g.lineTo(p[0],p[1]);g.stroke();g.fillStyle=acc;g.beginPath();g.arc(p[0],p[1],l.cur?5:3.5,0,7);g.fill()}
+      g.fillStyle=l.cur?acc:'rgba(255,255,255,.94)';g.strokeStyle='rgba(0,0,0,.18)';g.beginPath();g.roundRect(lx,l.ly-bh/2,tw,bh,7);g.fill();g.stroke();
+      g.fillStyle=l.cur?'#fff':ink;g.fillText(l.txt,lx+12,l.ly+(l.cur?7:5))}}
+  g.globalAlpha=1;
+  const wrap=(s,x,y,maxw,lh,draw=true)=>{let line='';for(const wd of s.split(' ')){const tt=line?line+' '+wd:wd;if(g.measureText(tt).width>maxw&&line){draw&&g.fillText(line,x,y);y+=lh;line=wd}else line=tt}if(line){draw&&g.fillText(line,x,y);y+=lh}return y};
+  // tools + check box, top left
+  if(st.tools||st.chk){const bw=Math.min(400,w*.34);g.font='15px "Inter Tight", system-ui, sans-serif';
+    let hh=18;if(st.tools)hh=wrap('x '+st.tools,0,hh+22,bw-28,20,false);if(st.chk)hh=wrap('x '+st.chk,0,hh+22,bw-28,20,false);
+    const hiChk=bt.kind==='check';
+    g.fillStyle='rgba(255,255,255,.93)';g.strokeStyle=hiChk?acc:'rgba(0,0,0,.14)';g.lineWidth=hiChk?2.5:1;g.beginPath();g.roundRect(18,18,bw,hh+6,8);g.fill();g.stroke();let y=40;
+    for(const[lab,txt]of[['TOOLS',st.tools],['CHECK',st.chk]]){if(!txt)continue;g.fillStyle=acc;g.font='600 12px "JetBrains Mono", monospace';g.fillText(lab,32,y);g.fillStyle=ink;g.font='15px "Inter Tight", system-ui, sans-serif';y=wrap(txt,32,y+20,bw-28,20)+3}}
+  g.fillStyle=mut;g.font='12px "JetBrains Mono", monospace';g.textAlign='right';g.fillText('Shape Growth · camera gantry · design rendering, not yet built',w-20,30);
+  // part counter, top right
+  if(bt.kind==='item'){g.font='600 13px "JetBrains Mono", monospace';g.fillStyle=acc;g.fillText(`PART ${bt.idx+1} OF ${st.its.length} IN THIS STEP`,w-20,54)}
+  g.textAlign='left';
+  // caption bar: the words being spoken
+  const say=bt.kind==='intro'?st.d:bt.kind==='item'?bt.it.say:'Check: '+st.chk;
+  g.fillStyle='rgba(247,246,241,.95)';g.fillRect(0,h-capH,w,capH);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,h-capH,w,1);
+  g.fillStyle=acc;g.font='600 13px "JetBrains Mono", monospace';g.fillText(`STEP ${k+1} OF ${ASM.length} · ${ASM_SEC[st.sec].toUpperCase()}`,28,h-capH+26);
+  g.fillStyle=ink;g.font='600 25px "Inter Tight", system-ui, sans-serif';g.fillText(st.t,28,h-capH+56);
+  g.fillStyle=ink;g.globalAlpha=.85;g.font='17px "Inter Tight", system-ui, sans-serif';wrap(say||'',28,h-capH+84,w-56,22);g.globalAlpha=1;
+  const T=S.asmT,now=st.t0+lt,y0=h-5;g.fillStyle='rgba(0,0,0,.1)';g.fillRect(0,y0,w,5);g.fillStyle=acc;g.fillRect(0,y0,w*now/T,5);
+  ASM_SEC.forEach((nm,si)=>{const ss=ASM.filter(s=>s.sec===si);if(!ss.length)return;g.fillStyle='#fff';g.fillRect(ss[0].t0/T*w,y0,2,5)});
+  g.restore()}
+
+function asmRender(T,ov){const w=S.asmRec?1280:cv.clientWidth,h=S.asmRec?720:cv.clientHeight;renderer.setSize(w,h,false);camA.aspect=w/h;camA.updateProjectionMatrix();
+  const r=asmShow(T);renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,camA);
+  if(ov){const dpr=Math.min(2,devicePixelRatio);if(ov.width!==Math.round(w*dpr)){ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr)}const g=ov.getContext('2d');g.clearRect(0,0,ov.width,ov.height);asmOverlay(g,ov.width,ov.height,r,dpr)}
+  return r}
 async function asmStart(){S.assemble=true;S.play=false;document.documentElement.classList.add('asm');await new Promise(r=>setTimeout(r,300));
-  $('lCov').checked=false;colourLeaves&&colourLeaves();if(S.pathObj)S.pathObj.visible=false;
-  {const cams=(S.d.paths[S.name]||{}).cams||[];let bi=0,by=1e9;cams.forEach((c,i)=>{if(c[2]>600&&c[2]<1100&&c[1]<by){by=c[1];bi=i}});S.i=bi;placeStop()}
-  const st=$('stage');const cap=document.createElement('div');cap.id='asmCap';st.appendChild(cap);S.asmPlan=asmPlan();
+  $('lCov').checked=false;colourLeaves&&colourLeaves();if(S.pathObj)S.pathObj.visible=false;if(pathLine)pathLine.visible=false;if(marker)marker.visible=false;
+  {const cams=(S.d.paths[S.name]||{}).cams||[];let bi=0,by=1e9;cams.forEach((c,i)=>{if(c[2]>600&&c[2]<1100&&c[1]<by){by=c[1];bi=i}});S.i=bi;S.asmI0=bi;placeStop()}
+  for(let i=0;i<20&&!ASM_TIMING;i++)await new Promise(r=>setTimeout(r,100));
+  const st=$('stage');asmPlan();
   const rec=new URLSearchParams(location.search).get('record');
-  if(!rec){const t0=performance.now();const loop=()=>{asmRender(((performance.now()-t0)/1000)%(ASM.length*STEP_S),cap);requestAnimationFrame(loop)};loop();return}
-  // recording: fixed 30 fps, composite the 3D view and the caption into one 1280x720 frame, post each as JPEG
-  const FPS=30,NF=Math.round(ASM.length*STEP_S*FPS),out=document.createElement('canvas');out.width=1280;out.height=720;const g2=out.getContext('2d');
-  const bg=getComputedStyle(document.body).backgroundColor,ink=css('--ink'),mut=css('--muted'),acc=css('--accent');
-  const wrap=(s,x,y,maxw,lh)=>{let line='';for(const wd of s.split(' ')){const tt=line?line+' '+wd:wd;if(g2.measureText(tt).width>maxw&&line){g2.fillText(line,x,y);y+=lh;line=wd}else line=tt}g2.fillText(line,x,y);return y+lh};
-  for(let f=0;f<NF;f++){const r=asmRender(f/FPS,null);g2.fillStyle=bg;g2.fillRect(0,0,1280,720);g2.drawImage(cv,0,0,1280,720);
-    g2.fillStyle='rgba(242,240,232,.86)';g2.fillRect(0,560,1280,160);
-    g2.fillStyle=acc;g2.font='500 16px "JetBrains Mono", monospace';g2.fillText(`STEP ${r.k+1} OF ${ASM.length}`,36,594);
-    g2.fillStyle=ink;g2.font='600 30px "Inter Tight", sans-serif';g2.fillText(r.title,36,632);
-    g2.fillStyle=mut;g2.font='19px "Instrument Serif", serif';let y=wrap(r.text,36,662,1200,24);if(r.names.length){g2.font='15px "JetBrains Mono", monospace';wrap('Parts: '+r.names.join(' · '),36,y,1200,20)}
-    g2.fillStyle=mut;g2.font='13px "JetBrains Mono", monospace';g2.textAlign='right';g2.fillText('Shape Growth · camera gantry · design rendering',1244,36);g2.textAlign='left';
-    const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',.9));await fetch(`${rec}/frame/${String(f).padStart(5,'0')}`,{method:'POST',body:blob})}
+  if(!rec){const ov=document.createElement('canvas');ov.id='asmOv';st.appendChild(ov);const t0=performance.now();
+    const loop=()=>{asmRender(((performance.now()-t0)/1000)%S.asmT,ov);requestAnimationFrame(loop)};loop();return}
+  // recording: fixed 30 fps, 1280x720 (3D view + overlay), each frame posted as JPEG; &from=frame resumes
+  S.asmRec=true;renderer.setPixelRatio(1);
+  const FPS=30,NF=Math.round(S.asmT*FPS),F0=+(new URLSearchParams(location.search).get('from')||0),out=document.createElement('canvas');out.width=1280;out.height=720;const g2=out.getContext('2d');
+  const bg=getComputedStyle(document.body).backgroundColor;
+  for(let f=F0;f<NF;f++){const r=asmRender(f/FPS,null);g2.fillStyle=bg;g2.fillRect(0,0,1280,720);g2.drawImage(cv,0,0,1280,720);asmOverlay(g2,1280,720,r,1);
+    const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',.9));await fetch(`${rec}/frame/${String(f).padStart(5,'0')}`,{method:'POST',body:blob});
+    if(f%60===0)document.title=`REC ${f}/${NF}`}
   await fetch(`${rec}/done`,{method:'POST',body:String(NF)});document.title='RECORDED '+NF}
 
-// assembly step list under the video (same steps as the animation)
-(()=>{const ol=$('asmSteps');if(!ol)return;ol.innerHTML=ASM.map(([title,text])=>`<li><b>${title}.</b> ${text}</li>`).join('')})();
+// assembly step list under the video (same steps and words as the narration)
+(()=>{const ol=$('asmSteps');if(!ol)return;const dummy=new Proxy({},{get:()=>()=>false});
+  ol.innerHTML=ASM_DEF(dummy).map(s=>`<li><b>${s.t}.</b> ${s.d}${s.items.map(i=>' '+i[4]).join('')}${s.tools?` <span class="tool">Tools: ${s.tools}.</span>`:''}${s.chk?` <span class="tool">Check: ${s.chk}</span>`:''}</li>`).join('')})();
 if(new URLSearchParams(location.search).has('assemble')){const iv=setInterval(()=>{if(S.d&&asmMeshes().length>200){clearInterval(iv);setTimeout(asmStart,1500)}},500)}
 
 // ---------------- controls
