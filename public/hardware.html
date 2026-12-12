@@ -169,6 +169,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
     <div class="legend" id="legend"></div>
     <span class="hint" id="hint">drag to orbit · scroll to zoom</span>
     <div class="flash" id="flash"></div>
+    <span class="cap" id="insCap" hidden>Photo being taken</span>
   </div>
   <div class="timeline">
     <button type="button" id="play">Pause</button>
@@ -750,6 +751,11 @@ function frame(t){
     if(S.mode==='colmap'){camB.position.copy(camA.position);camB.quaternion.copy(camA.quaternion);camB.fov=camA.fov;if(S.run)draw(v.B,camB,true);else{renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear()}}
     else if(p&&p.feasible){const[x,y,bw,bh]=v.B;let cw=bw,ch=bw/CAM_ASPECT;if(ch>bh){ch=bh;cw=bh*CAM_ASPECT}  // letterbox to the sensor's 4:3
       renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear();draw([x+(bw-cw)/2,y+(bh-ch)/2,cw,ch],camG,false)}}
+  // demo: in the reconstruction view, keep the photo being taken as an inset in the rig panel
+  const ins=$('insCap');if(ins)ins.hidden=true;
+  if(DEMO&&S.mode==='colmap'&&p&&p.feasible){const[ax,ay,aw,ah]=v.A,iw=Math.round(Math.min(aw*.34,260)),ih=Math.round(iw/CAM_ASPECT),ix=ax+aw-iw-12,iy=ay+12,b=2;
+    renderer.setViewport(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setScissor(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setClearColor(0xffffff,1);renderer.clear();renderer.setClearColor(0x000000,0);
+    draw([ix,iy,iw,ih],camG,false);if(ins){ins.hidden=false;Object.assign(ins.style,{left:ix+'px',top:(v.h-iy-ih-22)+'px'})}}
   renderer.setScissorTest(false)}
 
 // ---------------- picking parts (left/model viewport only)
