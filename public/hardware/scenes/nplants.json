@@ -83,7 +83,19 @@
     "photos": 363,
     "scan_min": 8.6
    },
-   "real": null
+   "real": {
+    "photos": 363,
+    "sparse5": 22.9,
+    "sparse10": 40.5,
+    "point_err": 0.34,
+    "dense5": 51.5,
+    "surf_compl5": 43.7,
+    "surf_prec5": 86.5,
+    "surf_f5": 58.1,
+    "surf_acc": 0.46,
+    "surf_base5": 3.4,
+    "per_plant": 18.1
+   }
   },
   {
    "species": "maize",
@@ -420,6 +432,20 @@
    "surf_compl5": 98.0,
    "surf_f5": 94.7,
    "surf_acc": 0.55
+  },
+  {
+   "tag": "bench__perimeter_z5__tomato_medium_n20_known",
+   "strategy": "perimeter_z5",
+   "species": "tomato",
+   "size": "medium",
+   "n": 20,
+   "photos": 363,
+   "sparse5": 22.9,
+   "sparse10": 40.5,
+   "dense5": 51.5,
+   "surf_compl5": 43.7,
+   "surf_f5": 58.1,
+   "surf_acc": 0.46
   },
   {
    "tag": "bench__perimeter_z5__tomato_medium_n4_known",
