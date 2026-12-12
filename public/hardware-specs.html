@@ -193,9 +193,13 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 
 <section id="nplants">
   <h2>Does it get harder with more plants?</h2>
-  <p class="note">Same rig, same camera path (ring at 5 heights + overhead), 1 to 20 potted plants. Dashed: the coverage model's prediction. Solid: real reconstructions of simulated scans, scored against the true plant surface: share of the plant within 5 mm on the cleaned 3D surface (sparse COLMAP points where no surface exists yet). Real runs are added as they finish.</p>
-  <div class="chart" id="npChart" style="max-width:760px"></div>
-  <div class="tbl"><table id="npTab"><thead><tr><th class="l">Crop</th><th>Plants</th><th>Photos</th><th>Photos / plant</th><th>Model: leaf coverage</th><th>Real: sparse ≤5 mm</th><th>Real: dense ≤5 mm</th><th>Real: 3D surface ≤5 mm</th><th>Surface F-score</th><th class="l">Status</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Same rig, same camera path (ring at 5 heights + overhead), 1 to 20 potted plants. Real reconstructions of simulated scans, scored against the true plant surface. Pick what to plot; real runs are added as they finish.</p>
+  <div class="toolbar" style="margin-bottom:8px"><label for="npMet">Show<select id="npMet">
+    <option value="surf_compl5">3D surface: share of plant within 5 mm</option><option value="dense5">Dense points within 5 mm</option><option value="sparse5">Sparse points within 5 mm</option>
+    <option value="surf_f5">Surface F-score (5 mm)</option><option value="surf_base5">Plant base within 5 mm</option><option value="per_plant">Photos per plant</option><option value="model">Model prediction: leaf coverage</option></select></label>
+    <span class="note" style="align-self:center">Hover a point for all numbers · click a crop in the legend to hide it</span></div>
+  <div class="chart" id="npChart" style="max-width:860px;position:relative"><div class="tip" id="npTip" hidden style="position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font:12px/1.5 var(--mono);box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:2"></div><div id="npSvg"></div></div>
+  <details><summary style="font-size:14px">Show as table</summary><div class="tbl"><table id="npTab"><thead><tr><th class="l">Crop</th><th>Plants</th><th>Photos</th><th>Photos / plant</th><th>Model: leaf coverage</th><th>Real: sparse ≤5 mm</th><th>Real: dense ≤5 mm</th><th>Real: 3D surface ≤5 mm</th><th>Surface F-score</th><th class="l">Status</th></tr></thead><tbody></tbody></table></div></details>
   <p class="note" id="npRead"></p>
 </section>
 
@@ -792,22 +796,32 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
   let h='';for(const r of D.rows){const R=r.real||{},M=r.model||{};const st=r.real?(r.real.surf_compl5!=null?'real 3D surface':'real sparse only'):(Q.includes(r.species+' '+r.n)?'real run queued':'model only');
     h+=`<tr><td class="l">${r.species}</td><td>${r.n}</td><td>${R.photos??M.photos??'–'}</td><td>${R.per_plant??(M.photos?(M.photos/r.n).toFixed(0):'–')}</td><td>${f(M.cov)}</td><td>${f(R.sparse5)}</td><td>${f(R.dense5)}</td><td>${f(R.surf_compl5)}</td><td>${R.surf_f5??'–'}</td><td class="l">${st}</td></tr>`}
   $('npTab').tBodies[0].innerHTML=h;
-  // chart: x = plants (categorical), y = % within 5 mm
-  const W=760,H=300,L=46,Rm=120,T=14,B=36,xs=i=>L+(W-L-Rm)*i/(N.length-1),ys=v=>T+(H-T-B)*(1-v/100);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of plant reconstructed versus plants per scan">`;
-  for(const g of[0,25,50,75,100])s+=`<line x1="${L}" x2="${W-Rm}" y1="${ys(g)}" y2="${ys(g)}" stroke="var(--line)"/><text x="${L-6}" y="${ys(g)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${g}%</text>`;
-  N.forEach((n,i)=>s+=`<text x="${xs(i)}" y="${H-14}" text-anchor="middle" font-size="11" fill="var(--muted)">${n}</text>`);
-  s+=`<text x="${(L+W-Rm)/2}" y="${H}" text-anchor="middle" font-size="11" fill="var(--muted)">plants per scan</text>`;
-  let ly=T+10;
-  for(const c of crops){const rows=N.map(n=>D.rows.find(r=>r.species===c&&r.n===n));
-    const mp=rows.map((r,i)=>r&&r.model?[xs(i),ys(r.model.cov)]:null).filter(Boolean);
-    if(mp.length)s+=`<polyline points="${mp.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col[c]}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".7"/>`;
-    const rp=rows.map((r,i)=>r&&realV(r)!=null?[xs(i),ys(realV(r)),r.real.surf_compl5!=null]:null).filter(Boolean);
-    const rs=rp.filter(p=>p[2]);if(rs.length>1)s+=`<polyline points="${rs.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${col[c]}" stroke-width="2.5"/>`;
-    for(const p of rp)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${p[2]?col[c]:'var(--bg)'}" stroke="${col[c]}" stroke-width="2"/>`;
-    s+=`<line x1="${W-Rm+14}" x2="${W-Rm+34}" y1="${ly}" y2="${ly}" stroke="${col[c]}" stroke-width="2.5"/><text x="${W-Rm+40}" y="${ly+4}" font-size="12" fill="var(--ink)">${c}</text>`;ly+=20}
-  s+=`<text x="${W-Rm+14}" y="${ly+8}" font-size="10" fill="var(--muted)">dashed = model</text><text x="${W-Rm+14}" y="${ly+22}" font-size="10" fill="var(--muted)">● surface · ○ sparse</text></svg>`;
-  $('npChart').innerHTML=s;
+  // interactive chart: x = plants per scan, y = chosen metric; hover for every number, legend toggles crops
+  const hide=new Set();
+  const metV=(r,m)=>!r?null:m==='model'?(r.model?r.model.cov:null):(r.real?r.real[m]:null);
+  function npDraw(){const m=$('npMet').value,pct=m!=='per_plant',W=860,H=340,L=52,Rm=130,T=16,B=40;
+    const vals=D.rows.filter(r=>!hide.has(r.species)).map(r=>metV(r,m)).filter(v=>v!=null);
+    let lo=0,hi=100;if(!pct){hi=Math.max(10,...vals)*1.1}else if(vals.length){const mn=Math.min(...vals);lo=mn>60?Math.floor((mn-5)/10)*10:0}
+    const xs=i=>L+(W-L-Rm)*i/(N.length-1),ys=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+    let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${$('npMet').selectedOptions[0].text} versus plants per scan">`;
+    const ticks=pct?[0,1,2,3,4].map(k=>lo+(hi-lo)*k/4):[0,1,2,3,4].map(k=>Math.round(hi*k/4));
+    for(const t of ticks)g+=`<line x1="${L}" x2="${W-Rm}" y1="${ys(t)}" y2="${ys(t)}" stroke="var(--line)"/><text x="${L-6}" y="${ys(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(t)}${pct?'%':''}</text>`;
+    N.forEach((n,i)=>g+=`<text x="${xs(i)}" y="${H-18}" text-anchor="middle" font-size="12" fill="var(--muted)">${n}</text>`);
+    g+=`<text x="${(L+W-Rm)/2}" y="${H-2}" text-anchor="middle" font-size="12" fill="var(--muted)">plants per scan</text>`;
+    let ly=T+10;
+    for(const c of crops){const on=!hide.has(c),rows=N.map(n=>D.rows.find(r=>r.species===c&&r.n===n));
+      const pts=rows.map((r,i)=>{const v=metV(r,m);return v==null?null:{x:xs(i),y:ys(v),r,v}}).filter(Boolean);
+      if(on&&pts.length>1)g+=`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${col[c]}" stroke-width="2.5" ${m==='model'?'stroke-dasharray="6 4"':''}/>`;
+      if(on)for(const p of pts)g+=`<circle class="npPt" data-c="${c}" data-n="${p.r.n}" cx="${p.x}" cy="${p.y}" r="6" fill="${col[c]}" stroke="var(--bg)" stroke-width="2" style="cursor:pointer"/>`;
+      g+=`<g class="npLeg" data-c="${c}" style="cursor:pointer;opacity:${on?1:.35}"><rect x="${W-Rm+8}" y="${ly-10}" width="${Rm-12}" height="20" fill="transparent"/><line x1="${W-Rm+14}" x2="${W-Rm+34}" y1="${ly}" y2="${ly}" stroke="${col[c]}" stroke-width="3"/><text x="${W-Rm+40}" y="${ly+4}" font-size="13" fill="var(--ink)">${c}${pts.length?'':' (no data)'}</text></g>`;ly+=24}
+    g+='</svg>';$('npSvg').innerHTML=g;
+    $('npSvg').querySelectorAll('.npLeg').forEach(e=>e.addEventListener('click',()=>{const c=e.dataset.c;hide.has(c)?hide.delete(c):hide.add(c);npDraw()}));
+    const tip=$('npTip');
+    $('npSvg').querySelectorAll('.npPt').forEach(e=>{e.addEventListener('mouseenter',()=>{const r=D.rows.find(x=>x.species===e.dataset.c&&x.n===+e.dataset.n),R=r.real||{},M=r.model||{};
+      tip.innerHTML=`<b>${r.species} × ${r.n}</b><br>photos ${R.photos??M.photos??'–'} (${R.per_plant!=null?Math.round(R.per_plant):'–'} per plant)<br>3D surface ≤5 mm: ${f(R.surf_compl5)}<br>dense ≤5 mm: ${f(R.dense5)}<br>sparse ≤5 mm: ${f(R.sparse5)}<br>surface F-score: ${R.surf_f5??'–'}<br>plant base ≤5 mm: ${f(R.surf_base5)}<br>model coverage: ${f(M.cov)}${M.scan_min?`<br>scan time: ${M.scan_min} min`:''}`;
+      tip.hidden=false;const box=$('npChart').getBoundingClientRect(),pb=e.getBoundingClientRect();let x=pb.left-box.left+14,y=pb.top-box.top-10;if(x>box.width-230)x-=250;tip.style.left=x+'px';tip.style.top=y+'px'});
+      e.addEventListener('mouseleave',()=>tip.hidden=true)})}
+  $('npMet').addEventListener('change',npDraw);npDraw();
   const done=D.rows.filter(r=>r.real).length;
   $('npRead').textContent=`Real runs so far: ${done} of ${D.rows.filter(r=>r.species!=='rice').length} crop × plant counts. What the finished runs show: what matters is photos per plant, not the number of plants as such — at a fixed stop spacing more plants means fewer photos of each (tomato ×4: 118 per plant; maize ×9: 58), and sparse coverage drops with it. Dense 3D surfaces hold up much better (maize ×9 dense 97% within 5 mm).`})();
 
