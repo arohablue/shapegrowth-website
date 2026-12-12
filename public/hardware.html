@@ -161,7 +161,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label></div>
+  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><label class="chk" style="align-self:center"><input type="checkbox" id="dApp" checked> Photo colour</label></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
@@ -556,7 +556,7 @@ function makeRig(type,d,p){
 // ---------------- state
 const SCAN=new URLSearchParams(location.search).has('scan');if(SCAN)document.documentElement.classList.add('scan');
 const DEMO=!SCAN&&!new URLSearchParams(location.search).has('asm');if(DEMO)document.documentElement.classList.add('demo');
-const S={stepMs:(SCAN||DEMO)?600:140,surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
+const S={poi:{},stepMs:(SCAN||DEMO)?600:140,surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
 let world=null,leafMesh=null,rig=null,pathLine=null,marker=null,colmapGrp=null;
 const cache={},meshCache={};
 const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
@@ -638,7 +638,9 @@ async function buildColmap(){
   if(S.run!==run)return;S.recD=D;
   colmapGrp=new THREE.Group();
   // 3D surface (dense MVS mesh) when it exists for this run; points otherwise
-  let SF=S.surf[run.tag];if(SF===undefined){try{SF=await getJSON(`hardware/scenes/surface_${run.tag}_day0.json`)}catch(e){SF=null}S.surf[run.tag]=SF;realCard(run)}
+  const mv=DEMO?$('dMesh').value:'',sk=run.tag+mv;
+  if(DEMO&&S.poi[run.tag]===undefined){try{S.poi[run.tag]=(await fetch(`hardware/scenes/surface_${run.tag}_day0_poisson.json`,{method:'HEAD'})).ok}catch(e){S.poi[run.tag]=false}$('dMeshL').hidden=!S.poi[run.tag]}
+  let SF=S.surf[sk];if(SF===undefined){try{SF=await getJSON(`hardware/scenes/surface_${run.tag}_day0${mv}.json`)}catch(e){SF=mv?(S.surf[run.tag]??null):null}S.surf[sk]=SF;realCard(run)}
   if(S.run!==run)return;
   const wantSurf=$('lRsurf').value==='surface'&&SF;$('lRsurf').querySelector('[value=surface]').textContent=SF?'3D surface':'3D surface (not built yet)';
   if(wantSurf){
@@ -648,7 +650,7 @@ async function buildColmap(){
     const C=SF.geo.attributes.color,photo=$('lRcol').checked;
     const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
     for(let i=0;i<SF.ee.length;i++){const c=photo?[SF.cc[3*i]/255,SF.cc[3*i+1]/255,SF.cc[3*i+2]/255]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
-    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO&&photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
+    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:0x7a9e5a,roughness:.85,side:THREE.DoubleSide})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
   }
   const n=wantSurf?0:D.xyz.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);const photo=$('lRcol').checked;
   const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
@@ -1111,7 +1113,7 @@ function bestSpacing(list){  // smallest spacing whose 3D-surface score is withi
 function demoOpts(keep){const R=RUNS(),cr=[...new Set(R.map(f=>f.species))];const c0=keep&&keep.c||$('dCrop').value;
   $('dCrop').innerHTML=cr.map(c=>`<option value="${c}">${c[0].toUpperCase()+c.slice(1)}</option>`).join('');if(cr.includes(c0))$('dCrop').value=c0;
   const c=$('dCrop').value,ns=[...new Set(R.filter(f=>f.species===c).map(f=>f.n))].sort((a,b)=>a-b),n0=+(keep&&keep.n||$('dN').value);
-  $('dN').innerHTML=ns.map(n=>`<option value="${n}">${n}</option>`).join('');$('dN').value=String(ns.includes(n0)?n0:ns.includes(9)?9:ns[ns.length-1]);
+  $('dN').innerHTML=ns.map(n=>`<option value="${n}">${n}</option>`).join('');$('dN').value=String(ns.includes(n0)?n0:ns.includes(1)?1:ns[0]);
   const n=+$('dN').value,list=R.filter(f=>f.species===c&&f.n===n),sps=[...new Set(list.map(spOf))].sort((a,b)=>a-b),s0=+$('dSp').value;
   $('dSp').innerHTML=sps.map(v=>{const f=list.find(x=>spOf(x)===v);return `<option value="${v}">${SPN[v]||v+'×'}${pitchOf(f)}</option>`}).join('');
   $('dSp').value=String(S.userSp&&sps.includes(s0)?s0:bestSpacing(list));
@@ -1119,6 +1121,8 @@ function demoOpts(keep){const R=RUNS(),cr=[...new Set(R.map(f=>f.species))];cons
 async function demoGo(){const R=RUNS(),c=$('dCrop').value,n=+$('dN').value,sp=+($('dSp').value||1);
   const f=R.find(x=>x.species===c&&x.n===n&&spOf(x)===sp)||R.find(x=>x.species===c&&x.n===n);if(!f)return;S.wantTag=f.tag;S.spc=spOf(f);S.key=null;
   $('sp').value=f.species;$('sz').value=f.size;$('nn').value=String(f.n);$('path').value=f.strategy;S.i=0;await onScene()}
+$('dApp').addEventListener('change',()=>{$('lRcol').checked=$('dApp').checked;buildColmap()});
+$('dMesh').addEventListener('change',buildColmap);
 ['dCrop','dN','dSp'].forEach(id=>$(id).addEventListener('change',()=>{S.userSp=id==='dSp';demoOpts();demoGo()}));
 document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
 $('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'});
@@ -1206,7 +1210,7 @@ async function loadCombos(){
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
   if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
     $('sp').value=sc[0];$('nn').value=String(sc[1]);$('speed').value='1';$('lCov').checked=false;$('hint').textContent='drag to orbit · scroll to zoom';
-    if(DEMO){$('lPath').checked=true;demoOpts({c:sc[0],n:sc[1]})}
+    if(DEMO){$('lPath').checked=true;$('nn').value='1';demoOpts({c:sc[0],n:1})}
     S.mode=DEMO?'colmap':'camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===S.mode));
     // photo flash over the camera's view at each stop (skipped when the reader prefers reduced motion)
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),_ps=placeStop;
