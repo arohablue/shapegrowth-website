@@ -275,7 +275,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
   <div class="tbl" style="max-height:420px;overflow:auto"><table id="stab"><thead><tr><th>Design</th><th class="l">Sensor</th><th>Works</th><th>Leaf (mean)</th><th>Error</th><th>Cost</th><th>Build</th><th>Scan</th></tr></thead><tbody></tbody></table></div>
 </details>
 
-<details><summary>How the numbers are made</summary>
+<details class="cust-hide"><summary>How the numbers are made</summary>
   <ul class="plain note">
     <li>Plants are procedural meshes with exact geometry and exact growth between days, so every number is checked against the truth.</li>
     <li>Predicted coverage: ray casting against all leaves. A leaf point counts when at least 3 photos see it at under 75° incidence with a pixel footprint of 1.5&nbsp;mm or finer, and the best pair of views triangulates it under 2&nbsp;mm (calibrated to your COLMAP's 0.2–0.4&nbsp;mm).</li>
@@ -724,7 +724,7 @@ function overlay(v){
   const s=v.B&&v.stack,R=$('capR'),Dv=$('div'),M=$('rmsg');
   $('capL').textContent=S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction';
   R.hidden=!v.B;Dv.hidden=!v.B;
-  if(v.B){R.textContent=S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view · Pi HQ + 6 mm`;
+  if(v.B){R.textContent=S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view`;
     R.style.left=s?'10px':`calc(50% + 10px)`;R.style.top=s?'calc(50% + 10px)':'10px';
     Object.assign(Dv.style,s?{left:0,right:0,top:'50%',height:'1px',width:'auto',bottom:'auto'}:{top:0,bottom:0,left:'50%',width:'1px',height:'auto',right:'auto'})}
   const need=S.mode==='colmap'&&!S.run;M.hidden=!need;
