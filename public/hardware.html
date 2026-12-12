@@ -125,6 +125,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 #asmOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tool{color:var(--muted)}
 #asmCap{position:absolute;left:24px;bottom:22px;right:24px;font-family:var(--display);color:var(--ink);pointer-events:none}
 #asmCap b{display:block;font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}#asmCap span{display:block;font-size:26px;margin:4px 0}#asmCap i{font:400 15px var(--body);font-style:normal;color:var(--muted)}
+#parts,#sensors,#assemble,#critique,#combos,#zhelp,#partCard,.cust-hide{display:none!important}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -162,7 +163,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
     <div class="divider" id="div" hidden></div>
     <div class="rmsg" id="rmsg" hidden></div>
     <div class="legend" id="legend"></div>
-    <span class="hint" id="hint">drag to orbit · scroll to zoom · click a part</span>
+    <span class="hint" id="hint">drag to orbit · scroll to zoom</span>
     <div class="flash" id="flash"></div>
   </div>
   <div class="timeline">
@@ -174,7 +175,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
   <div class="panels">
     <div class="card"><span class="eyebrow">This scene and path · model prediction</span>
       <div class="stats"><div><b id="mCov">–</b><span>leaf area</span></div><div><b id="mBase">–</b><span>plant base</span></div><div><b id="mWorst">–</b><span>worst plant</span></div>
-        <div><b id="mPh">–</b><span>photos</span></div><div><b id="mScan">–</b><span>scan time</span></div><div><b id="mCost">–</b><span>parts (est.)</span></div></div>
+        <div><b id="mPh">–</b><span>photos</span></div><div><b id="mScan">–</b><span>scan time</span></div><div class="cust-hide"><b id="mCost">–</b><span>parts (est.)</span></div></div>
       <span id="mMach"></span></div>
     <div class="card" id="realCard"><span class="eyebrow">Real COLMAP for this scene</span><div id="realBody"><span>No COLMAP run for this scene yet.</span></div></div>
     <div class="card" id="partCard"><span class="eyebrow">Part</span><div id="partBody"><span>Click any part of the rig, or a row in the parts list below.</span></div></div>
@@ -192,7 +193,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 
 <section id="parts"><h2 id="partsH">Hardware</h2>
   
-  <p class="note">Quantities are for one 2.4 × 1.8 × 2.4 m frame. Prices are US estimates before tax. Links go to a vendor product page where one was checked to load on Dec 10, 2026 (Raspberry Pi, Rat Rig, StepperOnline, BIQU, SparkFun); the rest are Amazon searches for the exact spec, not checked listings. Click a row to find the part in the viewer. The path comparison uses a coarser catalogue estimate ($1,116 for this design).</p>
+  <p class="note"></p>
   <div class="tbl"><table id="ptab"><thead><tr><th></th><th class="l">Part</th><th class="l">Spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </section>
 
@@ -205,7 +206,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 <section id="sensors">
   <h2>Sensors</h2>
   <p class="note">Screened with the coverage model on gantry designs over 4 crops, 2 sizes and up to 4 densities. The model overestimates in absolute terms, so only the large gaps between sensor types are meaningful. Only the Pi HQ + 6 mm has real reconstructions.</p>
-  <div class="tbl"><table><thead><tr><th class="l">Sensor</th><th class="l">Kind</th><th>Surface covered</th><th>Point error</th><th class="l">Verdict</th></tr></thead><tbody><tr><td class="l"><b>Raspberry Pi HQ + 6 mm</b></td><td class="l">2D, 12.3 MP</td><td><b>75%</b></td><td><b>0.22 mm</b></td><td class="l"><b>chosen</b>: tied best, most accurate, $75</td></tr><tr><td class="l">Arducam 64 MP</td><td class="l">2D, 64 MP</td><td>76%</td><td>0.29 mm</td><td class="l">tie; less accurate</td></tr><tr><td class="l">12 MP machine vision + 12 mm</td><td class="l">2D, 12 MP</td><td>75%</td><td>0.22 mm</td><td class="l">tie; twice the rig cost</td></tr><tr><td class="l">Pi Camera Module 3</td><td class="l">2D, 12 MP</td><td>75%</td><td>0.25 mm</td><td class="l">tie; fixed lens</td></tr><tr><td class="l">Pi Global Shutter + 6 mm</td><td class="l">2D, 1.6 MP</td><td>72%</td><td>0.29 mm</td><td class="l">too few pixels</td></tr><tr><td class="l">Pi HQ + 12 mm</td><td class="l">2D, 12.3 MP</td><td>66%</td><td>0.21 mm</td><td class="l">field of view too narrow</td></tr><tr><td class="l">RealSense D435 / D455, Orbbec Gemini 335</td><td class="l">3D stereo</td><td>29–36%</td><td>1.4–2.3 mm</td><td class="l">noise larger than leaves and stems</td></tr><tr><td class="l">RealSense D405, Orbbec Femto Bolt</td><td class="l">3D stereo / ToF</td><td>0–15%</td><td>2–3 mm</td><td class="l">fails on thin leaves</td></tr><tr><td class="l">Livox Mid-360, Unitree L2</td><td class="l">LiDAR</td><td>0%</td><td>~20 mm</td><td class="l">far too coarse</td></tr></tbody></table></div>
+  <div class="tbl"><table><thead><tr><th class="l">Sensor</th><th class="l">Kind</th><th>Surface covered</th><th>Point error</th><th class="l">Verdict</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 
@@ -250,7 +251,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 
 
 
-<details><summary>Every camera path on this scene · model prediction</summary>
+<details class="cust-hide"><summary>Every camera path on this scene · model prediction</summary>
   <p class="note">Model prediction for the scene picked above. Click a row to switch paths; the view stays where it is.</p>
   <div class="tbl"><table id="cmp"><thead><tr><th>Path</th><th>Leaf</th><th>Base</th><th>Worst plant</th><th>Photos</th><th>Scan</th><th>Cost</th><th>Build</th></tr></thead><tbody></tbody></table></div>
 </details>
@@ -267,7 +268,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 
 
 
-<details><summary>Earlier screen: SPAR chamber, imaging chamber and greenhouse</summary>
+<details class="cust-hide"><summary>Earlier screen: SPAR chamber, imaging chamber and greenhouse</summary>
   <p class="note" style="margin-bottom:10px">Every design family × every sensor, scored over 4 crops, 3 sizes and up to 4 densities. "Works" means it fits, never touches a plant, and reconstructs at least 80% of the leaf area.</p>
   <div class="toolbar" style="margin-bottom:10px"><label for="setting">Setting<select id="setting"><option value="spar">SPAR chamber</option><option value="chamber">Imaging chamber</option><option value="greenhouse">Greenhouse</option></select></label>
   <label for="sens">Sensor<select id="sens"><option value="">All sensors</option></select></label></div>
@@ -306,64 +307,64 @@ const CAM_FOVY=2*Math.atan(3040*1.55e-6/2/0.006)*180/Math.PI, CAM_ASPECT=4056/30
 // ---------------- parts catalogue (recommended XYZ gantry). id -> meshes tagged with userData.part
 const PARTS=[
  ['Frame',[
-  ['upright','2040 V-slot aluminium profile','2.4 m, vertical posts',4,28,'The four posts. 2040 V-slot so the frame can be squared and extended with T-nuts.'],
-  ['xrail','2040 V-slot aluminium profile','2.4 m, X rails on top',2,28,'Top rails along X. The X plates roll on their V-grooves.'],
-  ['yend','2040 V-slot aluminium profile','1.8 m, top end rails',2,21,'Close the top rectangle and keep it square.'],
-  ['corner','Corner cube + angle gussets','for 2040, with M5 screws',16,2.5,'Join posts and rails. Gussets keep the frame from racking when the gantry stops.'],
-  ['foot','Levelling foot','M8, swivel base',4,4,'Level the frame on an uneven floor so the rails stay flat.'],
-  ['fasten','T-nuts and M5 screws','pack of 200',1,25,'All profile joints and plate mounts.']]],
+  ['upright','2040 V-slot aluminium profile','2.4 m, vertical posts',4,0,'The four posts. 2040 V-slot so the frame can be squared and extended with T-nuts.'],
+  ['xrail','2040 V-slot aluminium profile','2.4 m, X rails on top',2,0,'Top rails along X. The X plates roll on their V-grooves.'],
+  ['yend','2040 V-slot aluminium profile','1.8 m, top end rails',2,0,'Close the top rectangle and keep it square.'],
+  ['corner','Corner cube + angle gussets','for 2040, with M5 screws',16,0,'Join posts and rails. Gussets keep the frame from racking when the gantry stops.'],
+  ['foot','Levelling foot','M8, swivel base',4,0,'Level the frame on an uneven floor so the rails stay flat.'],
+  ['fasten','T-nuts and M5 screws','pack of 200',1,0,'All profile joints and plate mounts.']]],
  ['X / Y motion',[
-  ['motor','NEMA17 stepper motor','0.59 Nm, 1.8°, 5 mm shaft',4,14,'Two drive X (one per rail, so the beam cannot skew), one drives Y, one drives Z.'],
-  ['belt','GT2 timing belt','6 mm wide, 10 m roll',1,15,'X belts on both rails, Y belt on the beam, Z belt on the mast (about 9.5 m used).'],
-  ['pulley','GT2 20-tooth pulley','5 mm bore',4,3,'On each motor shaft.'],
-  ['idler','GT2 idler pulley','toothless, 5 mm bore',4,3,'At the far end of each belt.'],
-  ['wheel','V-wheel kit','solid V-wheel, bearings, eccentric spacer',16,3,'4 per X plate, 4 on the Y carriage, 4 on the Z guide. Eccentric spacers take out play.'],
-  ['xplate','Gantry plate','for 2040 V-slot, 4-wheel',2,15,'Rides each X rail and carries the Y beam.'],
-  ['ybeam','2040 V-slot aluminium profile','1.8 m, Y beam',1,21,'Spans the frame between the X plates; the Y carriage rolls along it.'],
-  ['ycar','Gantry plate','for 2040 V-slot, 4-wheel, Y carriage',1,15,'Rides the Y beam and carries the Z guide.'],
-  ['endstop','Limit switch','micro switch, NC wiring',4,2,'Homing at power-up: X (2), Y, Z.'],
-  ['chain','Cable chain','10 × 15 mm, 1 m lengths',7,6,'Carries motor and camera cables along X and Y without snagging.']]],
+  ['motor','NEMA17 stepper motor','0.59 Nm, 1.8°, 5 mm shaft',4,0,'Two drive X (one per rail, so the beam cannot skew), one drives Y, one drives Z.'],
+  ['belt','GT2 timing belt','6 mm wide, 10 m roll',1,0,'X belts on both rails, Y belt on the beam, Z belt on the mast (about 9.5 m used).'],
+  ['pulley','GT2 20-tooth pulley','5 mm bore',4,0,'On each motor shaft.'],
+  ['idler','GT2 idler pulley','toothless, 5 mm bore',4,0,'At the far end of each belt.'],
+  ['wheel','V-wheel kit','solid V-wheel, bearings, eccentric spacer',16,0,'4 per X plate, 4 on the Y carriage, 4 on the Z guide. Eccentric spacers take out play.'],
+  ['xplate','Gantry plate','for 2040 V-slot, 4-wheel',2,0,'Rides each X rail and carries the Y beam.'],
+  ['ybeam','2040 V-slot aluminium profile','1.8 m, Y beam',1,0,'Spans the frame between the X plates; the Y carriage rolls along it.'],
+  ['ycar','Gantry plate','for 2040 V-slot, 4-wheel, Y carriage',1,0,'Rides the Y beam and carries the Z guide.'],
+  ['endstop','Limit switch','micro switch, NC wiring',4,0,'Homing at power-up: X (2), Y, Z.'],
+  ['chain','Cable chain','10 × 15 mm, 1 m lengths',7,0,'Carries motor and camera cables along X and Y without snagging.']]],
  ['Z mast and camera pod',[
-  ['zguide','Z guide plate','4-wheel, for 2020 V-slot',1,10,'Holds the mast vertical under the Y carriage.'],
-  ['mast','2020 V-slot aluminium profile','2.0 m, sliding Z mast',1,18,'Slides through the guide. Belt-driven. Open issue: rises ~1.1 m above the frame on the overhead pass.'],
-  ['servo','Metal-gear servo','270°, 20 kg·cm, pan and tilt',2,18,'Pan the camera around the ring; tilt it down for the overhead pass.'],
-  ['cam','Raspberry Pi HQ Camera','IMX477, 12.3 MP',1,50,'The only sensor. Fixed focus and exposure for the whole scan.'],
-  ['lens','6 mm lens','CS-mount, 3 MP',1,25,'About 43° vertical field of view: 0.25 mm/pixel at 0.35 m.'],
-  ['ring','LED ring flash','12 V, 24 LEDs, MOSFET trigger',1,20,'Even light on every shot, so photos match for COLMAP.'],
-  ['pizero','Raspberry Pi Zero 2 W','with 32 GB SD card',1,25,'In the pod: captures each photo and sends it over Wi-Fi.'],
-  ['pod','3D-printed pod and brackets','PETG',1,15,'Houses servos, camera, flash and Pi Zero.'],
-  ['podcable','Flexible pod cable','4-core, 4 m, power + servo',1,15,'Runs down the mast to the pod.']]],
+  ['zguide','Z guide plate','4-wheel, for 2020 V-slot',1,0,'Holds the mast vertical under the Y carriage.'],
+  ['mast','2020 V-slot aluminium profile','2.0 m, sliding Z mast',1,0,'Slides through the guide. Belt-driven. Open issue: rises ~1.1 m above the frame on the overhead pass.'],
+  ['servo','Metal-gear servo','270°, 20 kg·cm, pan and tilt',2,0,'Pan the camera around the ring; tilt it down for the overhead pass.'],
+  ['cam','Raspberry Pi HQ Camera','IMX477, 12.3 MP',1,0,'The only sensor. Fixed focus and exposure for the whole scan.'],
+  ['lens','6 mm lens','CS-mount, 3 MP',1,0,'About 43° vertical field of view: 0.25 mm/pixel at 0.35 m.'],
+  ['ring','LED ring flash','12 V, 24 LEDs, MOSFET trigger',1,0,'Even light on every shot, so photos match for COLMAP.'],
+  ['pizero','Raspberry Pi Zero 2 W','with 32 GB SD card',1,0,'In the pod: captures each photo and sends it over Wi-Fi.'],
+  ['pod','3D-printed pod and brackets','PETG',1,0,'Houses servos, camera, flash and Pi Zero.'],
+  ['podcable','Flexible pod cable','4-core, 4 m, power + servo',1,0,'Runs down the mast to the pod.']]],
  ['Electronics box',[
-  ['ctrl','Controller board','ESP32, FluidNC (e.g. MKS DLC32)',1,35,'Runs FluidNC: G-code motion, homing, servo and flash outputs.'],
-  ['drivers','Stepper drivers','TMC2209, quiet mode',4,7,'One per motor.'],
-  ['psu','Power supply','24 V, 10 A',1,30,'Motors and flash; a buck converter feeds 5 V to the Pis.'],
-  ['pi5','Raspberry Pi 5','4 GB, with SD and power supply',1,90,'Runs the scan script, stores photos, runs COLMAP or uploads.'],
-  ['estop','Emergency stop button','latching, 22 mm',1,10,'Cuts motor power.'],
-  ['ebox','Enclosure, wiring, connectors','',1,45,'Box, terminal blocks, JST/DuPont connectors, 18 AWG power wire.']]]];
+  ['ctrl','Controller board','ESP32, FluidNC (e.g. MKS DLC32)',1,0,'Runs FluidNC: G-code motion, homing, servo and flash outputs.'],
+  ['drivers','Stepper drivers','TMC2209, quiet mode',4,0,'One per motor.'],
+  ['psu','Power supply','24 V, 10 A',1,0,'Motors and flash; a buck converter feeds 5 V to the Pis.'],
+  ['pi5','Raspberry Pi 5','4 GB, with SD and power supply',1,0,'Runs the scan script, stores photos, runs COLMAP or uploads.'],
+  ['estop','Emergency stop button','latching, 22 mm',1,0,'Cuts motor power.'],
+  ['ebox','Enclosure, wiring, connectors','',1,0,'Box, terminal blocks, JST/DuPont connectors, 18 AWG power wire.']]]];
 
 const LOOP_PARTS=[
  ['Track and cart',[
-  ['track','Aluminium U-channel','25 × 25 mm, laid as a rounded rectangle round the pots (~8 m)',8,7.5,'The cart\'s guide rollers run inside it. Its length sets the bench size, so the same cart serves 1 to 20 pots.'],
-  ['corner','3D-printed corner guides','PETG, 4 radiused corners',4,2.5,'Let the cart turn the corners smoothly; screwed to the floor.'],
-  ['cart','Cart base plate','6 mm aluminium, 260 × 200 mm',1,20,'Carries the column, motor, controller and cable entry.'],
-  ['roller','Guide roller bearings','608 bearing on an M8 bolt',8,1.5,'Run inside the channel and keep the cart on the track.'],
-  ['motor','NEMA17 stepper + drive wheel','0.59 Nm, 60 mm rubber wheel',1,22,'The only motor. It drives the cart one lap round the pots per scan.'],
-  ['index','Index sensor','optical (TCRT5000) over reflective marks on the track',1,3,'Gives exact, repeatable stop positions. Pose repeatability matters: with 3 mm / 0.3° per-photo error the reconstruction needs bundle adjustment to recover.'],
-  ['ctrl','Controller + stepper driver','ESP32 (FluidNC) + TMC2209, on the cart',1,30,'Moves to each index mark, then fires all cameras at once.']]],
+  ['track','Aluminium U-channel','25 × 25 mm, laid as a rounded rectangle round the pots (~8 m)',8,0,'The cart\'s guide rollers run inside it. Its length sets the bench size, so the same cart serves 1 to 20 pots.'],
+  ['corner','3D-printed corner guides','PETG, 4 radiused corners',4,0,'Let the cart turn the corners smoothly; screwed to the floor.'],
+  ['cart','Cart base plate','6 mm aluminium, 260 × 200 mm',1,0,'Carries the column, motor, controller and cable entry.'],
+  ['roller','Guide roller bearings','608 bearing on an M8 bolt',8,0,'Run inside the channel and keep the cart on the track.'],
+  ['motor','NEMA17 stepper + drive wheel','0.59 Nm, 60 mm rubber wheel',1,0,'The only motor. It drives the cart one lap round the pots per scan.'],
+  ['index','Index sensor','optical (TCRT5000) over reflective marks on the track',1,0,'Gives exact, repeatable stop positions. Pose repeatability matters: with 3 mm / 0.3° per-photo error the reconstruction needs bundle adjustment to recover.'],
+  ['ctrl','Controller + stepper driver','ESP32 (FluidNC) + TMC2209, on the cart',1,0,'Moves to each index mark, then fires all cameras at once.']]],
  ['Camera column',[
-  ['column','2020 V-slot aluminium profile','1.6 m, vertical',1,15,'Rigid column: the 6 cameras never move relative to each other, so their poses are calibrated once.'],
-  ['mount','3D-printed camera mounts','fixed tilt, one per height',6,2.5,'Hold each camera at its height and tilt. No servos.'],
-  ['cam','Raspberry Pi HQ Camera','IMX477, 12.3 MP',6,50,'5 side cameras at different heights plus 1 looking down.'],
-  ['lens','6 mm CS-mount lens','3 MP, ~43° vertical field of view',6,25,'About 0.25 mm per pixel at 35 cm.'],
-  ['pizero','Raspberry Pi Zero 2 W + 32 GB SD','one per camera',6,23,'Each captures its camera on a shared GPIO trigger and sends the photo over Wi-Fi.'],
-  ['flash','LED light bar','24 V, diffused',2,20,'Even light on every shot so photos match for COLMAP.']]],
+  ['column','2020 V-slot aluminium profile','1.6 m, vertical',1,0,'Rigid column: the 6 cameras never move relative to each other, so their poses are calibrated once.'],
+  ['mount','3D-printed camera mounts','fixed tilt, one per height',6,0,'Hold each camera at its height and tilt. No servos.'],
+  ['cam','Raspberry Pi HQ Camera','IMX477, 12.3 MP',6,0,'5 side cameras at different heights plus 1 looking down.'],
+  ['lens','6 mm CS-mount lens','3 MP, ~43° vertical field of view',6,0,'About 0.25 mm per pixel at 35 cm.'],
+  ['pizero','Raspberry Pi Zero 2 W + 32 GB SD','one per camera',6,0,'Each captures its camera on a shared GPIO trigger and sends the photo over Wi-Fi.'],
+  ['flash','LED light bar','24 V, diffused',2,0,'Even light on every shot so photos match for COLMAP.']]],
  ['Power and data',[
-  ['psu','Power supply','24 V 10 A, with a 5 V 10 A buck for the Pis',1,45,'Powers motor, lights and the 6 Pis.'],
-  ['tether','Tether cable + ceiling swivel','4-core power + trigger, 5 m',1,25,'The cart does one lap and comes back, so the cable never winds up. A slip ring would allow endless laps but costs more.'],
-  ['pi5','Raspberry Pi 5 (4 GB)','with SD card and power supply',1,90,'Runs the scan, collects photos, runs COLMAP or uploads them.'],
-  ['estop','Emergency stop','latching, 22 mm',1,10,'Cuts motor power.'],
-  ['wiring','Wiring, connectors, fasteners','',1,40,'Trigger bus, power runs, T-nuts and screws.']]]];
-const BUY={"Raspberry Pi HQ Camera": ["https://www.raspberrypi.com/products/raspberry-pi-high-quality-camera/", "Raspberry Pi"], "Raspberry Pi Zero 2 W": ["https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", "Raspberry Pi"], "Raspberry Pi 5": ["https://www.raspberrypi.com/products/raspberry-pi-5/", "Raspberry Pi"], "2040 V-slot aluminium profile": ["https://www.amazon.com/s?k=2040+V-slot+aluminum+extrusion", "Amazon search"], "Corner cube + angle gussets": ["https://ratrig.com/products/openbuilds-three-way-cube-corner-connector-v-slot", "Rat Rig"], "Levelling foot": ["https://www.amazon.com/s?k=M8+leveling+foot+swivel", "Amazon search"], "T-nuts and M5 screws": ["https://ratrig.com/products/spring-loaded-tee-nuts-1-unit", "Rat Rig"], "NEMA17 stepper motor": ["https://www.omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-connector-17hs19-2004s1", "StepperOnline"], "GT2 timing belt": ["https://www.amazon.com/s?k=GT2+timing+belt+6mm+10m", "Amazon search"], "GT2 20-tooth pulley": ["https://www.amazon.com/s?k=GT2+20+tooth+pulley+5mm+bore", "Amazon search"], "GT2 idler pulley": ["https://ratrig.com/products/openbuilds-idler-pulley-kit", "Rat Rig"], "V-wheel kit": ["https://ratrig.com/products/solid-v-wheel-kit", "Rat Rig"], "Gantry plate": ["https://www.amazon.com/s?k=V-slot+gantry+plate+2040", "Amazon search"], "Limit switch": ["https://www.amazon.com/s?k=micro+limit+switch+3D+printer+endstop", "Amazon search"], "Cable chain": ["https://www.amazon.com/s?k=cable+drag+chain+10x15mm", "Amazon search"], "Z guide plate": ["https://www.amazon.com/s?k=V-slot+2020+gantry+plate+4+wheel", "Amazon search"], "2020 V-slot aluminium profile": ["https://ratrig.com/products/v-slot-2020-standard", "Rat Rig"], "Metal-gear servo": ["https://www.amazon.com/s?k=DS3218+270+degree+servo+20kg", "Amazon search"], "6 mm lens": ["https://www.sparkfun.com/raspberry-pi-hq-camera-lens-6mm-wide-angle.html", "SparkFun"], "LED ring flash": ["https://www.amazon.com/s?k=12V+LED+ring+light+24+LED", "Amazon search"], "3D-printed pod and brackets": ["https://www.amazon.com/s?k=PETG+filament+1kg", "Amazon search"], "Flexible pod cable": ["https://www.amazon.com/s?k=4+core+flexible+cable+22AWG", "Amazon search"], "Controller board": ["https://www.amazon.com/s?k=MKS+DLC32+FluidNC+ESP32", "Amazon search"], "Stepper drivers": ["https://biqu.equipment/products/btt-tmc2209-stepper-driver", "BIQU (BTT)"], "Power supply": ["https://www.amazon.com/s?k=24V+10A+power+supply+Mean+Well", "Amazon search"], "Emergency stop button": ["https://www.amazon.com/s?k=22mm+emergency+stop+button+latching", "Amazon search"], "Enclosure, wiring, connectors": ["https://www.amazon.com/s?k=electronics+enclosure+DIN+rail+terminal+block", "Amazon search"]};
+  ['psu','Power supply','24 V 10 A, with a 5 V 10 A buck for the Pis',1,0,'Powers motor, lights and the 6 Pis.'],
+  ['tether','Tether cable + ceiling swivel','4-core power + trigger, 5 m',1,0,'The cart does one lap and comes back, so the cable never winds up. A slip ring would allow endless laps but costs more.'],
+  ['pi5','Raspberry Pi 5 (4 GB)','with SD card and power supply',1,0,'Runs the scan, collects photos, runs COLMAP or uploads them.'],
+  ['estop','Emergency stop','latching, 22 mm',1,0,'Cuts motor power.'],
+  ['wiring','Wiring, connectors, fasteners','',1,0,'Trigger bus, power runs, T-nuts and screws.']]]];
+const BUY={};
 const curParts=()=>RIG[S.name]==='loop'?LOOP_PARTS:PARTS;
 // ---------------- three.js: one renderer, one scene, two viewports
 const cv=$('cv');const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));
