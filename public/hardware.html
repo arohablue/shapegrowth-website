@@ -596,7 +596,9 @@ function applyPath(){
   if(S.frameObj)S.frameObj.visible=RIG[name]!=='loop';
   if(p&&p.feasible){
     rig=makeRig(RIG[name],d,p);lay(rig.g,3);world.add(rig.g);
-    pathLine=lay(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p.cams.map(c=>new THREE.Vector3(c[0]/1000,c[1]/1000,c[2]/1000))),new THREE.LineBasicMaterial({color:new THREE.Color(css('--cam')),transparent:true,opacity:DEMO?.8:.4})),3);world.add(pathLine);
+    {const g=new THREE.BufferGeometry().setFromPoints(p.cams.map(c=>new THREE.Vector3(c[0]/1000,c[1]/1000,c[2]/1000)));
+    pathLine=lay(DEMO?new THREE.Points(g,new THREE.PointsMaterial({color:new THREE.Color(css('--cam')),size:.05,sizeAttenuation:true})):new THREE.Line(g,new THREE.LineBasicMaterial({color:new THREE.Color(css('--cam')),transparent:true,opacity:.4})),3);
+    if(DEMO)g.setDrawRange(0,S.i+1)}world.add(pathLine);
     marker=lay(new THREE.Mesh(new THREE.SphereGeometry(.014,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(css('--cam'))})),3);world.add(marker);
     $('scrub').max=p.cams.length-1;S.i=Math.min(S.i,p.cams.length-1)}
   layers();placeStop();stats();parts();highlight(S.sel)}
@@ -644,7 +646,7 @@ async function buildColmap(){
     const C=SF.geo.attributes.color,photo=$('lRcol').checked;
     const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
     for(let i=0;i<SF.ee.length;i++){const c=photo?[SF.cc[3*i]/255,SF.cc[3*i+1]/255,SF.cc[3*i+2]/255]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
-    colmapGrp.add(new THREE.Mesh(SF.geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
+    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO&&photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
   }
   const n=wantSurf?0:D.xyz.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);const photo=$('lRcol').checked;
   const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
@@ -730,7 +732,7 @@ let ovSig='';
 function overlay(v){
   const sig=[S.mode,!!S.run,S.run&&S.run.tag,v.stack,!!v.B].join('|');if(sig===ovSig)return;ovSig=sig;$('stage').classList.toggle('split',!!v.B&&!v.stack);
   const s=v.B&&v.stack,R=$('capR'),Dv=$('div'),M=$('rmsg');
-  $('capL').textContent=DEMO?'Imaging rig · blue line = camera sampling path':(S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction');
+  $('capL').textContent=DEMO?'Imaging rig · blue dots = photos taken so far':(S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction');
   R.hidden=!v.B;Dv.hidden=!v.B;
   if(v.B){R.textContent=DEMO?(S.mode==='colmap'?'3D reconstruction from the photos':'Live camera'):S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view`;
     R.style.left=s?'10px':`calc(50% + 10px)`;R.style.top=s?'calc(50% + 10px)':'10px';
@@ -1184,7 +1186,7 @@ async function loadCombos(){
     S.mode=DEMO?'colmap':'camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===S.mode));
     // photo flash over the camera's view at each stop (skipped when the reader prefers reduced motion)
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),_ps=placeStop;
-    placeStop=function(){_ps.apply(this,arguments);if(calm||!S.d)return;const v=vp();const R=DEMO?S.ins:(S.mode==='camera'?v.B:null);if(!R)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=R;
+    placeStop=function(){_ps.apply(this,arguments);if(DEMO&&pathLine)pathLine.geometry.setDrawRange(0,S.i+1);if(calm||!S.d)return;const v=vp();const R=DEMO?S.ins:(S.mode==='camera'?v.B:null);if(!R)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=R;
       Object.assign(fl.style,{left:x+'px',top:(r.height-y-h)+'px',width:w+'px',height:h+'px'});fl.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>fl.classList.remove('on')))}}
   parts();charts();requestAnimationFrame(frame);loadCombos();await onScene();
   try{SCREENS=await getJSON('hardware/scenes/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
