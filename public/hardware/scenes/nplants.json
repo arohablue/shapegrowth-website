@@ -383,6 +383,27 @@
     "surf_base5": 94.9,
     "per_plant": 111.5
    }
+  },
+  {
+   "species": "tomato",
+   "n": 4,
+   "spacing": 1.5,
+   "pitch_m": 0.675,
+   "tag": "bench__perimeter_z5__tomato_medium_n4_sp1.5_known",
+   "model": null,
+   "real": {
+    "photos": 493,
+    "sparse5": 85.3,
+    "sparse10": 98.8,
+    "point_err": 0.39,
+    "dense5": 99.6,
+    "surf_compl5": 98.7,
+    "surf_prec5": 92.2,
+    "surf_f5": 95.4,
+    "surf_acc": 0.46,
+    "surf_base5": 97.1,
+    "per_plant": 123.2
+   }
   }
  ],
  "runs": [
@@ -594,6 +615,21 @@
    "surf_compl5": 97.3,
    "surf_f5": 96.0,
    "surf_acc": 0.55
+  },
+  {
+   "tag": "bench__perimeter_z5__tomato_medium_n4_sp1.5_known",
+   "strategy": "perimeter_z5",
+   "species": "tomato",
+   "size": "medium",
+   "n": 4,
+   "photos": 493,
+   "spacing": 1.5,
+   "sparse5": 85.3,
+   "sparse10": 98.8,
+   "dense5": 99.6,
+   "surf_compl5": 98.7,
+   "surf_f5": 95.4,
+   "surf_acc": 0.46
   },
   {
    "tag": "bench__perimeter_z5__tomato_medium_n9_known",
