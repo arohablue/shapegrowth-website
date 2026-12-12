@@ -526,6 +526,32 @@
   "spacing": 1.0
  },
  {
+  "tag": "bench__perimeter_z5__tomato_medium_n4_sp0.75_known",
+  "strategy": "perimeter_z5",
+  "species": "tomato",
+  "size": "medium",
+  "n": 4,
+  "day0": {
+   "images_registered": "446 / 446",
+   "photos": 446,
+   "camera_pos_err_mm": {
+    "median": 1.36,
+    "p95": 9.64
+   },
+   "cameras_off": 0,
+   "points": 122379,
+   "plant_points": 122297,
+   "plant_point_err_mm": {
+    "median": 0.36,
+    "p90": 1.11
+   },
+   "surface_within_5mm_pct": 74.6,
+   "surface_within_10mm_pct": 92.8,
+   "reproj_px": 0.279
+  },
+  "spacing": 0.75
+ },
+ {
   "tag": "bench__perimeter_z5__tomato_medium_n9_known",
   "strategy": "perimeter_z5",
   "species": "tomato",
