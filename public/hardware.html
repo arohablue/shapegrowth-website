@@ -563,12 +563,14 @@ const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);retur
 const unb64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const fmt=(v,u='')=>v==null?'–':(typeof v==='number'?(Number.isInteger(v)?v:v.toFixed(1)):v)+u;
 
-function sceneKey(){return `${$('sp').value}_${$('sz').value}_n${$('nn').value}`}
+function sceneKey(){return `${$('sp').value}_${$('sz').value}_n${$('nn').value}`+(S.spc&&S.spc!==1?`_sp${S.spc}`:'')}
+const baseKey=k=>k.replace(/_sp[0-9.]+$/,'');
 function groupCenter(d){const P=d.pots;const cx=P.reduce((a,p)=>a+p[0],0)/P.length/1000,cy=P.reduce((a,p)=>a+p[1],0)/P.length/1000;
   let r=0;for(const p of P)r=Math.max(r,Math.hypot(p[0]/1000-cx,p[1]/1000-cy));return{cx,cy,r:r+.3}}
 
 async function loadScene(){
-  const key=sceneKey();if(key===S.key)return false;
+  let key=sceneKey();if(key!==baseKey(key)&&!cache[key]){try{const r=await fetch(`hardware/scenes/bench_${key}.json`,{method:'HEAD'});if(!r.ok)key=baseKey(key)}catch(e){key=baseKey(key)}}
+  if(key===S.key)return false;
   const d=cache[key]||(cache[key]=await getJSON(`hardware/scenes/bench_${key}.json`));
   let m=meshCache[key];if(!m){const j=await getJSON(`hardware/scenes/mesh_${key}.json`);
     const v=unb64(j.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;
@@ -628,8 +630,8 @@ function placeStop(){
 // ---------------- COLMAP layer
 async function buildColmap(){
   if(colmapGrp){scene.remove(colmapGrp);colmapGrp=null}S.recD=null;
-  const runs=S.full.filter(f=>`${f.species}_${f.size}_n${f.n}`===S.key);
-  const run=runs.find(f=>f.strategy===S.name)||runs[0];S.run=run;
+  const runs=S.full.filter(f=>`${f.species}_${f.size}_n${f.n}`===baseKey(S.key));
+  const run=(S.wantTag&&runs.find(f=>f.tag===S.wantTag))||runs.find(f=>f.strategy===S.name&&+(f.spacing||1)===1)||runs.find(f=>f.strategy===S.name)||runs[0];S.run=run;
   realCard(run);
   if(!run){return}
   const D=S.recon[run.tag]||(S.recon[run.tag]=await getJSON(`hardware/scenes/recon_${run.tag}.json`));
@@ -1097,18 +1099,27 @@ $('lCov').addEventListener('change',colourLeaves);['lRig','lPath'].forEach(id=>$
 ['lRcol','lRcam','lGrow','lRsurf'].forEach(id=>$(id).addEventListener('change',buildColmap));
 const BAD=new Set(['bench__perimeter_z5__maize_medium_n20_known']);  // run under investigation; hidden from customers
 const RUNS=()=>S.full.filter(f=>f.strategy==='perimeter_z5'&&f.size==='medium'&&!BAD.has(f.tag));
-const spOf=f=>f.spacing||'standard';
+const spOf=f=>+(f.spacing||1);
+const SPN={0.6:'Very tight',0.75:'Tight',1:'Standard',1.5:'Wide'};
+let NP=null;getJSON('hardware/scenes/nplants.json').then(d=>{NP=d.rows||[];if(DEMO&&S.full.length){demoOpts();if(!S.userSp)demoGo()}}).catch(()=>{});
+const scoreOf=f=>{if(!NP)return null;const r=NP.find(x=>x.tag===f.tag)||(spOf(f)===1?NP.find(x=>x.species===f.species&&x.n===f.n&&!x.tag&&+(x.spacing||1)===1):null);return r&&r.real?r.real.surf_compl5:null};
+const pitchOf=f=>{const r=NP&&NP.find(x=>x.tag===f.tag||(spOf(f)===1&&x.species===f.species&&x.n===f.n&&+(x.spacing||1)===1));return r&&r.pitch_m?` · ${Math.round(r.pitch_m*100)} cm apart`:''};
+function bestSpacing(list){  // smallest spacing whose 3D-surface score is within 3 points of the standard spacing's
+  const sc=list.map(f=>[spOf(f),scoreOf(f)]).filter(x=>x[1]!=null);if(!sc.length)return 1;
+  const ref=(sc.find(x=>x[0]===1)||sc.reduce((a,b)=>b[1]>a[1]?b:a))[1];
+  return sc.filter(x=>x[1]>=ref-3).map(x=>x[0]).sort((a,b)=>a-b)[0]}
 function demoOpts(keep){const R=RUNS(),cr=[...new Set(R.map(f=>f.species))];const c0=keep&&keep.c||$('dCrop').value;
   $('dCrop').innerHTML=cr.map(c=>`<option value="${c}">${c[0].toUpperCase()+c.slice(1)}</option>`).join('');if(cr.includes(c0))$('dCrop').value=c0;
   const c=$('dCrop').value,ns=[...new Set(R.filter(f=>f.species===c).map(f=>f.n))].sort((a,b)=>a-b),n0=+(keep&&keep.n||$('dN').value);
   $('dN').innerHTML=ns.map(n=>`<option value="${n}">${n}</option>`).join('');$('dN').value=String(ns.includes(n0)?n0:ns.includes(9)?9:ns[ns.length-1]);
-  const n=+$('dN').value,sps=[...new Set(R.filter(f=>f.species===c&&f.n===n).map(spOf))],s0=$('dSp').value;
-  $('dSp').innerHTML=sps.map(v=>`<option value="${v}">${v[0].toUpperCase()+v.slice(1)}</option>`).join('');if(sps.includes(s0))$('dSp').value=s0;
+  const n=+$('dN').value,list=R.filter(f=>f.species===c&&f.n===n),sps=[...new Set(list.map(spOf))].sort((a,b)=>a-b),s0=+$('dSp').value;
+  $('dSp').innerHTML=sps.map(v=>{const f=list.find(x=>spOf(x)===v);return `<option value="${v}">${SPN[v]||v+'×'}${pitchOf(f)}</option>`}).join('');
+  $('dSp').value=String(S.userSp&&sps.includes(s0)?s0:bestSpacing(list));
   $('dSpL').hidden=[...new Set(R.map(spOf))].length<2}
-async function demoGo(){const R=RUNS(),c=$('dCrop').value,n=+$('dN').value,sp=$('dSp').value||'standard';
-  const f=R.find(x=>x.species===c&&x.n===n&&spOf(x)===sp)||R.find(x=>x.species===c&&x.n===n);if(!f)return;
+async function demoGo(){const R=RUNS(),c=$('dCrop').value,n=+$('dN').value,sp=+($('dSp').value||1);
+  const f=R.find(x=>x.species===c&&x.n===n&&spOf(x)===sp)||R.find(x=>x.species===c&&x.n===n);if(!f)return;S.wantTag=f.tag;S.spc=spOf(f);S.key=null;
   $('sp').value=f.species;$('sz').value=f.size;$('nn').value=String(f.n);$('path').value=f.strategy;S.i=0;await onScene()}
-['dCrop','dN','dSp'].forEach(id=>$(id).addEventListener('change',()=>{demoOpts();demoGo()}));
+['dCrop','dN','dSp'].forEach(id=>$(id).addEventListener('change',()=>{S.userSp=id==='dSp';demoOpts();demoGo()}));
 document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
 $('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'});
 $('scrub').addEventListener('input',e=>{S.i=+e.target.value;S.play=false;$('play').textContent='Play';placeStop()});
