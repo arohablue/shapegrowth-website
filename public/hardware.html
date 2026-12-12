@@ -138,7 +138,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 <div class="wrap">
 <header class="off">
   <span class="off-i cust-hide">03</span>
-  <div><h1 class="off-t">Imaging rig demo</h1><p class="lede demo-only" style="margin-top:8px">Watch the rig scan a bench of plants. Pick a crop, then switch between what the camera sees and the 3D plants built from its photos.</p><p class="note demo-only" style="margin-top:4px">Design rendering with simulated photos; the physical prototype is being built.</p></div>
+  <div><h1 class="off-t">Imaging rig demo</h1><p class="lede demo-only" style="margin-top:8px">Watch the rig scan a bench of plants. The inset shows each photo as it is taken; the right panel shows the 3D plants built from those photos. Pick a crop to switch.</p><p class="note demo-only" style="margin-top:4px">Design rendering with simulated photos; the physical prototype is being built.</p></div>
 </header>
 
 <section id="viewer">
@@ -160,7 +160,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div id="demoBar"><label for="dCrop">Crop<select id="dCrop"><option value="tomato,medium,4,perimeter_z5">Tomato</option><option value="maize,medium,9,perimeter_z5" selected>Maize</option><option value="lettuce,medium,4,perimeter_z5">Lettuce</option></select></label><div class="seg" role="group" aria-label="View"><button type="button" data-dmode="camera" aria-pressed="true">Live camera</button><button type="button" data-dmode="colmap" aria-pressed="false">3D reconstruction</button></div></div>
+  <div id="demoBar"><label for="dCrop">Crop<select id="dCrop"><option value="tomato,medium,4,perimeter_z5">Tomato</option><option value="maize,medium,9,perimeter_z5" selected>Maize</option><option value="lettuce,medium,4,perimeter_z5">Lettuce</option></select></label></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
@@ -170,7 +170,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
     <div class="legend" id="legend"></div>
     <span class="hint" id="hint">drag to orbit · scroll to zoom</span>
     <div class="flash" id="flash"></div>
-    <span class="cap" id="insCap" hidden>Photo being taken</span>
+    <span class="cap" id="insCap" hidden>Live camera</span>
   </div>
   <div class="timeline">
     <button type="button" id="play">Pause</button>
@@ -754,9 +754,9 @@ function frame(t){
       renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear();draw([x+(bw-cw)/2,y+(bh-ch)/2,cw,ch],camG,false)}}
   // demo: in the reconstruction view, keep the photo being taken as an inset in the rig panel
   const ins=$('insCap');if(ins)ins.hidden=true;
-  if(DEMO&&S.mode==='colmap'&&p&&p.feasible){const[ax,ay,aw,ah]=v.A,iw=Math.round(Math.min(aw*.34,260)),ih=Math.round(iw/CAM_ASPECT),ix=ax+aw-iw-12,iy=ay+12,b=2;
+  if(DEMO&&S.mode==='colmap'&&p&&p.feasible){const[ax,ay,aw,ah]=v.A,iw=Math.round(Math.min(aw*.42,340)),ih=Math.round(iw/CAM_ASPECT),ix=ax+aw-iw-12,iy=ay+12,b=2;
     renderer.setViewport(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setScissor(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setClearColor(0xffffff,1);renderer.clear();renderer.setClearColor(0x000000,0);
-    draw([ix,iy,iw,ih],camG,false);if(ins){ins.hidden=false;Object.assign(ins.style,{left:ix+'px',top:(v.h-iy-ih-22)+'px'})}}
+    S.ins=[ix,iy,iw,ih];draw([ix,iy,iw,ih],camG,false);if(ins){ins.hidden=false;Object.assign(ins.style,{left:ix+'px',top:(v.h-iy-ih-22)+'px'})}}
   renderer.setScissorTest(false)}
 
 // ---------------- picking parts (left/model viewport only)
@@ -1180,10 +1180,10 @@ async function loadCombos(){
   if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
     $('sp').value=sc[0];$('nn').value=String(sc[1]);$('speed').value='1';$('lCov').checked=false;$('hint').textContent='drag to orbit · scroll to zoom';
     if(DEMO){$('dCrop').value=$('dCrop').querySelector(`[value^="${sc[0]},"]`).value}
-    S.mode='camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode==='camera'));
+    S.mode=DEMO?'colmap':'camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===S.mode));
     // photo flash over the camera's view at each stop (skipped when the reader prefers reduced motion)
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),_ps=placeStop;
-    placeStop=function(){_ps.apply(this,arguments);if(calm||!S.d||S.mode!=='camera')return;const v=vp();if(!v.B)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=v.B;
+    placeStop=function(){_ps.apply(this,arguments);if(calm||!S.d)return;const v=vp();const R=DEMO?S.ins:(S.mode==='camera'?v.B:null);if(!R)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=R;
       Object.assign(fl.style,{left:x+'px',top:(r.height-y-h)+'px',width:w+'px',height:h+'px'});fl.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>fl.classList.remove('on')))}}
   parts();charts();requestAnimationFrame(frame);loadCombos();await onScene();
   try{SCREENS=await getJSON('hardware/scenes/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
