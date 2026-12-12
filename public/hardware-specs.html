@@ -162,7 +162,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div id="demoBar"><label for="dCrop">Crop<select id="dCrop"><option value="tomato,medium,4,perimeter_z5">Tomato</option><option value="maize,medium,9,perimeter_z5" selected>Maize</option><option value="lettuce,medium,4,perimeter_z5">Lettuce</option></select></label></div>
+  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
@@ -1116,7 +1116,19 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',asy
 document.querySelectorAll('.seg button[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));colourLeaves()}));
 $('lCov').addEventListener('change',colourLeaves);['lRig','lPath'].forEach(id=>$(id).addEventListener('change',layers));
 ['lRcol','lRcam','lGrow','lRsurf'].forEach(id=>$(id).addEventListener('change',buildColmap));
-$('dCrop').addEventListener('change',()=>{const b=document.querySelector(`#sceneSeg [data-go="${$('dCrop').value}"]`);if(b)b.click()});
+const RUNS=()=>S.full.filter(f=>f.strategy==='perimeter_z5'&&f.size==='medium');
+const spOf=f=>f.spacing||'standard';
+function demoOpts(keep){const R=RUNS(),cr=[...new Set(R.map(f=>f.species))];const c0=keep&&keep.c||$('dCrop').value;
+  $('dCrop').innerHTML=cr.map(c=>`<option value="${c}">${c[0].toUpperCase()+c.slice(1)}</option>`).join('');if(cr.includes(c0))$('dCrop').value=c0;
+  const c=$('dCrop').value,ns=[...new Set(R.filter(f=>f.species===c).map(f=>f.n))].sort((a,b)=>a-b),n0=+(keep&&keep.n||$('dN').value);
+  $('dN').innerHTML=ns.map(n=>`<option value="${n}">${n}</option>`).join('');$('dN').value=String(ns.includes(n0)?n0:ns.includes(9)?9:ns[ns.length-1]);
+  const n=+$('dN').value,sps=[...new Set(R.filter(f=>f.species===c&&f.n===n).map(spOf))],s0=$('dSp').value;
+  $('dSp').innerHTML=sps.map(v=>`<option value="${v}">${v[0].toUpperCase()+v.slice(1)}</option>`).join('');if(sps.includes(s0))$('dSp').value=s0;
+  $('dSpL').hidden=[...new Set(R.map(spOf))].length<2}
+async function demoGo(){const R=RUNS(),c=$('dCrop').value,n=+$('dN').value,sp=$('dSp').value||'standard';
+  const f=R.find(x=>x.species===c&&x.n===n&&spOf(x)===sp)||R.find(x=>x.species===c&&x.n===n);if(!f)return;
+  $('sp').value=f.species;$('sz').value=f.size;$('nn').value=String(f.n);$('path').value=f.strategy;S.i=0;await onScene()}
+['dCrop','dN','dSp'].forEach(id=>$(id).addEventListener('change',()=>{demoOpts();demoGo()}));
 document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
 $('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'});
 $('scrub').addEventListener('input',e=>{S.i=+e.target.value;S.play=false;$('play').textContent='Play';placeStop()});
@@ -1203,7 +1215,7 @@ async function loadCombos(){
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
   if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
     $('sp').value=sc[0];$('nn').value=String(sc[1]);$('speed').value='1';$('lCov').checked=false;$('hint').textContent='drag to orbit · scroll to zoom';
-    if(DEMO){$('lPath').checked=true;$('dCrop').value=$('dCrop').querySelector(`[value^="${sc[0]},"]`).value}
+    if(DEMO){$('lPath').checked=true;demoOpts({c:sc[0],n:sc[1]})}
     S.mode=DEMO?'colmap':'camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===S.mode));
     // photo flash over the camera's view at each stop (skipped when the reader prefers reduced motion)
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),_ps=placeStop;
