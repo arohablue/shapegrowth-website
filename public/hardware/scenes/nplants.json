@@ -173,7 +173,19 @@
     "photos": 132,
     "scan_min": 3.1
    },
-   "real": null
+   "real": {
+    "photos": 132,
+    "sparse5": 70.5,
+    "sparse10": 86.1,
+    "point_err": 0.1,
+    "dense5": 68.1,
+    "surf_compl5": 63.8,
+    "surf_prec5": 98.8,
+    "surf_f5": 77.5,
+    "surf_acc": 0.27,
+    "surf_base5": 87.2,
+    "per_plant": 132.0
+   }
   },
   {
    "species": "lettuce",
@@ -302,6 +314,20 @@
    "photos": 715,
    "sparse5": 60.7,
    "sparse10": 78.6
+  },
+  {
+   "tag": "bench__perimeter_z5__lettuce_medium_n1_known",
+   "strategy": "perimeter_z5",
+   "species": "lettuce",
+   "size": "medium",
+   "n": 1,
+   "photos": 132,
+   "sparse5": 70.5,
+   "sparse10": 86.1,
+   "dense5": 68.1,
+   "surf_compl5": 63.8,
+   "surf_f5": 77.5,
+   "surf_acc": 0.27
   },
   {
    "tag": "bench__perimeter_z5__lettuce_medium_n4_known",
