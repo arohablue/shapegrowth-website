@@ -1099,7 +1099,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',asy
 document.querySelectorAll('.seg button[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));colourLeaves()}));
 $('lCov').addEventListener('change',colourLeaves);['lRig','lPath'].forEach(id=>$(id).addEventListener('change',layers));
 ['lRcol','lRcam','lGrow','lRsurf'].forEach(id=>$(id).addEventListener('change',buildColmap));
-const BAD=new Set(['bench__perimeter_z5__maize_medium_n20_known']);  // run under investigation; hidden from customers
+const BAD=new Set([]);  // tags of runs to hide from customers
 const RUNS=()=>S.full.filter(f=>f.strategy==='perimeter_z5'&&f.size==='medium'&&!BAD.has(f.tag));
 const spOf=f=>+(f.spacing||1);
 const SPN={0.6:'Very tight',0.75:'Tight',1:'Standard',1.5:'Wide'};
