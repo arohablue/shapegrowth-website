@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hardware Playground</title>
+<title>Imaging rig demo · Shape Growth</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -126,6 +126,9 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 #asmCap{position:absolute;left:24px;bottom:22px;right:24px;font-family:var(--display);color:var(--ink);pointer-events:none}
 #asmCap b{display:block;font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}#asmCap span{display:block;font-size:26px;margin:4px 0}#asmCap i{font:400 15px var(--body);font-style:normal;color:var(--muted)}
 #parts,#sensors,#assemble,#critique,#combos,#zhelp,#partCard,.cust-hide{display:none!important}
+.demo #viewer>h2,.demo #viewer>.toolbar,.demo .panels,.demo #viewer~*,.demo .legend,.demo #speed,.demo #readout{display:none!important}
+#demoBar{display:none}.demo #demoBar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-bottom:10px}
+.demo-only{display:none}.demo .demo-only{display:block}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -133,8 +136,8 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
   addEventListener('load',()=>{post();new ResizeObserver(post).observe(document.body)})}</script>
 <div class="wrap">
 <header class="off">
-  <span class="off-i">03</span>
-  <div><h1 class="off-t">Hardware Playground</h1></div>
+  <span class="off-i cust-hide">03</span>
+  <div><h1 class="off-t">Imaging rig demo</h1><p class="lede demo-only" style="margin-top:8px">Watch the rig scan a bench of plants. Pick a crop, then switch between what the camera sees and the 3D plants built from its photos.</p><p class="note demo-only" style="margin-top:4px">Design rendering with simulated photos; the physical prototype is being built.</p></div>
 </header>
 
 <section id="viewer">
@@ -156,6 +159,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
+  <div id="demoBar"><label for="dCrop">Crop<select id="dCrop"><option value="tomato,medium,4,perimeter_z5">Tomato</option><option value="maize,medium,9,perimeter_z5" selected>Maize</option><option value="lettuce,medium,4,perimeter_z5">Lettuce</option></select></label><div class="seg" role="group" aria-label="View"><button type="button" data-dmode="camera" aria-pressed="true">Live camera</button><button type="button" data-dmode="colmap" aria-pressed="false">3D reconstruction</button></div></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
@@ -548,6 +552,7 @@ function makeRig(type,d,p){
 
 // ---------------- state
 const SCAN=new URLSearchParams(location.search).has('scan');if(SCAN)document.documentElement.classList.add('scan');
+const DEMO=!SCAN&&!new URLSearchParams(location.search).has('asm');if(DEMO)document.documentElement.classList.add('demo');
 const S={stepMs:SCAN?600:140,surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
 let world=null,leafMesh=null,rig=null,pathLine=null,marker=null,colmapGrp=null;
 const cache={},meshCache={};
@@ -722,9 +727,9 @@ let ovSig='';
 function overlay(v){
   const sig=[S.mode,!!S.run,S.run&&S.run.tag,v.stack,!!v.B].join('|');if(sig===ovSig)return;ovSig=sig;$('stage').classList.toggle('split',!!v.B&&!v.stack);
   const s=v.B&&v.stack,R=$('capR'),Dv=$('div'),M=$('rmsg');
-  $('capL').textContent=S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction';
+  $('capL').textContent=DEMO?'Imaging rig':(S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction');
   R.hidden=!v.B;Dv.hidden=!v.B;
-  if(v.B){R.textContent=S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view`;
+  if(v.B){R.textContent=DEMO?(S.mode==='colmap'?'3D reconstruction from the photos':'Live camera'):S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view`;
     R.style.left=s?'10px':`calc(50% + 10px)`;R.style.top=s?'calc(50% + 10px)':'10px';
     Object.assign(Dv.style,s?{left:0,right:0,top:'50%',height:'1px',width:'auto',bottom:'auto'}:{top:0,bottom:0,left:'50%',width:'1px',height:'auto',right:'auto'})}
   const need=S.mode==='colmap'&&!S.run;M.hidden=!need;
@@ -1080,6 +1085,8 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',asy
 document.querySelectorAll('.seg button[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));colourLeaves()}));
 $('lCov').addEventListener('change',colourLeaves);['lRig','lPath'].forEach(id=>$(id).addEventListener('change',layers));
 ['lRcol','lRcam','lGrow','lRsurf'].forEach(id=>$(id).addEventListener('change',buildColmap));
+$('dCrop').addEventListener('change',()=>{const b=document.querySelector(`#sceneSeg [data-go="${$('dCrop').value}"]`);if(b)b.click()});
+document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
 $('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'});
 $('scrub').addEventListener('input',e=>{S.i=+e.target.value;S.play=false;$('play').textContent='Play';placeStop()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-go]');if(!b)return;const f=S.full.find(f=>f.tag===b.dataset.go);if(!f)return;
@@ -1163,12 +1170,13 @@ async function loadCombos(){
   try{S.full=await getJSON('hardware/scenes/fullsim.json')}catch(e){S.full=[]}
   const f0=S.full[0];if(f0){const e=f0.day0;
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
-  if(SCAN){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
+  if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
     $('sp').value=sc[0];$('nn').value=String(sc[1]);$('speed').value='1';$('lCov').checked=false;$('hint').textContent='drag to orbit · scroll to zoom';
+    if(DEMO){$('dCrop').value=$('dCrop').querySelector(`[value^="${sc[0]},"]`).value}
     S.mode='camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode==='camera'));
     // photo flash over the camera's view at each stop (skipped when the reader prefers reduced motion)
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),_ps=placeStop;
-    placeStop=function(){_ps.apply(this,arguments);if(calm||!S.d)return;const v=vp();if(!v.B)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=v.B;
+    placeStop=function(){_ps.apply(this,arguments);if(calm||!S.d||S.mode!=='camera')return;const v=vp();if(!v.B)return;const r=cv.getBoundingClientRect(),[x,y,w,h]=v.B;
       Object.assign(fl.style,{left:x+'px',top:(r.height-y-h)+'px',width:w+'px',height:h+'px'});fl.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>fl.classList.remove('on')))}}
   parts();charts();requestAnimationFrame(frame);loadCombos();await onScene();
   try{SCREENS=await getJSON('hardware/scenes/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
