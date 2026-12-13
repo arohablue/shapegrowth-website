@@ -1,0 +1,155 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant growth fields · researcher view · Shape Growth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Researcher view of the real Pheno4D growth fields, in the hardware page's look: light paper, toolbar, two synced 3D panels, stats. */
+:root{
+  --bg:#f2f0e8; --panel:#ecebe3; --ink:#1b1d18; --muted:#6b6e66; --line:#d6d4ca; --accent:#5f7f3f; --soft:#e6e4da;
+  --dayt:#2a78d6; --dayt1:#d1495b;
+  --display:"Inter Tight",ui-sans-serif,system-ui,sans-serif; --body:"Instrument Serif",ui-serif,Georgia,serif; --mono:"JetBrains Mono",ui-monospace,"SF Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#141512; --panel:#1c1d19; --ink:#e8e6dc; --muted:#9a9b92; --line:#2f302a; --accent:#9dbb7a; --soft:#22231e; --dayt:#5aa0f0; --dayt1:#ee6f80; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding:28px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em} h2{font-size:21px}
+p{margin:0;max-width:76ch} .lede{color:var(--muted);font-size:16px} a{color:var(--accent)}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+header,section{display:flex;flex-direction:column;gap:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font:13px var(--display)}
+select{font:13px var(--display);padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+label{display:flex;gap:6px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg button{font:13px var(--display);padding:5px 10px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)} .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+.stat b{display:block;font:600 24px/1.2 var(--display)} .stat span{font:12px var(--display);color:var(--muted)}
+.view{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pane{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;height:min(66vh,600px);overflow:hidden}
+.pane canvas{display:block;width:100%;height:100%;cursor:grab}
+.cap{position:absolute;left:10px;top:8px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.key{position:absolute;left:10px;bottom:8px;display:flex;gap:10px;align-items:center;font:12px var(--display);color:var(--muted);pointer-events:none}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.ramp{width:140px;height:9px;border-radius:3px}
+.note{font-size:14px;color:var(--muted)}
+ul.cav{margin:0;padding-left:18px;color:var(--muted);font-size:14px;max-width:80ch} ul.cav li+li{margin-top:4px}
+.badge{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+.badge.problematic{color:#b4442f;border-color:#b4442f}
+@media (max-width:760px){.view{grid-template-columns:1fr}.pane{height:48vh}}
+</style>
+<div class="wrap">
+<header>
+  <span class="eyebrow">Shape Growth · researcher view</span>
+  <h1>Plant growth fields, from two real scans</h1>
+  <p class="lede">Real laser scans of maize and tomato plants from the public Pheno4D dataset, taken one day apart. Left: the two scans as captured.
+  Right: the growth field our registration estimates, one displacement per point. Drag to turn, scroll to zoom; both panels move together.
+  How we would capture scans like these: <a href="hardware.html">the imaging rig</a>.</p>
+</header>
+
+<section>
+  <div class="toolbar">
+    <label>Plant <select id="spec"></select></label>
+    <span id="qual"></span>
+    <span>Left shows</span>
+    <span class="seg" id="left"><button data-v="both" aria-pressed="true">Both days</button><button data-v="t">Day t</button><button data-v="t1">Day t+1</button><button data-v="reg">Registered</button></span>
+    <label>Right colour <select id="rcol"><option value="disp">Displacement size</option><option value="detJ">Local expansion</option></select></label>
+    <label><input type="checkbox" id="arrows" checked> Arrows</label>
+    <label>Arrow length <select id="scale"><option value="1" selected>×1 (true size)</option><option value="2">×2</option></select></label>
+    <label>Arrows shown <select id="dens"><option value="4">1 in 4</option><option value="2" selected>1 in 2</option><option value="1">All</option></select></label>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="view">
+    <div class="pane"><span class="cap" id="capA">The two scans</span><canvas id="cA"></canvas><div class="key" id="keyA"></div></div>
+    <div class="pane"><span class="cap" id="capB">Estimated growth field</span><canvas id="cB"></canvas><div class="key" id="keyB"></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>How it was made</h2>
+  <p class="note">Each scan is subsampled to 3,000 points. The day-t cloud is first aligned rigidly to day t+1, then registered non-rigidly (coherent point drift), which moves every day-t point onto the day-t+1 surface.
+  That move is the displacement. Local expansion is the Jacobian determinant of the estimated map: above 1 the tissue around a point spread out, below 1 it contracted.
+  The fit is judged by the chamfer distance between the clouds before and after registration, since the two scans share no point identity.</p>
+  <ul class="cav" id="cav"></ul>
+  <p class="note" id="ref"></p>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id), css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), hex=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
+// displacement: one green hue, light -> dark. expansion: diverging, contract (blue) - 1 (grey) - expand (green); folded = dark grey
+const G=[[0.80,0.88,0.68],[0.12,0.27,0.08]], DV={lo:[0.20,0.42,0.75],mid:[0.80,0.80,0.78],hi:[0.18,0.48,0.16]};
+const gRamp=t=>lerp(G[0],G[1],Math.max(0,Math.min(1,t)));
+const jRamp=j=>j<=0?[0.25,0.25,0.25]:j<1?lerp(DV.lo,DV.mid,Math.max(0,(j-0.6)/0.4)):lerp(DV.mid,DV.hi,Math.min(1,(j-1)/1));
+let M, cur, D; const cache={}, ui={left:'both'};
+
+const scene=[new THREE.Scene(),new THREE.Scene()], cam=new THREE.PerspectiveCamera(35,1,1,1e5); cam.up.set(0,0,1);
+const R=[$('cA'),$('cB')].map(c=>{const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));return r});
+const ctl=[new THREE.OrbitControls(cam,$('cA')),new THREE.OrbitControls(cam,$('cB'))];
+ctl.forEach(c=>{c.enableDamping=true;c.addEventListener('change',()=>ctl.forEach(o=>o!==c&&o.target.copy(c.target)))});
+function size(){R.forEach(r=>{const c=r.domElement;r.setSize(c.clientWidth,c.clientHeight,false)});const c=R[0].domElement;cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);
+(function loop(){requestAnimationFrame(loop);ctl.forEach(c=>c.update());R.forEach((r,i)=>r.render(scene[i],cam))})();
+
+function clear(s){while(s.children.length){const o=s.children.pop();o.geometry&&o.geometry.dispose()}}
+function pts(P,col,sz=3.2){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
+  if(col.length===3){return new THREE.Points(g,new THREE.PointsMaterial({size:sz,sizeAttenuation:false,color:new THREE.Color(...col)}))}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));return new THREE.Points(g,new THREE.PointsMaterial({size:sz,sizeAttenuation:false,vertexColors:true}))}
+
+async function load(s){if(cache[s.id])return cache[s.id];
+  const buf=await fetch(s.asset.url).then(r=>r.arrayBuffer()),n=s.diagnostics.n_points,f=new Float32Array(buf),o={};let k=0;
+  for(const b of s.asset.layout){o[b.name]=f.subarray(k,k+n*b.components);k+=n*b.components}
+  o.warped=new Float32Array(n*3);for(let i=0;i<3*n;i++)o.warped[i]=o.src[i]+o.displacement[i];
+  o.mag=new Float32Array(n);for(let i=0;i<n;i++)o.mag[i]=Math.hypot(o.displacement[3*i],o.displacement[3*i+1],o.displacement[3*i+2]);
+  return cache[s.id]=o}
+
+function draw(){if(!D)return;const n=cur.diagnostics.n_points,dt=hex(css('--dayt')),dt1=hex(css('--dayt1'));
+  // left: raw scans
+  clear(scene[0]);const L=ui.left;
+  if(L==='both'||L==='t')scene[0].add(pts(D.src,dt));
+  if(L==='both'||L==='t1'||L==='reg')scene[0].add(pts(D.tgt,dt1));
+  if(L==='reg')scene[0].add(pts(D.warped,dt));
+  $('capA').textContent={both:'The two scans',t:'Day t scan',t1:'Day t+1 scan',reg:'Day t moved by the field, on day t+1'}[L];
+  $('keyA').innerHTML=(L!=='t1'?`<span><i style="background:var(--dayt)"></i>${L==='reg'?'day t, registered':'day t, '+cur.interval.from}</span>`:'')+(L!=='t'?`<span><i style="background:var(--dayt1)"></i>day t+1, ${cur.interval.to}</span>`:'');
+  // right: field on day-t points
+  clear(scene[1]);const mode=$('rcol').value,p95=cur.diagnostics.displacement.p95,col=new Float32Array(n*3);
+  for(let i=0;i<n;i++)col.set(mode==='disp'?gRamp(D.mag[i]/p95):jRamp(D.detJ[i]),3*i);
+  scene[1].add(pts(D.src,col,4));
+  if($('arrows').checked){const k=+$('scale').value,st=+$('dens').value,A=[];
+    for(let i=0;i<n;i+=st)A.push(D.src[3*i],D.src[3*i+1],D.src[3*i+2],D.src[3*i]+k*D.displacement[3*i],D.src[3*i+1]+k*D.displacement[3*i+1],D.src[3*i+2]+k*D.displacement[3*i+2]);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));
+    scene[1].add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:new THREE.Color(css('--ink')),transparent:true,opacity:.4})))}
+  const rc=document.createElement('canvas');rc.width=140;rc.height=9;rc.className='ramp';const cx=rc.getContext('2d');
+  for(let x=0;x<140;x++){const c=mode==='disp'?gRamp(x/139):jRamp(0.6+1.6*x/139);cx.fillStyle=`rgb(${c.map(v=>v*255|0)})`;cx.fillRect(x,0,1,9)}
+  $('keyB').innerHTML='';$('keyB').append(Object.assign(document.createElement('span'),{textContent:mode==='disp'?'0':'contracts'}),rc,
+    Object.assign(document.createElement('span'),{textContent:mode==='disp'?`${p95.toFixed(0)}+ units`:'expands'}));
+  if(mode==='detJ'&&cur.diagnostics.detJ.count_non_positive)$('keyB').append(Object.assign(document.createElement('span'),{innerHTML:'<i style="background:#404040"></i>map folds (no reading)'}));
+  $('capB').textContent=mode==='disp'?'Estimated growth field · colour = how far each point moved':'Estimated growth field · colour = local expansion';
+}
+function frame(){const b=cur.diagnostics.bounds,c=b.centre,d=b.diagonal;ctl.forEach(o=>o.target.set(...c));
+  cam.position.set(c[0]+d*0.9,c[1]-d*1.1,c[2]+d*0.35);cam.near=d/200;cam.far=d*30;cam.updateProjectionMatrix()}
+function stats(){const s=cur,ds=s.diagnostics.displacement,j=s.diagnostics.detJ,f=s.fit;
+  $('stats').innerHTML=[[ds.median.toFixed(1),'median displacement (scan units ≈ mm)'],[ds.p95.toFixed(1),'displacement, 95th percentile'],
+    [`${f.chamfer_before.toFixed(1)} → ${f.chamfer_after.toFixed(1)}`,`chamfer before → after (−${Math.round(100*f.chamfer_reduction)} %)`],
+    [`${Math.round(100*j.frac_expanding)} %`,'of points expanding'],[`${s.interval.days} day`,`${s.interval.from} → ${s.interval.to}`]]
+    .map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
+  $('qual').innerHTML=`<span class="badge ${s.quality}">${s.quality==='problematic'?'weakest registration':s.quality}</span>`+(s.note?` <span class="note">${s.note}</span>`:'')}
+async function show(id){cur=M.specimens.find(s=>s.id===id);stats();D=null;D=await load(cur);if(cur.id!==id)return;frame();draw()}
+(async()=>{
+  M=await fetch('/evidence/plant-growth/manifest.json').then(r=>r.json());
+  $('spec').innerHTML=M.specimens.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
+  $('cav').innerHTML=M.caveats.map(c=>`<li>${c}</li>`).join('');
+  $('ref').textContent=`Data: Pheno4D, ${M.reference}. Units: ${M.unit_evidence}`;
+  $('spec').onchange=e=>show(e.target.value);
+  $('left').onclick=e=>{const b=e.target.closest('button');if(!b)return;ui.left=b.dataset.v;[...$('left').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+  ['rcol','arrows','scale','dens'].forEach(id=>$(id).addEventListener('change',draw));
+  size();show((M.specimens.find(s=>s.quality==='featured')||M.specimens[0]).id);
+})();
+</script>

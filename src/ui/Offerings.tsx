@@ -5,7 +5,7 @@ import type { Offering } from '@/content'
 import { aspectOf, aspectValue } from '@/evidence/figure'
 import { EVIDENCE_SOURCES } from '@/evidence/registry'
 import { Figure, rubricOf } from '@/ui/Figure'
-import { ResearcherView, researcherEnabled } from '@/ui/ResearcherView'
+import { researcherEnabled } from '@/ui/ResearcherView'
 import { HardwareScan } from '@/ui/HardwarePlayground'
 
 /**
@@ -150,7 +150,7 @@ function OfferingSequence({ offering }: { offering: Offering }) {
   // else, and `false` for everyone without the flag, so the branch below is
   // unreachable rather than merely hidden.
   const researcher = RESEARCHER && offering.id === RESEARCHER_OFFERING
-  const [researcherOpen, setResearcherOpen] = useState(false)
+  const researcherOpen = false   // the researcher view is a separate page now, so it never covers this figure
 
   return (
     <article id={offering.id} className="offering">
@@ -235,14 +235,11 @@ function OfferingSequence({ offering }: { offering: Offering }) {
               be somewhere a reader would expect to land. */}
           {researcher ? (
             <>
-              <button
-                type="button"
-                className="researcher-open"
-                onClick={() => setResearcherOpen(true)}
-              >
+              {/* The researcher view is its own page now (public/growth-fields.html), in the hardware page's
+                  layout: two synced panels, a toolbar and the fit statistics, instead of a full-screen overlay. */}
+              <a className="researcher-open" href="/growth-fields.html">
                 Open researcher view
-              </button>
-              <ResearcherView open={researcherOpen} onClose={() => setResearcherOpen(false)} />
+              </a>
             </>
           ) : null}
         </div>
