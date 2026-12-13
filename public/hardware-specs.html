@@ -168,7 +168,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><input type="checkbox" id="dApp" hidden aria-hidden="true"><label class="chk" style="align-self:center"><input type="checkbox" id="dWire" checked> Show triangles <kbd>W</kbd> <span style="opacity:.6">· press <kbd>T</kbd> for photo texture</span></label></div>
+  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><input type="checkbox" id="dApp" hidden aria-hidden="true"><input type="checkbox" id="dWire" checked hidden aria-hidden="true"><span class="chk" style="align-self:center;opacity:.7">Press <kbd>T</kbd> for photo texture</span></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
@@ -1213,9 +1213,9 @@ async function demoGo(){const R=RUNS(),c=$('dCrop').value,n=+$('dN').value,sp=+(
   $('sp').value=f.species;$('sz').value=f.size;$('nn').value=String(f.n);$('path').value=f.strategy;S.i=0;await onScene()}
 $('dApp').addEventListener('change',()=>{$('lRcol').checked=$('dApp').checked;buildColmap()});
 $('dWire').addEventListener('change',buildColmap);
-// hotkeys: T = photo texture on/off, W = triangles on/off (ignored while typing in a field)
+// hotkey: T = photo texture on/off; triangles are always shown (ignored while typing in a field)
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
-  const k=e.key.toLowerCase(),id=k==='t'?'dApp':k==='w'?'dWire':null;if(!id)return;const c=$(id);c.checked=!c.checked;c.dispatchEvent(new Event('change'));e.preventDefault()});
+  const k=e.key.toLowerCase(),id=k==='t'?'dApp':null;if(!id)return;const c=$(id);c.checked=!c.checked;c.dispatchEvent(new Event('change'));e.preventDefault()});
 $('dMesh').addEventListener('change',buildColmap);
 ['dCrop','dN','dSp'].forEach(id=>$(id).addEventListener('change',()=>{S.userSp=id==='dSp';demoOpts();demoGo()}));
 document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
