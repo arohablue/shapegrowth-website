@@ -140,7 +140,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 <div class="wrap">
 <header class="off">
   <span class="off-i cust-hide">03</span>
-  <div><h1 class="off-t">Imaging rig · technical details</h1><p class="lede demo-only" style="margin-top:8px">Internal. The same scan as the customer demo (photos simulated along the rig path, reconstructed by our pipeline), followed by accuracy, parts, sensors and assembly.</p></div>
+  <div><h1 class="off-t">Imaging rig demo</h1><p class="lede demo-only" style="margin-top:8px">Watch the rig scan a bench of plants. The inset shows each photo as it is taken; the right panel shows the 3D plants built from those photos. Pick a plant type and how many plants.</p></div>
 </header>
 
 <section id="viewer">
@@ -223,6 +223,11 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 
 
 
+
+<section id="growthLink">
+  <h2>Measuring growth</h2>
+  <p class="note">Simulated plants grown for a few days, scanned twice by the rig, and the growth field recovered from the two scans, next to the true one: <a href="hardware-growth.html">growth page</a>.</p>
+</section>
 
 <section id="learn">
   <h2>Learn to build it, step by step</h2>
@@ -1122,7 +1127,8 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',asy
 document.querySelectorAll('.seg button[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));colourLeaves()}));
 $('lCov').addEventListener('change',colourLeaves);['lRig','lPath'].forEach(id=>$(id).addEventListener('change',layers));
 ['lRcol','lRcam','lGrow','lRsurf'].forEach(id=>$(id).addEventListener('change',buildColmap));
-const RUNS=()=>S.full.filter(f=>f.strategy==='perimeter_z5'&&f.size==='medium');
+const BAD=new Set([]);  // tags of runs to hide from customers
+const RUNS=()=>S.full.filter(f=>f.strategy==='perimeter_z5'&&f.size==='medium'&&!BAD.has(f.tag));
 const spOf=f=>+(f.spacing||1);
 const SPN={0.6:'Very tight',0.75:'Tight',1:'Standard',1.5:'Wide'};
 let NP=null;getJSON('hardware/scenes/nplants.json').then(d=>{NP=d.rows||[];if(DEMO&&S.full.length){demoOpts();if(!S.userSp)demoGo()}}).catch(()=>{});
