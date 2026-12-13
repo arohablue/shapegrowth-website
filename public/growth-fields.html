@@ -248,7 +248,7 @@ async function mShow(tag){MV.run=MV.idx.find(r=>r.tag===tag);MV.data=null;const 
 function mHome(){const[c,r]=MV.home;MV.ctl.forEach(o=>o.target.set(...c));MV.cam.position.set(c[0]+r*1.1,c[1]-r*1.5,c[2]+r*.45);MV.cam.near=r/100;MV.cam.far=r*20;MV.cam.updateProjectionMatrix()}
 async function movieInit(){
   const CR={tomato:'Tomato',maize:'Maize',lettuce:'Lettuce'};
-  const MOVIES=['bench__perimeter_z5__tomato_medium_n4_known','bench__perimeter_z5__maize_medium_n4_known','bench__perimeter_z5__maize_medium_n9_known'];
+  const MOVIES=await fetch('hardware/scenes/movie_index.json',{cache:'no-cache'}).then(r=>r.json());
   MV.idx=(await fetch('hardware/scenes/growth_index.json',{cache:'no-cache'}).then(r=>r.json())).rows.filter(r=>MOVIES.includes(r.tag));
   MV.idx.sort((a,b)=>a.crop.localeCompare(b.crop)||a.n-b.n);
   $('mRun').innerHTML=MV.idx.map(r=>`<option value="${r.tag}">${CR[r.crop]} ×${r.n}, ${r.days} days</option>`).join('');
