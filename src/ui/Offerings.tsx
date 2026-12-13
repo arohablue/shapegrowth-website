@@ -149,7 +149,8 @@ function OfferingSequence({ offering }: { offering: Offering }) {
   // Scoped to the one offering by construction rather than by a check somewhere
   // else, and `false` for everyone without the flag, so the branch below is
   // unreachable rather than merely hidden.
-  const researcher = RESEARCHER && offering.id === RESEARCHER_OFFERING
+  // Shown to every reader now: it is a plain link to the full-size widget page, not an overlay. (RESEARCHER kept for old ?researcher links.)
+  const researcher = (RESEARCHER || true) && offering.id === RESEARCHER_OFFERING
   const researcherOpen = false   // the researcher view is a separate page now, so it never covers this figure
 
   return (
@@ -235,10 +236,9 @@ function OfferingSequence({ offering }: { offering: Offering }) {
               be somewhere a reader would expect to land. */}
           {researcher ? (
             <>
-              {/* The researcher view opens the growth-field widget full size on its own page (real_growth.html), in place of the old full-screen overlay
-                  layout: two synced panels, a toolbar and the fit statistics, instead of a full-screen overlay. */}
+              {/* Opens the growth-field widget full size on its own page (real_growth.html). */}
               <a className="researcher-open" href="/real_growth.html">
-                Open researcher view
+                Explore real growth fields, full size
               </a>
             </>
           ) : null}
