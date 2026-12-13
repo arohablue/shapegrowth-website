@@ -37,6 +37,9 @@ label{display:flex;gap:6px;align-items:center}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .ramp{width:140px;height:9px;border-radius:3px}
 .note{font-size:14px;color:var(--muted)}
+.btn{font:13px var(--display);padding:5px 12px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--soft)}
+input[type=range]{accent-color:var(--accent)}
 ul.cav{margin:0;padding-left:18px;color:var(--muted);font-size:14px;max-width:80ch} ul.cav li+li{margin-top:4px}
 .badge{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
 .badge.problematic{color:#b4442f;border-color:#b4442f}
@@ -62,11 +65,39 @@ ul.cav{margin:0;padding-left:18px;color:var(--muted);font-size:14px;max-width:80
     <label>Arrow length <select id="scale"><option value="1" selected>×1 (true size)</option><option value="2">×2</option></select></label>
     <label>Arrows shown <select id="dens"><option value="4">1 in 4</option><option value="2" selected>1 in 2</option><option value="1">All</option></select></label>
   </div>
+  <div class="toolbar">
+    <button class="btn" id="play">▶ Play growth</button>
+    <label style="flex:1;max-width:420px">day t <input type="range" id="tt" min="0" max="1000" value="0" style="flex:1"> day t+1</label>
+    <button class="btn" id="reset">Reset view</button>
+    <span class="note">Play moves the day-t scan along the estimated field onto day t+1 (left panel).</span>
+  </div>
   <div class="stats" id="stats"></div>
   <div class="view">
     <div class="pane"><span class="cap" id="capA">The two scans</span><canvas id="cA"></canvas><div class="key" id="keyA"></div></div>
     <div class="pane"><span class="cap" id="capB">Estimated growth field</span><canvas id="cB"></canvas><div class="key" id="keyB"></div></div>
   </div>
+</section>
+
+<section>
+  <span class="eyebrow">Our rig, in simulation</span>
+  <h2>Movie: simulated growth vs what we estimate</h2>
+  <p class="note">Simulated plants grow for a few days, so every point's true movement is known. Our imaging rig scans them before and after
+  (rendered photos, our reconstruction pipeline), and the same coherent point drift registration estimates the growth from the two scans alone.
+  Left: the true growth. Right: our estimate. Both play from day 0 to the last day; grey dots are day 0.</p>
+  <div class="toolbar">
+    <label>Run <select id="mRun"></select></label>
+    <button class="btn" id="mPlay">❚❚ Pause</button>
+    <label style="flex:1;max-width:420px">day 0 <input type="range" id="mT" min="0" max="1000" value="0" style="flex:1"> <span id="mEnd">day 3</span></label>
+    <label>Speed <select id="mSpd"><option value="0.5">slow</option><option value="1" selected>normal</option><option value="2">fast</option></select></label>
+    <label>Exaggerate <select id="mK"><option value="1" selected>×1 (true size)</option><option value="2">×2</option><option value="4">×4</option></select></label>
+    <button class="btn" id="mReset">Reset view</button>
+  </div>
+  <div class="stats" id="mStats"></div>
+  <div class="view">
+    <div class="pane"><span class="cap">True growth (simulation)</span><canvas id="mA"></canvas><div class="key" id="mKey"></div></div>
+    <div class="pane"><span class="cap">Estimated from two rig scans</span><canvas id="mB"></canvas><div class="key"><span id="mDay"></span></div></div>
+  </div>
+  <p class="note">More runs: <a href="hardware-growth.html">rig growth results</a>.</p>
 </section>
 
 <section>
@@ -88,7 +119,7 @@ const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), hex=h=>{const c=new THREE.Color(
 const G=[[0.80,0.88,0.68],[0.12,0.27,0.08]], DV={lo:[0.20,0.42,0.75],mid:[0.80,0.80,0.78],hi:[0.18,0.48,0.16]};
 const gRamp=t=>lerp(G[0],G[1],Math.max(0,Math.min(1,t)));
 const jRamp=j=>j<=0?[0.25,0.25,0.25]:j<1?lerp(DV.lo,DV.mid,Math.max(0,(j-0.6)/0.4)):lerp(DV.mid,DV.hi,Math.min(1,(j-1)/1));
-let M, cur, D; const cache={}, ui={left:'both'};
+let M, cur, D, morph=null, playing=false, tt=0; const cache={}, ui={left:'both'};
 
 const scene=[new THREE.Scene(),new THREE.Scene()], cam=new THREE.PerspectiveCamera(35,1,1,1e5); cam.up.set(0,0,1);
 const R=[$('cA'),$('cB')].map(c=>{const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));return r});
@@ -96,7 +127,10 @@ const ctl=[new THREE.OrbitControls(cam,$('cA')),new THREE.OrbitControls(cam,$('c
 ctl.forEach(c=>{c.enableDamping=true;c.addEventListener('change',()=>ctl.forEach(o=>o!==c&&o.target.copy(c.target)))});
 function size(){R.forEach(r=>{const c=r.domElement;r.setSize(c.clientWidth,c.clientHeight,false)});const c=R[0].domElement;cam.aspect=c.clientWidth/c.clientHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',size);
-(function loop(){requestAnimationFrame(loop);ctl.forEach(c=>c.update());R.forEach((r,i)=>r.render(scene[i],cam))})();
+let last=performance.now();
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){let v=tt+dt/4;if(v>=1){v=1;playing=false;$('play').textContent='↺ Replay'}setT(v)}
+  ctl.forEach(c=>c.update());R.forEach((r,i)=>r.render(scene[i],cam));movieTick(dt)})(last);
 
 function clear(s){while(s.children.length){const o=s.children.pop();o.geometry&&o.geometry.dispose()}}
 function pts(P,col,sz=3.2){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
@@ -110,14 +144,21 @@ async function load(s){if(cache[s.id])return cache[s.id];
   o.mag=new Float32Array(n);for(let i=0;i<n;i++)o.mag[i]=Math.hypot(o.displacement[3*i],o.displacement[3*i+1],o.displacement[3*i+2]);
   return cache[s.id]=o}
 
+function setT(v){tt=v;$('tt').value=Math.round(v*1000);if(!morph||!D)return;const a=morph.geometry.attributes.position;
+  for(let i=0;i<a.array.length;i++)a.array[i]=D.src[i]+tt*D.displacement[i];a.needsUpdate=true}
 function draw(){if(!D)return;const n=cur.diagnostics.n_points,dt=hex(css('--dayt')),dt1=hex(css('--dayt1'));
   // left: raw scans
   clear(scene[0]);const L=ui.left;
+  morph=null;
+  if(tt>0||playing){const g=pts(new Float32Array(D.src),dt);morph=g;scene[0].add(g);scene[0].add(pts(D.tgt,dt1.map(v=>v*.35+.6),2.4));setT(tt);
+    $('capA').textContent=`Day t moving along the estimated field · ${Math.round(tt*100)} %`;$('keyA').innerHTML=`<span><i style="background:var(--dayt)"></i>day t, moving</span><span><i style="background:var(--dayt1);opacity:.5"></i>day t+1 scan</span>`;}
+  else{
   if(L==='both'||L==='t')scene[0].add(pts(D.src,dt));
   if(L==='both'||L==='t1'||L==='reg')scene[0].add(pts(D.tgt,dt1));
   if(L==='reg')scene[0].add(pts(D.warped,dt));
   $('capA').textContent={both:'The two scans',t:'Day t scan',t1:'Day t+1 scan',reg:'Day t moved by the field, on day t+1'}[L];
   $('keyA').innerHTML=(L!=='t1'?`<span><i style="background:var(--dayt)"></i>${L==='reg'?'day t, registered':'day t, '+cur.interval.from}</span>`:'')+(L!=='t'?`<span><i style="background:var(--dayt1)"></i>day t+1, ${cur.interval.to}</span>`:'');
+  }
   // right: field on day-t points
   clear(scene[1]);const mode=$('rcol').value,p95=cur.diagnostics.displacement.p95,col=new Float32Array(n*3);
   for(let i=0;i<n;i++)col.set(mode==='disp'?gRamp(D.mag[i]/p95):jRamp(D.detJ[i]),3*i);
@@ -141,7 +182,7 @@ function stats(){const s=cur,ds=s.diagnostics.displacement,j=s.diagnostics.detJ,
     [`${Math.round(100*j.frac_expanding)} %`,'of points expanding'],[`${s.interval.days} day`,`${s.interval.from} → ${s.interval.to}`]]
     .map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
   $('qual').innerHTML=`<span class="badge ${s.quality}">${s.quality==='problematic'?'weakest registration':s.quality}</span>`+(s.note?` <span class="note">${s.note}</span>`:'')}
-async function show(id){cur=M.specimens.find(s=>s.id===id);stats();D=null;D=await load(cur);if(cur.id!==id)return;frame();draw()}
+async function show(id){cur=M.specimens.find(s=>s.id===id);stats();D=null;playing=false;tt=0;$('play').textContent='▶ Play growth';D=await load(cur);if(cur.id!==id)return;frame();draw()}
 (async()=>{
   M=await fetch('/evidence/plant-growth/manifest.json').then(r=>r.json());
   $('spec').innerHTML=M.specimens.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
@@ -150,6 +191,49 @@ async function show(id){cur=M.specimens.find(s=>s.id===id);stats();D=null;D=awai
   $('spec').onchange=e=>show(e.target.value);
   $('left').onclick=e=>{const b=e.target.closest('button');if(!b)return;ui.left=b.dataset.v;[...$('left').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
   ['rcol','arrows','scale','dens'].forEach(id=>$(id).addEventListener('change',draw));
+  $('play').onclick=()=>{if(playing){playing=false;$('play').textContent='▶ Play growth';return}if(tt>=1)tt=0;playing=true;$('play').textContent='❚❚ Pause';draw()};
+  $('tt').oninput=e=>{playing=false;$('play').textContent='▶ Play growth';const was=!!morph;tt=e.target.value/1000;was?setT(tt):draw()};
+  $('reset').onclick=()=>{playing=false;tt=0;$('play').textContent='▶ Play growth';frame();draw()};
   size();show((M.specimens.find(s=>s.quality==='featured')||M.specimens[0]).id);
+  movieInit();
 })();
+
+// ---------------- movie: simulated growth (true) vs estimated from two rig scans (our pipeline + CPD)
+const MV={scene:[new THREE.Scene(),new THREE.Scene()],cam:new THREE.PerspectiveCamera(35,1,0.01,50),t:0,play:true,dir:1,hold:0,geo:[],run:null,G:null};
+MV.cam.up.set(0,0,1);window.MVready=true;
+MV.R=[$('mA'),$('mB')].map(c=>{const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));return r});
+MV.ctl=[new THREE.OrbitControls(MV.cam,$('mA')),new THREE.OrbitControls(MV.cam,$('mB'))];
+MV.ctl.forEach(c=>{c.enableDamping=true;c.addEventListener('change',()=>MV.ctl.forEach(o=>o!==c&&o.target.copy(c.target)))});
+function mSize(){MV.R.forEach(r=>{const c=r.domElement;r.setSize(c.clientWidth,c.clientHeight,false)});const c=MV.R[0].domElement;MV.cam.aspect=c.clientWidth/c.clientHeight;MV.cam.updateProjectionMatrix()}
+addEventListener('resize',mSize);
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function mSet(t){MV.t=t;$('mT').value=Math.round(t*1000);const g=MV.G;if(!g)return;const k=+$('mK').value,e=ease(t),n=g.src.length/3;
+  for(const[i,vec]of[[0,g.true],[1,g.pred]]){const a=MV.geo[i].attributes.position;for(let j=0;j<3*n;j++)a.array[j]=g.src[j]/1000+k*e*vec[j]/1000;a.needsUpdate=true}
+  $('mDay').textContent=`day ${(e*MV.run.days).toFixed(1)} of ${MV.run.days}`}
+function movieTick(dt){if(!window.MVready||!MV.G)return;if(MV.play){if(MV.hold>0)MV.hold-=dt;else{let v=MV.t+MV.dir*dt*+$('mSpd').value/5;if(v>=1||v<=0){v=Math.max(0,Math.min(1,v));MV.dir*=-1;MV.hold=1.2}mSet(v)}}
+  MV.ctl.forEach(c=>c.update());MV.R.forEach((r,i)=>r.render(MV.scene[i],MV.cam))}
+async function mShow(tag){MV.run=MV.idx.find(r=>r.tag===tag);const D2=await fetch(`hardware/scenes/recon_${tag}.json`).then(r=>r.json());if(MV.run.tag!==tag)return;
+  const g=MV.G=D2.growth,n=g.src.length/3,mt=new Float32Array(n);for(let i=0;i<n;i++)mt[i]=Math.hypot(g.true[3*i],g.true[3*i+1],g.true[3*i+2]);
+  const top=Math.max(1,[...mt].sort((a,b)=>a-b)[Math.floor(.95*n)]),col=new Float32Array(3*n);for(let i=0;i<n;i++)col.set(gRamp(mt[i]/top),3*i);
+  const P0=new Float32Array(3*n);for(let j=0;j<3*n;j++)P0[j]=g.src[j]/1000;
+  MV.geo=[];MV.scene.forEach(sc=>{clear(sc);sc.add(pts(P0,[0.62,0.63,0.6],2.2));const p=pts(new Float32Array(P0),col,4.5);MV.geo.push(p.geometry);sc.add(p)});
+  let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],P0[3*i+j]);hi[j]=Math.max(hi[j],P0[3*i+j])}
+  const c=lo.map((v,j)=>(v+hi[j])/2),r=Math.max(...hi.map((v,j)=>v-lo[j]));MV.home=[c,r];mHome();
+  $('mEnd').textContent=`day ${MV.run.days}`;
+  $('mStats').innerHTML=[[MV.run.true_growth_median_mm+' mm','true growth, median point'],[MV.run.field_err_median_mm+' mm','estimate error, median'],[MV.run.field_err_p90_mm+' mm','estimate error, worst 10 %'],[MV.run.corr.toFixed(2),'correlation, estimated vs true size']]
+    .map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
+  $('mKey').innerHTML=`<span><i style="background:#9fa19a"></i>day 0</span><span>0</span>`;const rc=document.createElement('canvas');rc.width=120;rc.height=9;rc.className='ramp';const cx=rc.getContext('2d');
+  for(let x=0;x<120;x++){const q=gRamp(x/119);cx.fillStyle=`rgb(${q.map(v=>v*255|0)})`;cx.fillRect(x,0,1,9)}$('mKey').append(rc,Object.assign(document.createElement('span'),{textContent:`${top.toFixed(0)}+ mm of true growth`}));
+  MV.dir=1;MV.hold=.6;mSet(0)}
+function mHome(){const[c,r]=MV.home;MV.ctl.forEach(o=>o.target.set(...c));MV.cam.position.set(c[0]+r*1.2,c[1]-r*1.3,c[2]+r*.7);MV.cam.near=r/100;MV.cam.far=r*20;MV.cam.updateProjectionMatrix()}
+async function movieInit(){
+  const CR={tomato:'Tomato',maize:'Maize',lettuce:'Lettuce'};
+  MV.idx=(await fetch('hardware/scenes/growth_index.json',{cache:'no-cache'}).then(r=>r.json())).rows.filter(r=>r.rig==='perimeter_z5'&&r.rel_err_median_pct<100);
+  MV.idx.sort((a,b)=>a.crop.localeCompare(b.crop)||a.n-b.n);
+  $('mRun').innerHTML=MV.idx.map(r=>`<option value="${r.tag}">${CR[r.crop]} ×${r.n}, ${r.days} days</option>`).join('');
+  $('mRun').onchange=e=>mShow(e.target.value);
+  $('mPlay').onclick=()=>{MV.play=!MV.play;$('mPlay').textContent=MV.play?'❚❚ Pause':'▶ Play'};
+  $('mT').oninput=e=>{MV.play=false;$('mPlay').textContent='▶ Play';mSet(e.target.value/1000)};
+  $('mK').onchange=()=>mSet(MV.t);$('mReset').onclick=mHome;
+  mSize();const first=MV.idx.find(r=>r.crop==='tomato'&&r.n===4)||MV.idx[0];if(first){$('mRun').value=first.tag;mShow(first.tag)}}
 </script>
