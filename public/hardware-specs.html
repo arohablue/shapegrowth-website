@@ -133,6 +133,11 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 .demo-only{display:none}.demo .demo-only{display:block}
 .demo .wrap{max-width:1640px}.demo .stage{height:min(84vh,860px);min-height:460px}
 kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.6;margin-left:2px}
+#pricing .pr{width:100%;border-collapse:collapse;font:13px var(--display,system-ui)}#pricing .pr td,#pricing .pr th{padding:4px 2px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+#pricing .pr td:first-child,#pricing .pr .l{text-align:left}#pricing .pr tr.tot td{font-weight:600;border-bottom:0;padding-top:8px}
+#pricing input[type=number]{width:78px;font:13px var(--mono,monospace);padding:2px 4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
+#pricing .mult tr.hi td{font-weight:600;background:var(--panel)}
+#pricing .cards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))!important;gap:12px}#pricing .card{overflow:visible}#pricing .pr td:last-child{white-space:nowrap;padding-left:10px}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -208,6 +213,52 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   
   <p class="note">Quantities are for one 2.4 × 1.8 × 2.4 m frame. Prices are US estimates before tax. Links go to a vendor product page where one was checked to load on Dec 10, 2026 (Raspberry Pi, Rat Rig, StepperOnline, BIQU, SparkFun); the rest are Amazon searches for the exact spec, not checked listings. Click a row to find the part in the viewer. The path comparison uses a coarser catalogue estimate ($1,116 for this design).</p>
   <div class="tbl"><table id="ptab"><thead><tr><th></th><th class="l">Part</th><th class="l">Spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">Buy</th><th class="l">Video</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</section>
+
+<section id="pricing"><h2>Pricing · internal</h2>
+  <p class="note">How we price one rig: what it costs us to deliver, times a multiple. Change any number and everything updates. Parts come live from the parts list above.</p>
+  <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="card"><span class="eyebrow">1 · What one rig costs us</span>
+      <table class="pr"><tbody>
+        <tr><td>Parts (from the list above)</td><td id="prParts">–</td></tr>
+        <tr><td>Shipping, spares, 3D prints, enclosure</td><td><input type="number" id="prShip" value="400" step="50"></td></tr>
+        <tr><td>Assembly + calibration: <input type="number" id="prHrs" value="12" step="1" style="width:46px"> h × $<input type="number" id="prRate" value="60" step="5" style="width:52px">/h</td><td id="prAsm">–</td></tr>
+        <tr><td>Setup and training</td><td><input type="number" id="prSetup" value="900" step="100"></td></tr>
+        <tr class="tot"><td>Delivered cost</td><td id="prCost">–</td></tr></tbody></table></div>
+    <div class="card"><span class="eyebrow">2 · Price = cost × multiple</span>
+      <table class="pr"><tbody>
+        <tr><td>Academic / government multiple</td><td><input type="number" id="prMa" value="4" step="0.5" min="1"> ×</td></tr>
+        <tr class="tot"><td>Academic price</td><td id="prPa">–</td></tr>
+        <tr><td>Commercial multiple</td><td><input type="number" id="prMc" value="8" step="0.5" min="1"> ×</td></tr>
+        <tr class="tot"><td>Commercial price</td><td id="prPc">–</td></tr></tbody></table>
+      <span class="note" id="prRound"></span></div>
+    <div class="card"><span class="eyebrow">3 · What is left per sale</span>
+      <table class="pr"><tbody>
+        <tr><td>Academic: left over</td><td id="prLa">–</td></tr>
+        <tr><td>Academic gross margin</td><td id="prGa">–</td></tr>
+        <tr><td>Commercial: left over</td><td id="prLc">–</td></tr>
+        <tr><td>Commercial gross margin</td><td id="prGc">–</td></tr></tbody></table>
+      <span class="note">Left over pays for support, warranty fixes, software and cloud processing, sales and travel, salaries.</span></div>
+    <div class="card"><span class="eyebrow">4 · Yearly software and analysis (from year 2)</span>
+      <table class="pr"><tbody>
+        <tr><td>Academic, per rig per year</td><td><input type="number" id="prFa" value="3000" step="500"></td></tr>
+        <tr><td>Commercial, per rig per year</td><td><input type="number" id="prFc" value="6000" step="500"></td></tr>
+        <tr><td>Extra rigs at the same site</td><td><input type="number" id="prDisc" value="20" step="5" style="width:52px"> % off</td></tr>
+        <tr><td>Rigs sold per year (estimate)</td><td><input type="number" id="prN" value="10" step="1" style="width:52px"></td></tr>
+        <tr class="tot"><td>Year-1 revenue · recurring after</td><td id="prRev">–</td></tr></tbody></table>
+      <span class="note">Estimate assumes all academic; recurring = the yearly fee on the rigs sold.</span></div>
+  </div>
+  <div class="tbl" style="margin-top:14px"><table class="pr mult"><thead><tr><th class="l">Multiple of delivered cost</th><th>Price</th><th>Gross margin</th><th class="l">When it fits</th></tr></thead><tbody id="prMult"></tbody></table></div>
+  <div class="cards" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+    <div class="card"><span class="eyebrow">Why about 4× (academic)</span><span>Scientific instruments usually sell at 4–10× what they cost to make, because the price has to pay for development, support, warranty and sales, not just parts.
+      At 2× only about one delivered cost is left per rig, and a few support calls or one site visit eat it. 4× keeps a 75% margin and still lands well under commercial 3D phenotyping systems, and under the limit where many universities need a formal bid (often $10–25k; check each).
+      Results are simulation-only so far, so stay near 4× now and move toward 6–10× once there is real-plant data and reference sites.</span></div>
+    <div class="card"><span class="eyebrow">Why the yearly fee matters</span><span>The hardware is off-the-shelf and easy to copy; the value is the reconstruction, organ measurements and growth fields. Charging for that every year keeps the one-time price low,
+      is close to pure margin, and grows with every rig installed, which is the number investors look at.</span></div>
+    <div class="card"><span class="eyebrow">Say it to a customer</span><span id="prCust"></span></div>
+    <div class="card"><span class="eyebrow">Say it to an investor</span><span id="prInv"></span></div>
+  </div>
+  <p class="note" style="margin-top:10px">Rules: the system is for sale, so no pilot or trial wording; no free units unless approved case by case for an elite US lab; competitor prices are “several times more”, so check current quotes before quoting a figure.</p>
 </section>
 
 <section id="paths">
@@ -1263,4 +1314,19 @@ async function loadCombos(){
   try{SCREENS=await getJSON('hardware/scenes/screens.json');const ss=[...new Set((SCREENS.B||[]).map(r=>r.sensor))];
     $('sens').innerHTML='<option value="">All sensors</option>'+ss.map(s=>`<option value="${s}">${(SCREENS.sensors[s]||{}).name||s}</option>`).join('');screensTable()}catch(e){}
 })();
+
+// ---------------- internal pricing calculator
+(function(){const g=id=>document.getElementById(id),usd=v=>'$'+Math.round(v).toLocaleString('en-US'),rnd=v=>Math.round(v/500)*500;
+  const parts=()=>{let t=0;for(const[,items]of PARTS)for(const it of items)t+=it[3]*it[4];return t};
+  function go(){const P=parts(),ship=+g('prShip').value,asm=+g('prHrs').value*+g('prRate').value,setup=+g('prSetup').value,C=P+ship+asm+setup;
+    const ma=+g('prMa').value,mc=+g('prMc').value,pa=rnd(C*ma),pc=rnd(C*mc);
+    g('prParts').textContent=usd(P);g('prAsm').textContent=usd(asm);g('prCost').textContent=usd(C);g('prPa').textContent=usd(pa);g('prPc').textContent=usd(pc);
+    g('prRound').textContent='Rounded to the nearest $500 (exact: '+usd(C*ma)+' and '+usd(C*mc)+').';
+    g('prLa').textContent=usd(pa-C);g('prGa').textContent=Math.round(100*(1-C/pa))+' %';g('prLc').textContent=usd(pc-C);g('prGc').textContent=Math.round(100*(1-C/pc))+' %';
+    const fa=+g('prFa').value,fc=+g('prFc').value,n=+g('prN').value;g('prRev').textContent=usd(n*pa)+' · +'+usd(n*fa)+'/yr';
+    g('prMult').innerHTML=[[2,'Consumer-style hardware; too thin once support is counted'],[3,'Floor for a small hardware company'],[4,'Academic list price (now)'],[6,'Commercial, early'],[8,'Commercial list price (now)'],[10,'Established instrument brand with proven results']]
+      .map(([m,w])=>'<tr class="'+(m===ma||m===mc?'hi':'')+'"><td class="l">'+m+'×</td><td>'+usd(C*m)+'</td><td>'+Math.round(100*(1-1/m))+' %</td><td class="l">'+w+'</td></tr>').join('');
+    g('prCust').textContent='The system is '+usd(pa)+' for academic and government labs ('+usd(pc)+' for companies), including the rig, installation support and the first year of 3D reconstruction and growth-field analysis. After that, software and analysis is '+usd(fa)+' per year ('+usd(fc)+' for companies). Additional rigs at the same site are '+g('prDisc').value+'% off.';
+    g('prInv').textContent='Hardware costs us about '+usd(C)+' delivered ('+usd(P)+' in parts) and sells for '+usd(pa)+'–'+usd(pc)+', a '+Math.round(100*(1-C/pa))+'–'+Math.round(100*(1-C/pc))+'% gross margin, plus '+usd(fa)+'–'+usd(fc)+' per rig per year in recurring software and analysis.'}
+  document.querySelectorAll('#pricing input').forEach(i=>i.addEventListener('input',go));go()})();
 </script>
