@@ -661,8 +661,8 @@ async function buildColmap(){
     const C=SF.geo.attributes.color,photo=$('lRcol').checked;
     const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
     for(let i=0;i<SF.ee.length;i++){const c=photo?[SF.cc[3*i]/255,SF.cc[3*i+1]/255,SF.cc[3*i+2]/255]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
-    if(DEMO&&$('dWire').checked)colmapGrp.add(new THREE.Mesh(SF.geo,new THREE.MeshBasicMaterial({color:0x1d2b12,wireframe:true,transparent:true,opacity:.45,polygonOffset:true})));
-    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:0x7a9e5a,roughness:.85,side:THREE.DoubleSide})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
+    if(DEMO&&$('dWire').checked)colmapGrp.add(new THREE.Mesh(SF.geo,new THREE.MeshBasicMaterial({color:0x55604a,wireframe:true,transparent:true,opacity:.18,depthWrite:false})));
+    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO&&$('dWire').checked?new THREE.MeshStandardMaterial({color:0xd9dcd2,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:0x7a9e5a,roughness:.85,side:THREE.DoubleSide})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
   }
   const n=wantSurf?0:D.xyz.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);const photo=$('lRcol').checked;
   const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
