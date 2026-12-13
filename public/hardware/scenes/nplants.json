@@ -418,6 +418,11 @@
     "sparse10": 78.0,
     "point_err": 0.26,
     "dense5": 66.0,
+    "surf_compl5": 63.1,
+    "surf_prec5": 95.2,
+    "surf_f5": 75.9,
+    "surf_acc": 0.55,
+    "surf_base5": 62.0,
     "per_plant": 27.6
    }
   },
@@ -724,7 +729,10 @@
    "spacing": 0.75,
    "sparse5": 56.9,
    "sparse10": 78.0,
-   "dense5": 66.0
+   "dense5": 66.0,
+   "surf_compl5": 63.1,
+   "surf_f5": 75.9,
+   "surf_acc": 0.55
   },
   {
    "tag": "bench__perimeter_z5__maize_medium_n1_known",
