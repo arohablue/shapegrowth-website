@@ -656,7 +656,7 @@ async function buildColmap(){
   colmapGrp=new THREE.Group();
   // 3D surface (dense MVS mesh) when it exists for this run; points otherwise
   const mv=DEMO?$('dMesh').value:'',sk=run.tag+mv;
-  if(DEMO&&S.poi[run.tag]===undefined){try{S.poi[run.tag]=(await fetch(`hardware/scenes/surface_${run.tag}_day0_poisson.json`,{method:'HEAD'})).ok}catch(e){S.poi[run.tag]=false}$('dMeshL').hidden=!S.poi[run.tag]}
+  // no Surface switch: each run shows its best mesh (the pipeline keeps whichever of Poisson / OpenMVS scores better)
   let SF=S.surf[sk];if(SF===undefined){try{SF=await getJSON(`hardware/scenes/surface_${run.tag}_day0${mv}.json`)}catch(e){SF=mv?(S.surf[run.tag]??null):null}S.surf[sk]=SF;realCard(run)}
   if(S.run!==run)return;
   const wantSurf=$('lRsurf').value==='surface'&&SF;$('lRsurf').querySelector('[value=surface]').textContent=SF?'3D surface':'3D surface (not built yet)';
@@ -665,10 +665,17 @@ async function buildColmap(){
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(unb64(SF.f,Uint32Array),1));g.computeVertexNormals();
       g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.length),3));SF.geo=g;SF.cc=unb64(SF.c,Uint8Array);SF.ee=unb64(SF.e,Uint8Array)}
     const C=SF.geo.attributes.color,photo=$('lRcol').checked;
+    // real photo texture (OpenMVS TextureMesh atlas) when it exists for this run
+    let TX=null;if(DEMO&&photo){S.tex=S.tex||{};TX=S.tex[run.tag];if(TX===undefined){try{TX=await getJSON(`hardware/scenes/tex_${run.tag}_day0.json`)}catch(e){TX=null}S.tex[run.tag]=TX}
+      if(S.run!==run)return;
+      if(TX&&!TX.geo){const v=unb64(TX.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;const u=unb64(TX.uv,Uint16Array),U=new Float32Array(u.length);for(let i=0;i<u.length;i++)U[i]=i%2?1-u[i]/65535:u[i]/65535;
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(unb64(TX.f,Uint32Array),1));g.computeVertexNormals();
+        const t=new THREE.TextureLoader().load(`hardware/scenes/${TX.img}`,()=>{if(S.run===run)buildColmap()});t.flipY=false;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;TX.geo=g;TX.map=t}}
     const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
     for(let i=0;i<SF.ee.length;i++){const c=photo?[SF.cc[3*i]/255,SF.cc[3*i+1]/255,SF.cc[3*i+2]/255]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
-    if(DEMO&&$('dWire').checked)colmapGrp.add(new THREE.Mesh(SF.geo,new THREE.MeshBasicMaterial({color:0x55604a,wireframe:true,transparent:true,opacity:.18,depthWrite:false})));
-    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):new THREE.MeshStandardMaterial({color:0xd9dcd2,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
+    const G=TX&&TX.geo?TX.geo:SF.geo;
+    if(DEMO&&$('dWire').checked)colmapGrp.add(new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0x55604a,wireframe:true,transparent:true,opacity:.18,depthWrite:false})));
+    colmapGrp.add(new THREE.Mesh(G,TX&&TX.geo?new THREE.MeshBasicMaterial({map:TX.map,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):new THREE.MeshStandardMaterial({color:0xd9dcd2,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
   }
   const n=wantSurf?0:D.xyz.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);const photo=$('lRcol').checked;
   const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
