@@ -109,6 +109,28 @@ ul.cav{margin:0;padding-left:18px;color:var(--muted);font-size:14px;max-width:80
   <p class="note">More runs: <a href="hardware-growth.html">rig growth results</a>.</p>
 </section>
 
+<section>
+  <span class="eyebrow">The test</span>
+  <h2>Does the growth we estimate predict the next scan?</h2>
+  <p class="note">Take the plant surface our rig reconstructed on day 0 and move every point by the growth field we estimated. If the growth is right,
+  that predicted surface should land on the real plant on the last day. Left: no growth assumed (day-0 surface left where it was). Right: moved by our estimated growth.
+  Colour is each point's distance to the real last-day plant; dark dots are what the rig actually scanned on the last day.
+  The growth field was fitted to the two scans, so matching the last-day scan is partly built in; the real plant surface itself never enters the fit.
+  New leaves that appear after day 0 cannot be predicted from day-0 tissue.</p>
+  <div class="toolbar">
+    <label>Run <select id="pRun"></select></label>
+    <button class="btn" id="pPlay">▶ Grow the prediction</button>
+    <label style="flex:1;max-width:380px">day 0 <input type="range" id="pT" min="0" max="1000" value="1000" style="flex:1"> <span id="pEnd">day 3</span></label>
+    <label><input type="checkbox" id="pScan" checked> Last-day scan points</label>
+    <button class="btn" id="pReset">Reset view</button>
+  </div>
+  <div class="stats" id="pStats"></div>
+  <div class="view">
+    <div class="pane"><span class="cap">No growth: day-0 surface vs the real last day</span><canvas id="pA"></canvas><div class="key" id="pKey"></div></div>
+    <div class="pane"><span class="cap" id="pCapB">Day 0 moved by our estimated growth</span><canvas id="pB"></canvas><div class="key"><span id="pDay"></span></div></div>
+  </div>
+</section>
+
 <section style="display:none">
   <h2>How it was made</h2>
   <p class="note">Each scan is subsampled to 3,000 points. The day-t cloud is first aligned rigidly to day t+1, then registered non-rigidly (coherent point drift), which moves every day-t point onto the day-t+1 surface.
@@ -314,4 +336,55 @@ async function movieInit(){
   $('mT').oninput=e=>{MV.play=false;$('mPlay').textContent='▶ Play';mSet(e.target.value/1000)};
   $('mK').onchange=()=>mSet(MV.t);$('mReset').onclick=mHome;
   mSize();const first=MV.idx.find(r=>r.crop==='tomato')||MV.idx[0];if(first){$('mRun').value=first.tag;mShow(first.tag)}}
+
+// ---------------- prediction test: reconstructed day-0 surface moved by the estimated field vs the real last-day plant
+const PV={scene:[new THREE.Scene(),new THREE.Scene()],cam:new THREE.PerspectiveCamera(32,1,1,1e5),t:1,play:false,d:null};
+PV.cam.up.set(0,0,1);
+PV.scene.forEach(sc=>{sc.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,.8));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(1,-1.5,2.5);sc.add(l)});
+PV.R=[$('pA'),$('pB')].map(c=>{const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));return r});
+PV.ctl=[new THREE.OrbitControls(PV.cam,$('pA')),new THREE.OrbitControls(PV.cam,$('pB'))];
+PV.ctl.forEach(c=>{c.enableDamping=true;c.addEventListener('change',()=>PV.ctl.forEach(o=>o!==c&&o.target.copy(c.target)))});
+function pSize(){PV.R.forEach(r=>{const c=r.domElement;r.setSize(c.clientWidth,c.clientHeight,false)});const c=PV.R[0].domElement;PV.cam.aspect=c.clientWidth/c.clientHeight;PV.cam.updateProjectionMatrix()}
+addEventListener('resize',pSize);
+const eRamp=d=>{const t=Math.min(1,d/10);return t<.2?lerp([0.33,0.6,0.3],[0.62,0.75,0.38],t/.2):t<.5?lerp([0.62,0.75,0.38],[0.93,0.72,0.3],(t-.2)/.3):lerp([0.93,0.72,0.3],[0.8,0.25,0.2],(t-.5)/.5)};
+function pSet(t){PV.t=t;$('pT').value=Math.round(t*1000);const d=PV.d;if(!d)return;const e=ease(t),a=PV.gB.attributes.position,c=PV.gB.attributes.color;
+  for(let j=0;j<d.V0.length;j++)a.array[j]=d.V0[j]+e*d.Dp[j];a.needsUpdate=true;
+  for(let i=0;i<d.d0.length;i++)c.array.set(eRamp(d.d0[i]+(d.d1[i]-d.d0[i])*e),3*i);c.needsUpdate=true;PV.gB.computeVertexNormals();
+  $('pDay').textContent=`day ${(e*d.days).toFixed(1)} of ${d.days}${t<1?' · colour blended between day-0 and predicted errors':''}`}
+function pTick(dt){if(!PV.d)return;if(PV.play){let v=PV.t+dt/4;if(v>=1){v=1;PV.play=false;$('pPlay').textContent='↺ Grow again'}pSet(v)}
+  PV.ctl.forEach(c=>c.update());PV.R.forEach((r,i)=>r.render(PV.scene[i],PV.cam));requestAnimationFrame(()=>{})}
+async function pShow(tag){const d=await fetch(`hardware/scenes/predict_${tag}.json`).then(r=>r.json());PV.d=d;
+  PV.scene.forEach(sc=>{for(const o of [...sc.children])if(!o.isLight){sc.remove(o);o.geometry&&o.geometry.dispose()}});
+  const V0=Float32Array.from(d.V0);d.V0=V0;d.Dp=Float32Array.from(d.Dp);
+  const mk=(dd)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(V0),3));const col=new Float32Array(V0.length);
+    for(let i=0;i<dd.length;i++)col.set(eRamp(dd[i]),3*i);g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(d.F);g.computeVertexNormals();return g};
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.85});
+  PV.gA=mk(d.d0);PV.gB=mk(d.d1);PV.scene[0].add(new THREE.Mesh(PV.gA,mat));PV.scene[1].add(new THREE.Mesh(PV.gB,mat));
+  const sp=new THREE.BufferGeometry();sp.setAttribute('position',new THREE.Float32BufferAttribute(d.scan,3));
+  PV.scan=PV.scene.map(sc=>{const p=new THREE.Points(sp,new THREE.PointsMaterial({color:new THREE.Color(css('--ink')),size:2,sizeAttenuation:false,transparent:true,opacity:.55}));p.visible=$('pScan').checked;sc.add(p);return p});
+  let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<V0.length;i+=3)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],V0[i+j]);hi[j]=Math.max(hi[j],V0[i+j])}
+  for(let i=2;i<d.scan.length;i+=3)hi[2]=Math.max(hi[2],d.scan[i]);
+  PV.home=[lo.map((v,j)=>(v+hi[j])/2),Math.max(...hi.map((v,j)=>v-lo[j]))];pHome();
+  const S=d.stats,a0=S.no_growth.accuracy,a1=S.predicted.accuracy,c0=S.no_growth.completeness,c1=S.predicted.completeness;
+  $('pStats').innerHTML=[[`${a0.median_mm} → ${a1.median_mm} mm`,'median distance to the real last-day plant: no growth → our prediction'],
+    [`${a0.within_5mm} → ${a1.within_5mm} %`,'of the surface within 5 mm of the real plant'],
+    [`${c0.within_5mm} → ${c1.within_5mm} %`,'of the real last-day plant covered within 5 mm (new leaves can’t be predicted)'],
+    [`${S.to_day_scan_points_mm.no_growth} → ${S.to_day_scan_points_mm.predicted} mm`,'median distance to the last-day scan points']]
+    .map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
+  $('pEnd').textContent=`day ${d.days}`;
+  $('pKey').innerHTML='<span>0 mm</span>';const rc=document.createElement('canvas');rc.width=120;rc.height=9;rc.className='ramp';const cx=rc.getContext('2d');
+  for(let x=0;x<120;x++){const q=eRamp(10*x/119);cx.fillStyle=`rgb(${q.map(v=>v*255|0)})`;cx.fillRect(x,0,1,9)}
+  $('pKey').append(rc,Object.assign(document.createElement('span'),{textContent:'10+ mm from the real plant'}));
+  pSet(PV.t)}
+function pHome(){const[c,r]=PV.home;PV.ctl.forEach(o=>o.target.set(...c));PV.cam.position.set(c[0]+r*1.1,c[1]-r*1.5,c[2]+r*.45);PV.cam.near=r/100;PV.cam.far=r*20;PV.cam.updateProjectionMatrix()}
+(async()=>{const CR={tomato:'Tomato',maize:'Maize',lettuce:'Lettuce'};
+  const tags=await fetch('hardware/scenes/movie_index.json',{cache:'no-cache'}).then(r=>r.json()),ok=[];
+  for(const t of tags){try{const h=await fetch(`hardware/scenes/predict_${t}.json`,{method:'HEAD'});if(h.ok)ok.push(t)}catch(e){}}
+  const name=t=>{const m=t.match(/__([a-z]+)_medium_n(\d+)/);return m?`${CR[m[1]]||m[1]} ×${m[2]}`:t};
+  $('pRun').innerHTML=ok.map(t=>`<option value="${t}">${name(t)}</option>`).join('');$('pRun').onchange=e=>pShow(e.target.value);
+  $('pPlay').onclick=()=>{if(PV.t>=1)PV.t=0;PV.play=true;$('pPlay').textContent='Growing…'};
+  $('pT').oninput=e=>{PV.play=false;pSet(e.target.value/1000)};$('pReset').onclick=pHome;
+  $('pScan').onchange=()=>PV.scan&&PV.scan.forEach(p=>p.visible=$('pScan').checked);
+  pSize();const first=ok.find(t=>t.includes('tomato'))||ok[0];if(first){$('pRun').value=first;pShow(first)}
+  let last=performance.now();(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;pTick(dt)})(last)})();
 </script>
