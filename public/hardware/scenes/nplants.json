@@ -44,11 +44,11 @@
     "sparse10": 95.1,
     "point_err": 0.18,
     "dense5": 99.3,
-    "surf_compl5": 98.2,
-    "surf_prec5": 93.7,
-    "surf_f5": 95.9,
-    "surf_acc": 0.43,
-    "surf_base5": 96.8,
+    "surf_compl5": 97.2,
+    "surf_prec5": 95.1,
+    "surf_f5": 96.2,
+    "surf_acc": 0.41,
+    "surf_base5": 95.7,
     "per_plant": 118.2
    },
    "pitch_m": 0.45
@@ -917,9 +917,9 @@
    "sparse5": 79.1,
    "sparse10": 95.1,
    "dense5": 99.3,
-   "surf_compl5": 98.2,
-   "surf_f5": 95.9,
-   "surf_acc": 0.43
+   "surf_compl5": 97.2,
+   "surf_f5": 96.2,
+   "surf_acc": 0.41
   },
   {
    "tag": "bench__perimeter_z5__tomato_medium_n4_sp0.75_known",
