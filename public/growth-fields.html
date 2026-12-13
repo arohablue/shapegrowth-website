@@ -82,10 +82,14 @@ ul.cav{margin:0;padding-left:18px;color:var(--muted);font-size:14px;max-width:80
   <span class="eyebrow">Our rig, in simulation</span>
   <h2>Movie: simulated growth vs what we estimate</h2>
   <p class="note">Simulated plants grow for a few days, so every point's true movement is known. Our imaging rig scans them before and after
-  (rendered photos, our reconstruction pipeline), and the same coherent point drift registration estimates the growth from the two scans alone.
-  Left: the true growth. Right: our estimate. Both play from day 0 to the last day; grey dots are day 0.</p>
+  (rendered photos, our reconstruction pipeline), and coherent point drift registration estimates the growth field from the two scans alone.
+  Both panels show the plant's real day-0 surface. Left: each point moved by its true growth. Right: each point moved by our estimated field.
+  Colour is how far that point has moved (same scale in both). The thin outline is the real plant on the last day, which both should grow into.
+  New leaves that appear after day 0 are only in the outline, since they have no day-0 tissue to move.</p>
   <div class="toolbar">
     <label>Run <select id="mRun"></select></label>
+    <label>Plant <select id="mPlant"></select></label>
+    <label><input type="checkbox" id="mGhost" checked> Show real day-3 plant (outline)</label>
     <button class="btn" id="mPlay">❚❚ Pause</button>
     <label style="flex:1;max-width:420px">day 0 <input type="range" id="mT" min="0" max="1000" value="0" style="flex:1"> <span id="mEnd">day 3</span></label>
     <label>Speed <select id="mSpd"><option value="0.5">slow</option><option value="1" selected>normal</option><option value="2">fast</option></select></label>
@@ -94,8 +98,8 @@ ul.cav{margin:0;padding-left:18px;color:var(--muted);font-size:14px;max-width:80
   </div>
   <div class="stats" id="mStats"></div>
   <div class="view">
-    <div class="pane"><span class="cap">True growth (simulation)</span><canvas id="mA"></canvas><div class="key" id="mKey"></div></div>
-    <div class="pane"><span class="cap">Estimated from two rig scans</span><canvas id="mB"></canvas><div class="key"><span id="mDay"></span></div></div>
+    <div class="pane"><span class="cap" id="mCapA">True growth (simulation)</span><canvas id="mA"></canvas><div class="key" id="mKey"></div></div>
+    <div class="pane"><span class="cap" id="mCapB">Estimated from two rig scans</span><canvas id="mB"></canvas><div class="key"><span id="mDay"></span></div></div>
   </div>
   <p class="note">More runs: <a href="hardware-growth.html">rig growth results</a>.</p>
 </section>
@@ -198,42 +202,59 @@ async function show(id){cur=M.specimens.find(s=>s.id===id);stats();D=null;playin
   movieInit();
 })();
 
-// ---------------- movie: simulated growth (true) vs estimated from two rig scans (our pipeline + CPD)
-const MV={scene:[new THREE.Scene(),new THREE.Scene()],cam:new THREE.PerspectiveCamera(35,1,0.01,50),t:0,play:true,dir:1,hold:0,geo:[],run:null,G:null};
+// ---------------- movie: real plant surface, moved by true growth (left) vs by our estimated field (right)
+const MV={scene:[new THREE.Scene(),new THREE.Scene()],cam:new THREE.PerspectiveCamera(32,1,1,1e5),t:0,play:true,dir:1,hold:0,mesh:[],data:null,run:null};
 MV.cam.up.set(0,0,1);window.MVready=true;
+MV.scene.forEach(sc=>{sc.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,.75));const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(1,-1.5,2.5);sc.add(d)});
 MV.R=[$('mA'),$('mB')].map(c=>{const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));return r});
 MV.ctl=[new THREE.OrbitControls(MV.cam,$('mA')),new THREE.OrbitControls(MV.cam,$('mB'))];
 MV.ctl.forEach(c=>{c.enableDamping=true;c.addEventListener('change',()=>MV.ctl.forEach(o=>o!==c&&o.target.copy(c.target)))});
 function mSize(){MV.R.forEach(r=>{const c=r.domElement;r.setSize(c.clientWidth,c.clientHeight,false)});const c=MV.R[0].domElement;MV.cam.aspect=c.clientWidth/c.clientHeight;MV.cam.updateProjectionMatrix()}
 addEventListener('resize',mSize);
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-function mSet(t){MV.t=t;$('mT').value=Math.round(t*1000);const g=MV.G;if(!g)return;const k=+$('mK').value,e=ease(t),n=g.src.length/3;
-  for(const[i,vec]of[[0,g.true],[1,g.pred]]){const a=MV.geo[i].attributes.position;for(let j=0;j<3*n;j++)a.array[j]=g.src[j]/1000+k*e*vec[j]/1000;a.needsUpdate=true}
+function mSet(t){MV.t=t;$('mT').value=Math.round(t*1000);if(!MV.mesh.length)return;const k=+$('mK').value,e=ease(t);
+  for(const m of MV.mesh){const a=m.geo.attributes.position,c=m.geo.attributes.color,V=m.V0,D=m.D,top=MV.top;
+    for(let j=0;j<V.length;j++)a.array[j]=V[j]+k*e*D[j];a.needsUpdate=true;
+    for(let i=0;i<V.length/3;i++){const q=gRamp(e*Math.hypot(D[3*i],D[3*i+1],D[3*i+2])/top);c.array[3*i]=q[0];c.array[3*i+1]=q[1];c.array[3*i+2]=q[2]}c.needsUpdate=true;m.geo.computeVertexNormals()}
   $('mDay').textContent=`day ${(e*MV.run.days).toFixed(1)} of ${MV.run.days}`}
-function movieTick(dt){if(!window.MVready||!MV.G)return;if(MV.play){if(MV.hold>0)MV.hold-=dt;else{let v=MV.t+MV.dir*dt*+$('mSpd').value/5;if(v>=1||v<=0){v=Math.max(0,Math.min(1,v));MV.dir*=-1;MV.hold=1.2}mSet(v)}}
+function movieTick(dt){if(!window.MVready||!MV.data)return;if(MV.play){if(MV.hold>0)MV.hold-=dt;else{let v=MV.t+MV.dir*dt*+$('mSpd').value/5;if(v>=1||v<=0){v=Math.max(0,Math.min(1,v));MV.dir*=-1;MV.hold=1.2}mSet(v)}}
   MV.ctl.forEach(c=>c.update());MV.R.forEach((r,i)=>r.render(MV.scene[i],MV.cam))}
-async function mShow(tag){MV.run=MV.idx.find(r=>r.tag===tag);const D2=await fetch(`hardware/scenes/recon_${tag}.json`).then(r=>r.json());if(MV.run.tag!==tag)return;
-  const g=MV.G=D2.growth,n=g.src.length/3,mt=new Float32Array(n);for(let i=0;i<n;i++)mt[i]=Math.hypot(g.true[3*i],g.true[3*i+1],g.true[3*i+2]);
-  const top=Math.max(1,[...mt].sort((a,b)=>a-b)[Math.floor(.95*n)]),col=new Float32Array(3*n);for(let i=0;i<n;i++)col.set(gRamp(mt[i]/top),3*i);
-  const P0=new Float32Array(3*n);for(let j=0;j<3*n;j++)P0[j]=g.src[j]/1000;
-  MV.geo=[];MV.scene.forEach(sc=>{clear(sc);sc.add(pts(P0,[0.62,0.63,0.6],2.2));const p=pts(new Float32Array(P0),col,4.5);MV.geo.push(p.geometry);sc.add(p)});
-  let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<n;i++)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],P0[3*i+j]);hi[j]=Math.max(hi[j],P0[3*i+j])}
+function mBuild(){const P=MV.data.plants,sel=$('mPlant').value,list=sel==='all'?P:[P[+sel]];
+  MV.mesh=[];MV.scene.forEach(sc=>{for(const o of [...sc.children])if(!o.isLight){sc.remove(o);o.geometry&&o.geometry.dispose()}});
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.85});
+  const ghostMat=new THREE.MeshBasicMaterial({color:new THREE.Color(css('--ink')),wireframe:true,transparent:true,opacity:.07,depthWrite:false});
+  let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],all=[];
+  for(const p of list){const V0=Float32Array.from(p.V0);
+    for(let i=0;i<V0.length;i+=3)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],V0[i+j]);hi[j]=Math.max(hi[j],V0[i+j])}
+    for(const p2 of [p.V1])for(let i=2;i<p2.length;i+=3)hi[2]=Math.max(hi[2],p2[i]);
+    for(let i=0;i<p.Dt.length;i+=3)all.push(Math.hypot(p.Dt[i],p.Dt[i+1],p.Dt[i+2]));
+    [Float32Array.from(p.Dt),Float32Array.from(p.Dp)].forEach((D,s)=>{const g=new THREE.BufferGeometry();
+      g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(V0),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(V0.length),3));g.setIndex(p.F);
+      MV.scene[s].add(new THREE.Mesh(g,mat));MV.mesh.push({geo:g,V0,D});
+      if($('mGhost').checked){const g1=new THREE.BufferGeometry();g1.setAttribute('position',new THREE.Float32BufferAttribute(p.V1,3));g1.setIndex(p.F1);MV.scene[s].add(new THREE.Mesh(g1,ghostMat))}})}
+  all.sort((a,b)=>a-b);MV.top=Math.max(1,all[Math.floor(.95*all.length)]);
   const c=lo.map((v,j)=>(v+hi[j])/2),r=Math.max(...hi.map((v,j)=>v-lo[j]));MV.home=[c,r];mHome();
-  $('mEnd').textContent=`day ${MV.run.days}`;
-  $('mStats').innerHTML=[[MV.run.true_growth_median_mm+' mm','true growth, median point'],[MV.run.field_err_median_mm+' mm','estimate error, median'],[MV.run.field_err_p90_mm+' mm','estimate error, worst 10 %'],[MV.run.corr.toFixed(2),'correlation, estimated vs true size']]
+  const one=sel!=='all'?P[+sel]:null, tm=one?one.true_median_mm:MV.run.true_growth_median_mm, em=one?one.err_median_mm:null;
+  $('mStats').innerHTML=[[tm+' mm',one?'true growth, median point of this plant':'true growth, median point'],
+    [(em??MV.run.field_err_median_mm)+' mm',one?'estimate error, median, this plant':'estimate error, median'],[MV.run.field_err_p90_mm+' mm','estimate error, worst 10 % (whole run)'],[MV.run.corr.toFixed(2),'correlation, estimated vs true size (whole run)']]
     .map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
-  $('mKey').innerHTML=`<span><i style="background:#9fa19a"></i>day 0</span><span>0</span>`;const rc=document.createElement('canvas');rc.width=120;rc.height=9;rc.className='ramp';const cx=rc.getContext('2d');
-  for(let x=0;x<120;x++){const q=gRamp(x/119);cx.fillStyle=`rgb(${q.map(v=>v*255|0)})`;cx.fillRect(x,0,1,9)}$('mKey').append(rc,Object.assign(document.createElement('span'),{textContent:`${top.toFixed(0)}+ mm of true growth`}));
-  MV.dir=1;MV.hold=.6;mSet(0)}
-function mHome(){const[c,r]=MV.home;MV.ctl.forEach(o=>o.target.set(...c));MV.cam.position.set(c[0]+r*1.2,c[1]-r*1.3,c[2]+r*.7);MV.cam.near=r/100;MV.cam.far=r*20;MV.cam.updateProjectionMatrix()}
+  $('mKey').innerHTML='<span>0</span>';const rc=document.createElement('canvas');rc.width=120;rc.height=9;rc.className='ramp';const cx=rc.getContext('2d');
+  for(let x=0;x<120;x++){const q=gRamp(x/119);cx.fillStyle=`rgb(${q.map(v=>v*255|0)})`;cx.fillRect(x,0,1,9)}
+  $('mKey').append(rc,Object.assign(document.createElement('span'),{textContent:`${MV.top.toFixed(0)}+ mm moved`}));
+  mSet(MV.t)}
+async function mShow(tag){MV.run=MV.idx.find(r=>r.tag===tag);MV.data=null;const d=await fetch(`hardware/scenes/movie_${tag}.json`).then(r=>r.json());if(MV.run.tag!==tag)return;MV.data=d;
+  $('mPlant').innerHTML=d.plants.map((p,i)=>`<option value="${i}">Plant ${i+1}</option>`).join('')+`<option value="all">All ${d.plants.length}</option>`;
+  $('mEnd').textContent=`day ${MV.run.days}`;MV.dir=1;MV.hold=.6;MV.t=0;mBuild()}
+function mHome(){const[c,r]=MV.home;MV.ctl.forEach(o=>o.target.set(...c));MV.cam.position.set(c[0]+r*1.1,c[1]-r*1.5,c[2]+r*.45);MV.cam.near=r/100;MV.cam.far=r*20;MV.cam.updateProjectionMatrix()}
 async function movieInit(){
   const CR={tomato:'Tomato',maize:'Maize',lettuce:'Lettuce'};
-  MV.idx=(await fetch('hardware/scenes/growth_index.json',{cache:'no-cache'}).then(r=>r.json())).rows.filter(r=>r.rig==='perimeter_z5'&&r.rel_err_median_pct<100);
+  const MOVIES=['bench__perimeter_z5__tomato_medium_n4_known','bench__perimeter_z5__maize_medium_n4_known','bench__perimeter_z5__maize_medium_n9_known'];
+  MV.idx=(await fetch('hardware/scenes/growth_index.json',{cache:'no-cache'}).then(r=>r.json())).rows.filter(r=>MOVIES.includes(r.tag));
   MV.idx.sort((a,b)=>a.crop.localeCompare(b.crop)||a.n-b.n);
   $('mRun').innerHTML=MV.idx.map(r=>`<option value="${r.tag}">${CR[r.crop]} ×${r.n}, ${r.days} days</option>`).join('');
-  $('mRun').onchange=e=>mShow(e.target.value);
+  $('mRun').onchange=e=>mShow(e.target.value);$('mPlant').onchange=mBuild;$('mGhost').onchange=mBuild;
   $('mPlay').onclick=()=>{MV.play=!MV.play;$('mPlay').textContent=MV.play?'❚❚ Pause':'▶ Play'};
   $('mT').oninput=e=>{MV.play=false;$('mPlay').textContent='▶ Play';mSet(e.target.value/1000)};
   $('mK').onchange=()=>mSet(MV.t);$('mReset').onclick=mHome;
-  mSize();const first=MV.idx.find(r=>r.crop==='tomato'&&r.n===4)||MV.idx[0];if(first){$('mRun').value=first.tag;mShow(first.tag)}}
+  mSize();const first=MV.idx.find(r=>r.crop==='tomato')||MV.idx[0];if(first){$('mRun').value=first.tag;mShow(first.tag)}}
 </script>
