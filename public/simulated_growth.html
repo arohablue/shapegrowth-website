@@ -86,11 +86,14 @@ ul.cav{margin:0;padding-left:18px;color:var(--muted);font-size:14px;max-width:80
   Colour is how far that point has moved (same scale in both). The thin outline is the real plant on the last day, which both should grow into.
   New leaves that appear after day 0 are only in the outline, since they have no day-0 tissue to move.
   Colour mode “Local area growth” shows, frame by frame, how much each small patch of leaf has grown in area since day 0
-  (the Jacobian determinant of the growth map, taken on the leaf surface, which is the meaningful version for thin leaves): green grows, grey unchanged, blue shrinks.</p>
+  (the Jacobian determinant of the growth map, taken on the leaf surface, which is the meaningful version for thin leaves): green grows, grey unchanged, blue shrinks.
+  It is computed exactly per triangle: the surface deformation gradient F maps each day-0 triangle onto its current shape, and its singular values σ₁ ≥ σ₂ are the principal stretches.
+  σ₁·σ₂ is the area growth; σ₁/σ₂ (anisotropy) says whether the patch grows evenly (grey) or mostly one way (violet); “Main stretch directions” draws the σ₁ direction, 12 mm long per doubling.</p>
   <div class="toolbar">
     <label>Run <select id="mRun"></select></label>
     <label>Plant <select id="mPlant"></select></label>
-    <label>Colour <select id="mCol"><option value="move">How far each point moved</option><option value="area">Local area growth (det J on the leaf surface)</option></select></label>
+    <label>Colour <select id="mCol"><option value="move">How far each point moved</option><option value="area">Area growth σ₁·σ₂ (det J on the leaf surface)</option><option value="aniso">Stretch anisotropy σ₁/σ₂</option></select></label>
+    <label><input type="checkbox" id="mDir"> Main stretch directions</label>
     <label><input type="checkbox" id="mGhost" checked> Show real day-3 plant (outline)</label>
     <button class="btn" id="mPlay">❚❚ Pause</button>
     <label style="flex:1;max-width:420px">day 0 <input type="range" id="mT" min="0" max="1000" value="0" style="flex:1"> <span id="mEnd">day 3</span></label>
@@ -217,8 +220,11 @@ const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 function mSet(t){MV.t=t;$('mT').value=Math.round(t*1000);if(!MV.mesh.length)return;const k=+$('mK').value,e=ease(t);
   for(const m of MV.mesh){const a=m.geo.attributes.position,c=m.geo.attributes.color,V=m.V0,D=m.D,top=MV.top;
     for(let j=0;j<V.length;j++)a.array[j]=V[j]+k*e*D[j];a.needsUpdate=true;
-    if($('mCol').value==='area'){const r=areaRatio(m,a.array);for(let i=0;i<r.length;i++){const q=jRamp(r[i]);c.array.set(q,3*i)}}
-    else for(let i=0;i<V.length/3;i++){const q=gRamp(e*Math.hypot(D[3*i],D[3*i+1],D[3*i+2])/top);c.array[3*i]=q[0];c.array[3*i+1]=q[1];c.array[3*i+2]=q[2]}
+    const mode=$('mCol').value;
+    if(mode==='area'||mode==='aniso'||$('mDir').checked){const S=triStretch(m,a.array);
+      if(mode==='area'||mode==='aniso'){const vv=toVerts(m,mode==='area'?S.det:S.an);for(let i=0;i<vv.length;i++)c.array.set(mode==='area'?jRamp(vv[i]):aRamp(vv[i]),3*i)}
+      if($('mDir').checked)dirGlyphs(m,a.array,S)}
+    if(!(mode==='area'||mode==='aniso'))for(let i=0;i<V.length/3;i++){const q=gRamp(e*Math.hypot(D[3*i],D[3*i+1],D[3*i+2])/top);c.array[3*i]=q[0];c.array[3*i+1]=q[1];c.array[3*i+2]=q[2]}
     c.needsUpdate=true;m.geo.computeVertexNormals()}
   mLegend();
   $('mDay').textContent=`day ${(e*MV.run.days).toFixed(1)} of ${MV.run.days}`}
@@ -229,7 +235,43 @@ function triAreas(F,P,out){for(let f=0,n=F.length/3;f<n;f++){const a=3*F[3*f],b=
 function areaRatio(m,P){const F=m.F,nv=m.V0.length/3;if(!m.A0){m.A0=new Float32Array(nv);m.tmp=new Float32Array(F.length/3);triAreas(F,m.V0,m.tmp);for(let f=0;f<F.length/3;f++)for(let k=0;k<3;k++)m.A0[F[3*f+k]]+=m.tmp[f]}
   const A=new Float32Array(nv);triAreas(F,P,m.tmp);for(let f=0;f<F.length/3;f++)for(let k=0;k<3;k++)A[F[3*f+k]]+=m.tmp[f];
   for(let i=0;i<nv;i++)A[i]=m.A0[i]>0?A[i]/m.A0[i]:1;return A}
-function mLegend(){const area=$('mCol').value==='area';if(MV.legend===area)return;MV.legend=area;
+// per-triangle surface deformation gradient F (3x2, day-0 tangent frame -> now) and its singular values:
+// sigma1 >= sigma2 are the principal stretches, sigma1*sigma2 = area ratio (surface det J), sigma1/sigma2 = anisotropy
+function triStretch(m,P){const F=m.F,n=F.length/3,V=m.V0;
+  if(!m.Ei){m.Ei=new Float32Array(4*n);for(let f=0;f<n;f++){const a=3*F[3*f],b=3*F[3*f+1],c=3*F[3*f+2];
+    const u=[V[b]-V[a],V[b+1]-V[a+1],V[b+2]-V[a+2]],v=[V[c]-V[a],V[c+1]-V[a+1],V[c+2]-V[a+2]],lu=Math.hypot(...u);
+    const N=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],ln=Math.hypot(...N);
+    if(lu<1e-9||ln<1e-12){m.Ei.set([NaN,0,0,0],4*f);continue}
+    const e1=u.map(x=>x/lu),nn=N.map(x=>x/ln),e2=[nn[1]*e1[2]-nn[2]*e1[1],nn[2]*e1[0]-nn[0]*e1[2],nn[0]*e1[1]-nn[1]*e1[0]];
+    const A=lu,B=e1[0]*v[0]+e1[1]*v[1]+e1[2]*v[2],D=e2[0]*v[0]+e2[1]*v[1]+e2[2]*v[2];   // E0=[[A,B],[0,D]]
+    m.Ei.set([1/A,-B/(A*D),0,1/D],4*f)}
+    m.S={det:new Float32Array(n),an:new Float32Array(n),dir:new Float32Array(3*n),s1:new Float32Array(n)}}
+  const S=m.S,E=m.Ei;
+  for(let f=0;f<n;f++){if(isNaN(E[4*f])){S.det[f]=1;S.an[f]=1;S.s1[f]=1;continue}
+    const a=3*F[3*f],b=3*F[3*f+1],c=3*F[3*f+2];
+    const d1=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],d2=[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]];
+    const f1=d1.map((x,i)=>x*E[4*f]+d2[i]*E[4*f+2]),f2=d1.map((x,i)=>x*E[4*f+1]+d2[i]*E[4*f+3]);
+    const c11=f1[0]*f1[0]+f1[1]*f1[1]+f1[2]*f1[2],c12=f1[0]*f2[0]+f1[1]*f2[1]+f1[2]*f2[2],c22=f2[0]*f2[0]+f2[1]*f2[1]+f2[2]*f2[2];
+    const tr=c11+c22,dt=Math.max(0,c11*c22-c12*c12),q=Math.sqrt(Math.max(0,tr*tr/4-dt)),l1=tr/2+q,l2=Math.max(1e-12,tr/2-q);
+    const s1=Math.sqrt(l1),s2=Math.sqrt(l2);S.det[f]=s1*s2;S.an[f]=s1/s2;S.s1[f]=s1;
+    let vx=c12,vy=l1-c11;if(Math.hypot(vx,vy)<1e-12){vx=l1-c22;vy=c12}if(Math.hypot(vx,vy)<1e-12){vx=1;vy=0}
+    const w=f1.map((x,i)=>x*vx+f2[i]*vy),lw=Math.hypot(...w)||1;S.dir.set(w.map(x=>x/lw),3*f)}
+  return S}
+function toVerts(m,T){const F=m.F,nv=m.V0.length/3,o=new Float32Array(nv),k=new Float32Array(nv);
+  for(let f=0;f<F.length/3;f++)for(let j=0;j<3;j++){o[F[3*f+j]]+=T[f];k[F[3*f+j]]++}for(let i=0;i<nv;i++)o[i]=k[i]?o[i]/k[i]:1;return o}
+const aRamp=r=>lerp([0.85,0.85,0.82],[0.45,0.18,0.55],Math.max(0,Math.min(1,(r-1)/1.5)));   // 1 = even growth (grey) -> 2.5+ = one-directional (violet)
+function dirGlyphs(m,P,S){const F=m.F,n=F.length/3,st=Math.max(1,Math.round(n/900));
+  if(!m.gl){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6*Math.ceil(n/st)),3));
+    m.gl=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:new THREE.Color(css('--ink'))}));m.gl.frustumCulled=false;m.parent.add(m.gl)}
+  const A=m.gl.geometry.attributes.position.array;let k=0;
+  for(let f=0;f<n;f+=st){const a=3*F[3*f],b=3*F[3*f+1],c=3*F[3*f+2],L=12*Math.log(Math.max(1,S.s1[f]))/Math.LN2;   // 12 mm per doubling along the main stretch
+    for(let j=0;j<3;j++){const cc=(P[a+j]+P[b+j]+P[c+j])/3,h=L/2*S.dir[3*f+j];A[k+j]=cc-h;A[k+3+j]=cc+h}k+=6}
+  m.gl.geometry.attributes.position.needsUpdate=true}
+function mLegend(){const mode=$('mCol').value,area=mode==='area',an=mode==='aniso';if(MV.legend===mode)return;MV.legend=mode;
+  if(an){$('mKey').innerHTML='<span>even</span>';const rc=document.createElement('canvas');rc.width=120;rc.height=9;rc.className='ramp';const cx=rc.getContext('2d');
+    for(let x=0;x<120;x++){const q=aRamp(1+1.5*x/119);cx.fillStyle=`rgb(${q.map(v=>v*255|0)})`;cx.fillRect(x,0,1,9)}
+    $('mKey').append(rc,Object.assign(document.createElement('span'),{textContent:'2.5× more in one direction'}));
+    $('mCapA').textContent='True growth · colour = σ₁/σ₂ so far';$('mCapB').textContent='Estimated · colour = σ₁/σ₂ so far';return}
   $('mKey').innerHTML=`<span>${area?'shrinks':'0'}</span>`;const rc=document.createElement('canvas');rc.width=120;rc.height=9;rc.className='ramp';const cx=rc.getContext('2d');
   for(let x=0;x<120;x++){const q=area?jRamp(0.6+1.4*x/119):gRamp(x/119);cx.fillStyle=`rgb(${q.map(v=>v*255|0)})`;cx.fillRect(x,0,1,9)}
   $('mKey').append(rc,Object.assign(document.createElement('span'),{textContent:area?'×2 area':`${MV.top.toFixed(0)}+ mm moved`}));
@@ -248,7 +290,7 @@ function mBuild(){const P=MV.data.plants,sel=$('mPlant').value,list=sel==='all'?
     for(let i=0;i<p.Dt.length;i+=3)all.push(Math.hypot(p.Dt[i],p.Dt[i+1],p.Dt[i+2]));
     [Float32Array.from(p.Dt),Float32Array.from(p.Dp)].forEach((D,s)=>{const g=new THREE.BufferGeometry();
       g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(V0),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(V0.length),3));g.setIndex(p.F);
-      MV.scene[s].add(new THREE.Mesh(g,mat));MV.mesh.push({geo:g,V0,D,F:p.F});
+      MV.scene[s].add(new THREE.Mesh(g,mat));MV.mesh.push({geo:g,V0,D,F:p.F,parent:MV.scene[s]});
       if($('mGhost').checked){const g1=new THREE.BufferGeometry();g1.setAttribute('position',new THREE.Float32BufferAttribute(p.V1,3));g1.setIndex(p.F1);MV.scene[s].add(new THREE.Mesh(g1,ghostMat))}})}
   all.sort((a,b)=>a-b);MV.top=Math.max(1,all[Math.floor(.95*all.length)]);
   const c=lo.map((v,j)=>(v+hi[j])/2),r=Math.max(...hi.map((v,j)=>v-lo[j]));MV.home=[c,r];mHome();
@@ -267,7 +309,7 @@ async function movieInit(){
   MV.idx=(await fetch('hardware/scenes/growth_index.json',{cache:'no-cache'}).then(r=>r.json())).rows.filter(r=>MOVIES.includes(r.tag));
   MV.idx.sort((a,b)=>a.crop.localeCompare(b.crop)||a.n-b.n);
   $('mRun').innerHTML=MV.idx.map(r=>`<option value="${r.tag}">${CR[r.crop]} ×${r.n}, ${r.days} days</option>`).join('');
-  $('mRun').onchange=e=>mShow(e.target.value);$('mPlant').onchange=mBuild;$('mGhost').onchange=mBuild;$('mCol').onchange=()=>mSet(MV.t);
+  $('mRun').onchange=e=>mShow(e.target.value);$('mPlant').onchange=mBuild;$('mGhost').onchange=mBuild;$('mCol').onchange=()=>mSet(MV.t);$('mDir').onchange=()=>{MV.mesh.forEach(m=>{if(m.gl){m.parent.remove(m.gl);m.gl.geometry.dispose();m.gl=null}});mSet(MV.t)};
   $('mPlay').onclick=()=>{MV.play=!MV.play;$('mPlay').textContent=MV.play?'❚❚ Pause':'▶ Play'};
   $('mT').oninput=e=>{MV.play=false;$('mPlay').textContent='▶ Play';mSet(e.target.value/1000)};
   $('mK').onchange=()=>mSet(MV.t);$('mReset').onclick=mHome;
