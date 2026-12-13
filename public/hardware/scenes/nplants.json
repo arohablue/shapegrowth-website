@@ -602,10 +602,10 @@
     "point_err": 0.93,
     "dense5": 84.6,
     "surf_compl5": 79.4,
-    "surf_prec5": 90.8,
-    "surf_f5": 84.7,
-    "surf_acc": 0.92,
-    "surf_base5": 49.5,
+    "surf_prec5": 90.2,
+    "surf_f5": 84.5,
+    "surf_acc": 0.95,
+    "surf_base5": 49.3,
     "per_plant": 46.4
    }
   }
@@ -993,8 +993,8 @@
    "sparse10": 77.4,
    "dense5": 84.6,
    "surf_compl5": 79.4,
-   "surf_f5": 84.7,
-   "surf_acc": 0.92
+   "surf_f5": 84.5,
+   "surf_acc": 0.95
   }
  ]
 }
