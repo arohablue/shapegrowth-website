@@ -448,6 +448,27 @@
    }
   },
   {
+   "species": "maize",
+   "n": 9,
+   "spacing": 0.75,
+   "pitch_m": 0.3,
+   "tag": "bench__perimeter_z5__maize_medium_n9_sp0.75_known",
+   "model": null,
+   "real": {
+    "photos": 531,
+    "sparse5": 59.9,
+    "sparse10": 89.0,
+    "point_err": 0.43,
+    "dense5": 97.1,
+    "surf_compl5": 95.3,
+    "surf_prec5": 97.0,
+    "surf_f5": 96.1,
+    "surf_acc": 0.38,
+    "surf_base5": 94.0,
+    "per_plant": 59.0
+   }
+  },
+  {
    "species": "tomato",
    "n": 4,
    "spacing": 0.75,
@@ -741,6 +762,21 @@
    "surf_compl5": 95.5,
    "surf_f5": 96.3,
    "surf_acc": 0.51
+  },
+  {
+   "tag": "bench__perimeter_z5__maize_medium_n9_sp0.75_known",
+   "strategy": "perimeter_z5",
+   "species": "maize",
+   "size": "medium",
+   "n": 9,
+   "photos": 531,
+   "spacing": 0.75,
+   "sparse5": 59.9,
+   "sparse10": 89.0,
+   "dense5": 97.1,
+   "surf_compl5": 95.3,
+   "surf_f5": 96.1,
+   "surf_acc": 0.38
   },
   {
    "tag": "bench__perimeter_z5__tomato_medium_n1_known",
