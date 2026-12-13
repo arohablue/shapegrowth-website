@@ -647,19 +647,22 @@ async function buildColmap(){
   if(wantSurf){
     if(!SF.geo){const v=unb64(SF.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(unb64(SF.f,Uint32Array),1));g.computeVertexNormals();
-      g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.length),3));SF.geo=g;SF.cc=unb64(SF.c,Uint8Array);SF.ee=unb64(SF.e,Uint8Array)}
+      g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.length),3));SF.geo=g;SF.cc=unb64(SF.c,Uint8Array);SF.ee=unb64(SF.e,Uint8Array);
+      // display exposure: the simulated photos are under-lit (leaf pixels ~ 20-70 of 255), so brighten evenly like camera auto-exposure:
+      // one gain per run that puts the 95th-percentile brightness at 215, capped at 4x; relative colours are unchanged
+      {const L=[];for(let i=0;i<SF.cc.length;i+=3)L.push(Math.max(SF.cc[i],SF.cc[i+1],SF.cc[i+2]));L.sort((a,b)=>a-b);SF.gain=Math.min(4,Math.max(1,215/Math.max(1,L[Math.floor(.95*L.length)])))}}
     const C=SF.geo.attributes.color,photo=$('lRcol').checked;
     // real photo texture (OpenMVS TextureMesh atlas) when it exists for this run
     let TX=null;if(DEMO&&photo){S.tex=S.tex||{};TX=S.tex[run.tag];if(TX===undefined){try{TX=await getJSON(`hardware/scenes/tex_${run.tag}_day0.json`)}catch(e){TX=null}S.tex[run.tag]=TX}
       if(S.run!==run)return;
       if(TX&&!TX.geo){const v=unb64(TX.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;const u=unb64(TX.uv,Uint16Array),U=new Float32Array(u.length);for(let i=0;i<u.length;i++)U[i]=i%2?1-u[i]/65535:u[i]/65535;
         const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(unb64(TX.f,Uint32Array),1));g.computeVertexNormals();
-        const t=new THREE.TextureLoader().load(`hardware/scenes/${TX.img}`,()=>{if(S.run===run)buildColmap()});t.flipY=false;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;TX.geo=g;TX.map=t}}
+        const t=new THREE.TextureLoader().load(`hardware/scenes/${TX.img}`,()=>{if(S.run===run)buildColmap()});t.flipY=false;t.anisotropy=8;TX.geo=g;TX.map=t}}
     const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
-    for(let i=0;i<SF.ee.length;i++){const c=photo?[SF.cc[3*i]/255,SF.cc[3*i+1]/255,SF.cc[3*i+2]/255]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
+    for(let i=0;i<SF.ee.length;i++){const c=photo?[Math.min(1,SF.gain*SF.cc[3*i]/255),Math.min(1,SF.gain*SF.cc[3*i+1]/255),Math.min(1,SF.gain*SF.cc[3*i+2]/255)]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
     const G=TX&&TX.geo?TX.geo:SF.geo;
     if(DEMO&&$('dWire').checked)colmapGrp.add(new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0x55604a,wireframe:true,transparent:true,opacity:.18,depthWrite:false})));
-    colmapGrp.add(new THREE.Mesh(G,TX&&TX.geo?new THREE.MeshBasicMaterial({map:TX.map,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):new THREE.MeshStandardMaterial({color:0xd9dcd2,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
+    colmapGrp.add(new THREE.Mesh(G,TX&&TX.geo?new THREE.MeshBasicMaterial({map:TX.map,color:new THREE.Color(SF.gain,SF.gain,SF.gain),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):new THREE.MeshStandardMaterial({color:0xd9dcd2,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
   }
   const n=wantSurf?0:D.xyz.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);const photo=$('lRcol').checked;
   const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
