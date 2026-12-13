@@ -123,10 +123,10 @@
     "point_err": 0.53,
     "dense5": 100.0,
     "surf_compl5": 99.9,
-    "surf_prec5": 98.5,
-    "surf_f5": 99.2,
-    "surf_acc": 0.91,
-    "surf_base5": 99.8,
+    "surf_prec5": 98.9,
+    "surf_f5": 99.4,
+    "surf_acc": 0.42,
+    "surf_base5": 99.7,
     "per_plant": 443.0
    },
    "pitch_m": 0.4
@@ -403,6 +403,21 @@
     "surf_acc": 0.88,
     "surf_base5": 87.5,
     "per_plant": 77.0
+   }
+  },
+  {
+   "species": "lettuce",
+   "n": 9,
+   "spacing": 0.75,
+   "pitch_m": 0.262,
+   "tag": "bench__perimeter_z5__lettuce_medium_n9_sp0.75_known",
+   "model": null,
+   "real": {
+    "photos": 248,
+    "sparse5": 56.9,
+    "sparse10": 78.0,
+    "point_err": 0.26,
+    "per_plant": 27.6
    }
   },
   {
@@ -699,6 +714,17 @@
    "surf_acc": 0.64
   },
   {
+   "tag": "bench__perimeter_z5__lettuce_medium_n9_sp0.75_known",
+   "strategy": "perimeter_z5",
+   "species": "lettuce",
+   "size": "medium",
+   "n": 9,
+   "photos": 248,
+   "spacing": 0.75,
+   "sparse5": 56.9,
+   "sparse10": 78.0
+  },
+  {
    "tag": "bench__perimeter_z5__maize_medium_n1_known",
    "strategy": "perimeter_z5",
    "species": "maize",
@@ -710,8 +736,8 @@
    "sparse10": 99.9,
    "dense5": 100.0,
    "surf_compl5": 99.9,
-   "surf_f5": 99.2,
-   "surf_acc": 0.91
+   "surf_f5": 99.4,
+   "surf_acc": 0.42
   },
   {
    "tag": "bench__perimeter_z5__maize_medium_n20_known",
