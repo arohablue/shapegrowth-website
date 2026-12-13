@@ -131,6 +131,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
 #demoBar{display:none}.demo #demoBar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-bottom:10px}
 .demo-only{display:none}.demo .demo-only{display:block}
 .demo .wrap{max-width:1640px}.demo .stage{height:min(84vh,860px);min-height:460px}
+kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-radius:3px;padding:0 4px;opacity:.6;margin-left:2px}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -161,7 +162,7 @@ td.th{width:72px;padding:2px 6px}td.th img{display:block;background:var(--soft);
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><label class="chk" style="align-self:center"><input type="checkbox" id="dApp" checked> Photo colour</label><label class="chk" style="align-self:center"><input type="checkbox" id="dWire" checked> Show triangles</label></div>
+  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><label class="chk" style="align-self:center"><input type="checkbox" id="dApp"> Photo colour <kbd>T</kbd></label><label class="chk" style="align-self:center"><input type="checkbox" id="dWire" checked> Show triangles <kbd>W</kbd></label></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
@@ -555,7 +556,7 @@ function makeRig(type,d,p){
 
 // ---------------- state
 const SCAN=new URLSearchParams(location.search).has('scan');if(SCAN)document.documentElement.classList.add('scan');
-const DEMO=!SCAN&&!new URLSearchParams(location.search).has('asm');if(DEMO)document.documentElement.classList.add('demo');
+const DEMO=!SCAN&&!new URLSearchParams(location.search).has('asm');if(DEMO)document.documentElement.classList.add('demo');if(DEMO)$('lRcol').checked=$('dApp').checked;
 const S={poi:{},stepMs:(SCAN||DEMO)?600:140,surf:{},d:null,key:null,name:'perimeter_z5',mode:'colmap',i:0,play:true,acc:0,last:0,sel:null,full:[],recon:{},all:[]};
 let world=null,leafMesh=null,rig=null,pathLine=null,marker=null,colmapGrp=null;
 const cache={},meshCache={};
@@ -651,7 +652,7 @@ async function buildColmap(){
     const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
     for(let i=0;i<SF.ee.length;i++){const c=photo?[SF.cc[3*i]/255,SF.cc[3*i+1]/255,SF.cc[3*i+2]/255]:ec(SF.ee[i]/10);C.setXYZ(i,c[0],c[1],c[2])}C.needsUpdate=true;
     if(DEMO&&$('dWire').checked)colmapGrp.add(new THREE.Mesh(SF.geo,new THREE.MeshBasicMaterial({color:0x55604a,wireframe:true,transparent:true,opacity:.18,depthWrite:false})));
-    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO&&$('dWire').checked?new THREE.MeshStandardMaterial({color:0xd9dcd2,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({color:0x7a9e5a,roughness:.85,side:THREE.DoubleSide})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
+    colmapGrp.add(new THREE.Mesh(SF.geo,DEMO&&$('dWire').checked&&!photo?new THREE.MeshStandardMaterial({color:0xd9dcd2,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):DEMO?(photo?new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):new THREE.MeshStandardMaterial({color:0x7a9e5a,roughness:.85,side:THREE.DoubleSide})):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide})));
   }
   const n=wantSurf?0:D.xyz.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);const photo=$('lRcol').checked;
   const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
@@ -1124,6 +1125,9 @@ async function demoGo(){const R=RUNS(),c=$('dCrop').value,n=+$('dN').value,sp=+(
   $('sp').value=f.species;$('sz').value=f.size;$('nn').value=String(f.n);$('path').value=f.strategy;S.i=0;await onScene()}
 $('dApp').addEventListener('change',()=>{$('lRcol').checked=$('dApp').checked;buildColmap()});
 $('dWire').addEventListener('change',buildColmap);
+// hotkeys: T = photo texture on/off, W = triangles on/off (ignored while typing in a field)
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+  const k=e.key.toLowerCase(),id=k==='t'?'dApp':k==='w'?'dWire':null;if(!id)return;const c=$(id);c.checked=!c.checked;c.dispatchEvent(new Event('change'));e.preventDefault()});
 $('dMesh').addEventListener('change',buildColmap);
 ['dCrop','dN','dSp'].forEach(id=>$(id).addEventListener('change',()=>{S.userSp=id==='dSp';demoOpts();demoGo()}));
 document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
