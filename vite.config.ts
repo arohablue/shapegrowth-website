@@ -19,6 +19,7 @@ export default defineConfig({
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         dev: fileURLToPath(new URL('./dev.html', import.meta.url)),
         growthfield: fileURLToPath(new URL('./growthfield.html', import.meta.url)),
+        real_growth: fileURLToPath(new URL('./real_growth.html', import.meta.url)),
       },
     },
   },

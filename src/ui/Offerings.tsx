@@ -235,9 +235,9 @@ function OfferingSequence({ offering }: { offering: Offering }) {
               be somewhere a reader would expect to land. */}
           {researcher ? (
             <>
-              {/* The researcher view is its own page now (public/growth-fields.html), in the hardware page's
+              {/* The researcher view opens the growth-field widget full size on its own page (real_growth.html), in place of the old full-screen overlay
                   layout: two synced panels, a toolbar and the fit statistics, instead of a full-screen overlay. */}
-              <a className="researcher-open" href="/growth-fields.html">
+              <a className="researcher-open" href="/real_growth.html">
                 Open researcher view
               </a>
             </>
