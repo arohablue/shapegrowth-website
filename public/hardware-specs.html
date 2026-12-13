@@ -163,7 +163,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><label class="chk" style="align-self:center"><input type="checkbox" id="dApp" checked> Photo texture <kbd>T</kbd></label><label class="chk" style="align-self:center"><input type="checkbox" id="dWire" checked> Show triangles <kbd>W</kbd></label></div>
+  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><input type="checkbox" id="dApp" hidden aria-hidden="true"><label class="chk" style="align-self:center"><input type="checkbox" id="dWire" checked> Show triangles <kbd>W</kbd> <span style="opacity:.6">· press <kbd>T</kbd> for photo texture</span></label></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
