@@ -44,11 +44,11 @@
     "sparse10": 95.1,
     "point_err": 0.18,
     "dense5": 99.3,
-    "surf_compl5": 97.2,
-    "surf_prec5": 95.1,
-    "surf_f5": 96.2,
+    "surf_compl5": 97.5,
+    "surf_prec5": 95.5,
+    "surf_f5": 96.5,
     "surf_acc": 0.41,
-    "surf_base5": 95.7,
+    "surf_base5": 96.1,
     "per_plant": 118.2
    },
    "pitch_m": 0.45
@@ -906,8 +906,8 @@
    "sparse5": 79.1,
    "sparse10": 95.1,
    "dense5": 99.3,
-   "surf_compl5": 97.2,
-   "surf_f5": 96.2,
+   "surf_compl5": 97.5,
+   "surf_f5": 96.5,
    "surf_acc": 0.41
   },
   {
