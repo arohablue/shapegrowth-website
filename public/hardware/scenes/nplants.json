@@ -586,11 +586,11 @@
     "sparse10": 77.4,
     "point_err": 0.93,
     "dense5": 84.6,
-    "surf_compl5": 79.4,
-    "surf_prec5": 90.2,
-    "surf_f5": 84.5,
-    "surf_acc": 0.95,
-    "surf_base5": 49.3,
+    "surf_compl5": 79.8,
+    "surf_prec5": 90.6,
+    "surf_f5": 84.8,
+    "surf_acc": 0.94,
+    "surf_base5": 50.7,
     "per_plant": 46.4
    }
   }
@@ -966,9 +966,9 @@
    "sparse5": 49.2,
    "sparse10": 77.4,
    "dense5": 84.6,
-   "surf_compl5": 79.4,
-   "surf_f5": 84.5,
-   "surf_acc": 0.95
+   "surf_compl5": 79.8,
+   "surf_f5": 84.8,
+   "surf_acc": 0.94
   },
   {
    "tag": "bench__perimeter_z5_obl__lettuce_medium_n1_known",
