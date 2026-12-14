@@ -523,11 +523,11 @@
     "sparse10": 88.0,
     "point_err": 0.27,
     "dense5": 96.4,
-    "surf_compl5": 89.8,
+    "surf_compl5": 90.2,
     "surf_prec5": 98.7,
-    "surf_f5": 94.1,
+    "surf_f5": 94.2,
     "surf_acc": 0.51,
-    "surf_base5": 81.7,
+    "surf_base5": 82.1,
     "per_plant": 54.3
    }
   },
@@ -861,8 +861,8 @@
    "sparse5": 58.3,
    "sparse10": 88.0,
    "dense5": 96.4,
-   "surf_compl5": 89.8,
-   "surf_f5": 94.1,
+   "surf_compl5": 90.2,
+   "surf_f5": 94.2,
    "surf_acc": 0.51
   },
   {
@@ -979,7 +979,11 @@
    "photos": 224,
    "spacing": 1.0,
    "sparse5": 85.2,
-   "sparse10": 99.2
+   "sparse10": 99.2,
+   "dense5": 91.8,
+   "surf_compl5": 90.1,
+   "surf_f5": 94.0,
+   "surf_acc": 0.18
   }
  ]
 }
