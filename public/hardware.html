@@ -562,6 +562,8 @@ let world=null,leafMesh=null,rig=null,pathLine=null,marker=null,colmapGrp=null;
 const cache={},meshCache={};
 const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()};
 const unb64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+// site vertex positions (metres): new uint16 grid over the bounding box (vo, vs), or old int16 whole mm (made meshes look crumpled)
+const decV=J=>{if(J.vs!==undefined){const u=unb64(J.v,Uint16Array),P=new Float32Array(u.length);for(let i=0;i<u.length;i++)P[i]=J.vo[i%3]+u[i]*J.vs;return P}const v=unb64(J.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;return P};
 const fmt=(v,u='')=>v==null?'–':(typeof v==='number'?(Number.isInteger(v)?v:v.toFixed(1)):v)+u;
 
 function sceneKey(){return `${$('sp').value}_${$('sz').value}_n${$('nn').value}`+(S.spc&&S.spc!==1?`_sp${S.spc}`:'')}
@@ -645,7 +647,7 @@ async function buildColmap(){
   if(S.run!==run)return;
   const wantSurf=$('lRsurf').value==='surface'&&SF;$('lRsurf').querySelector('[value=surface]').textContent=SF?'3D surface':'3D surface (not built yet)';
   if(wantSurf){
-    if(!SF.geo){const v=unb64(SF.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;
+    if(!SF.geo){const P=decV(SF);
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(unb64(SF.f,Uint32Array),1));g.computeVertexNormals();
       g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.length),3));SF.geo=g;SF.cc=unb64(SF.c,Uint8Array);SF.ee=unb64(SF.e,Uint8Array);
       // display tone: the simulated photos are under-lit, so lift shadows (gamma 0.6) and add a small gain (<=1.6) so bright leaf ~200/255;
@@ -656,7 +658,7 @@ async function buildColmap(){
     let TX=null;if(DEMO&&photo){S.tex=S.tex||{};TX=S.tex[run.tag];if(TX===undefined){try{TX=await getJSON(`hardware/scenes/tex_${run.tag}_day0.json`)}catch(e){TX=null}S.tex[run.tag]=TX}
     {const h=document.getElementById('texNote');if(h)h.textContent=DEMO&&photo&&!TX?'Photo texture for this scene is still being made; showing reconstructed point colours.':''}
       if(S.run!==run)return;
-      if(TX&&!TX.geo){const v=unb64(TX.v,Int16Array),P=new Float32Array(v.length);for(let i=0;i<v.length;i++)P[i]=v[i]/1000;const u=unb64(TX.uv,Uint16Array),U=new Float32Array(u.length);for(let i=0;i<u.length;i++)U[i]=i%2?1-u[i]/65535:u[i]/65535;
+      if(TX&&!TX.geo){const P=decV(TX);const u=unb64(TX.uv,Uint16Array),U=new Float32Array(u.length);for(let i=0;i<u.length;i++)U[i]=i%2?1-u[i]/65535:u[i]/65535;
         const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(unb64(TX.f,Uint32Array),1));g.computeVertexNormals();
         const t=new THREE.TextureLoader().load(`hardware/scenes/${TX.img}`,()=>{if(S.run===run)buildColmap()});t.flipY=false;t.anisotropy=8;TX.geo=g;TX.map=t}}
     const ec=e=>{const t=Math.min(1,e/3);return t<.5?[.1+1.44*t,.6+.1*t,.31-.3*t]:[.99-.3*(t-.5),.68-(t-.5),.16]};
