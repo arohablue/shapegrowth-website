@@ -836,5 +836,31 @@
    "reproj_px": 0.286
   },
   "spacing": 1.5
+ },
+ {
+  "tag": "bench__perimeter_z5_obl__lettuce_medium_n1_known",
+  "strategy": "perimeter_z5_obl",
+  "species": "lettuce",
+  "size": "medium",
+  "n": 1,
+  "day0": {
+   "images_registered": "224 / 224",
+   "photos": 224,
+   "camera_pos_err_mm": {
+    "median": 0.08,
+    "p95": 0.15
+   },
+   "cameras_off": 0,
+   "points": 63705,
+   "plant_points": 63238,
+   "plant_point_err_mm": {
+    "median": 0.1,
+    "p90": 0.53
+   },
+   "surface_within_5mm_pct": 85.2,
+   "surface_within_10mm_pct": 99.2,
+   "reproj_px": 0.271
+  },
+  "spacing": 1.0
  }
 ]
