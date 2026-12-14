@@ -438,6 +438,7 @@
     "sparse5": 55.2,
     "sparse10": 78.5,
     "point_err": 0.17,
+    "dense5": 73.5,
     "per_plant": 51.8
    }
   },
@@ -758,7 +759,8 @@
    "photos": 466,
    "spacing": 1.5,
    "sparse5": 55.2,
-   "sparse10": 78.5
+   "sparse10": 78.5,
+   "dense5": 73.5
   },
   {
    "tag": "bench__perimeter_z5__maize_medium_n1_known",
