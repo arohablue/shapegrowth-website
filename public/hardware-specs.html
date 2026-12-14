@@ -1305,7 +1305,7 @@ async function loadCombos(){
   try{S.full=await getJSON('hardware/scenes/fullsim.json')}catch(e){S.full=[]}
   const f0=S.full[0];if(f0){const e=f0.day0;
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
-  if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'maize';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['maize',9];
+  if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'tomato';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['tomato',4];
     $('sp').value=sc[0];$('nn').value=String(sc[1]);$('speed').value='1';$('lCov').checked=false;$('hint').textContent='drag to orbit · scroll to zoom';
     if(DEMO){$('lPath').checked=true;$('nn').value='1';demoOpts({c:sc[0],n:1})}
     S.mode=DEMO?'colmap':'camera';document.querySelectorAll('.seg button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===S.mode));
