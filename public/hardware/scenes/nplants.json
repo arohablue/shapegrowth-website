@@ -481,11 +481,11 @@
     "sparse10": 99.0,
     "point_err": 0.49,
     "dense5": 100.0,
-    "surf_compl5": 99.8,
-    "surf_prec5": 97.1,
-    "surf_f5": 98.4,
-    "surf_acc": 0.41,
-    "surf_base5": 99.6,
+    "surf_compl5": 99.7,
+    "surf_prec5": 98.9,
+    "surf_f5": 99.3,
+    "surf_acc": 0.36,
+    "surf_base5": 99.5,
     "per_plant": 141.2
    }
   },
@@ -831,9 +831,9 @@
    "sparse5": 87.1,
    "sparse10": 99.0,
    "dense5": 100.0,
-   "surf_compl5": 99.8,
-   "surf_f5": 98.4,
-   "surf_acc": 0.41
+   "surf_compl5": 99.7,
+   "surf_f5": 99.3,
+   "surf_acc": 0.36
   },
   {
    "tag": "bench__perimeter_z5__maize_medium_n9_known",
