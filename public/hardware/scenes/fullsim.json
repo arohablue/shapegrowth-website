@@ -603,6 +603,32 @@
   "spacing": 0.75
  },
  {
+  "tag": "bench__perimeter_z5__maize_medium_n9_sp1.5_known",
+  "strategy": "perimeter_z5",
+  "species": "maize",
+  "size": "medium",
+  "n": 9,
+  "day0": {
+   "images_registered": "489 / 489",
+   "photos": 489,
+   "camera_pos_err_mm": {
+    "median": 0.0,
+    "p95": 0.0
+   },
+   "cameras_off": 0,
+   "points": 126620,
+   "plant_points": 126418,
+   "plant_point_err_mm": {
+    "median": 0.27,
+    "p90": 1.44
+   },
+   "surface_within_5mm_pct": 58.3,
+   "surface_within_10mm_pct": 88.0,
+   "reproj_px": 0.254
+  },
+  "spacing": 1.5
+ },
+ {
   "tag": "bench__perimeter_z5__tomato_medium_n1_known",
   "strategy": "perimeter_z5",
   "species": "tomato",
