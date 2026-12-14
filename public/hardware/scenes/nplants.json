@@ -522,6 +522,12 @@
     "sparse5": 58.3,
     "sparse10": 88.0,
     "point_err": 0.27,
+    "dense5": 96.4,
+    "surf_compl5": 89.8,
+    "surf_prec5": 98.7,
+    "surf_f5": 94.1,
+    "surf_acc": 0.51,
+    "surf_base5": 81.7,
     "per_plant": 54.3
    }
   },
@@ -565,27 +571,6 @@
     "surf_acc": 0.46,
     "surf_base5": 97.1,
     "per_plant": 123.2
-   }
-  },
-  {
-   "species": "tomato",
-   "n": 9,
-   "spacing": 0.75,
-   "pitch_m": 0.338,
-   "tag": "bench__perimeter_z5__tomato_medium_n9_sp0.75_known",
-   "model": null,
-   "real": {
-    "photos": 491,
-    "sparse5": 43.8,
-    "sparse10": 69.9,
-    "point_err": 1.53,
-    "dense5": 83.6,
-    "surf_compl5": 75.8,
-    "surf_prec5": 92.2,
-    "surf_f5": 83.2,
-    "surf_acc": 1.32,
-    "surf_base5": 55.7,
-    "per_plant": 54.6
    }
   },
   {
@@ -874,7 +859,11 @@
    "photos": 489,
    "spacing": 1.5,
    "sparse5": 58.3,
-   "sparse10": 88.0
+   "sparse10": 88.0,
+   "dense5": 96.4,
+   "surf_compl5": 89.8,
+   "surf_f5": 94.1,
+   "surf_acc": 0.51
   },
   {
    "tag": "bench__perimeter_z5__tomato_medium_n1_known",
@@ -965,21 +954,6 @@
    "surf_compl5": 81.7,
    "surf_f5": 86.8,
    "surf_acc": 0.38
-  },
-  {
-   "tag": "bench__perimeter_z5__tomato_medium_n9_sp0.75_known",
-   "strategy": "perimeter_z5",
-   "species": "tomato",
-   "size": "medium",
-   "n": 9,
-   "photos": 491,
-   "spacing": 0.75,
-   "sparse5": 43.8,
-   "sparse10": 69.9,
-   "dense5": 83.6,
-   "surf_compl5": 75.8,
-   "surf_f5": 83.2,
-   "surf_acc": 1.32
   },
   {
    "tag": "bench__perimeter_z5__tomato_medium_n9_sp1.5_known",
