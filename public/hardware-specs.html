@@ -138,6 +138,11 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 #pricing input[type=number]{width:78px;font:13px var(--mono,monospace);padding:2px 4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
 #pricing .mult tr.hi td{font-weight:600;background:var(--panel)}
 #pricing .cards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))!important;gap:12px}#pricing .card{overflow:visible}#pricing .pr td:last-child{white-space:nowrap;padding-left:10px}
+.swgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:12px;margin:12px 0}@media (max-width:760px){.swgrid{grid-template-columns:minmax(0,1fr)}}
+.swbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}.swbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+#sway svg text{font:12px var(--mono);fill:var(--muted)}.swk{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}.swk.dot{width:9px;height:9px;border-radius:50%}
+#npChart{overflow-x:auto}
+#swSeg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -196,6 +201,26 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   </div>
 </section>
 
+
+<section id="sway"><h2>Does the hanging mast swing?</h2>
+  <p class="note">Yes. The camera hangs below the gantry on a sliding mast, so it swings each time the carriage starts or stops. This replays part of a simulated scan of one maize plant, around its worst swing. The camera passes in front of the plant, not through it. Stiffness and damping are estimates; nothing has been measured on a real rig yet.</p>
+  <div class="toolbar" style="align-items:center"><div class="seg" role="group" aria-label="Mast design" id="swSeg"><button type="button" data-c="now" aria-pressed="true">Current mast</button><button type="button" data-c="improved" aria-pressed="false">Improved mast</button></div>
+    <button type="button" id="swPlay">Pause</button><span class="readout" id="swRead" aria-live="off"></span></div>
+  <div class="swgrid">
+    <div class="swbox"><span class="eyebrow">Side view · swing drawn 10× larger</span><svg id="swRig" viewBox="0 0 380 470" role="img" aria-label="Side view of the mast swinging under the gantry"></svg></div>
+    <div class="swbox"><span class="eyebrow">Camera offset from where the gantry thinks it is (mm)</span><svg id="swTr" viewBox="0 0 640 400" role="img" aria-label="Camera offset over time, with a dot at every photo"></svg>
+      <span class="note"><span class="swk" style="background:var(--s1)"></span>offset over time &nbsp; <span class="swk dot" style="background:var(--s2)"></span>photo taken &nbsp; Move the pointer over the chart to step through.</span></div>
+  </div>
+  <p class="note" id="swDesc"></p>
+  <div class="tbl"><table><thead><tr><th class="l">Camera error at the moment of each photo, whole scan</th><th>Typical (median)</th><th>Worst</th><th>Scan time</th></tr></thead>
+    <tbody id="swT1"></tbody></table></div>
+  <div class="tbl" style="margin-top:12px"><table><thead><tr><th class="l">Final 3D surface, one maize plant</th><th>No sway</th><th>Current mast</th></tr></thead><tbody>
+    <tr><td class="l">Typical surface error (median)</td><td>0.31 mm</td><td>0.62 mm</td></tr>
+    <tr><td class="l">Surface within 2 mm of the true plant</td><td>97.8 %</td><td>94.6 %</td></tr>
+    <tr><td class="l">Plant recovered within 2 mm</td><td>99.1 %</td><td>97.2 %</td></tr>
+    <tr><td class="l">Plant recovered within 5 mm</td><td>99.9 %</td><td>99.9 %</td></tr></tbody></table></div>
+  <p class="note">The surface test also includes 0.3° of pan/tilt servo error, and corrects camera positions from the photos. That correction is required: without it, sparse coverage of this plant fell from 97 % to 28 %. One simulated run per case. The improved mast and multi-plant benches have not had the final-surface test.</p>
+</section>
 
 <section id="nplants">
   <h2>Does it get harder with more plants?</h2>
@@ -1332,4 +1357,31 @@ async function loadCombos(){
     g('prCust').textContent='The system is '+usd(pa)+' for academic and government labs ('+usd(pc)+' for companies), including the rig, installation support and the first year of 3D reconstruction and growth-field analysis. After that, software and analysis is '+usd(fa)+' per year ('+usd(fc)+' for companies). Additional rigs at the same site are '+g('prDisc').value+'% off.';
     g('prInv').textContent='Hardware costs us about '+usd(C)+' delivered ('+usd(P)+' in parts) and sells for '+usd(pa)+'–'+usd(pc)+', a '+Math.round(100*(1-C/pa))+'–'+Math.round(100*(1-C/pc))+'% gross margin, plus '+usd(fa)+'–'+usd(fc)+' per rig per year in recurring software and analysis.'}
   document.querySelectorAll('#pricing input').forEach(i=>i.addEventListener('input',go));go()})();
+
+(()=>{const g=i=>document.getElementById(i),rig=g('swRig'),tr=g('swTr');if(!rig)return;let D,c='now',t=0,last=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,vis=false;
+  const X=x=>190+(x-D.mid)*150,Z=z=>452-z*148,X0=44,X1=628,Y0=200,YS=170/24,tx=v=>X0+(X1-X0)*v/C().t[C().t.length-1],ty=u=>Y0-u*YS,C=()=>D.cases[c];
+  const DESC={now:'Current mast: one set of guide wheels under the carriage, 0.8 s pause before each photo. The big swing is resonance: the steady move-and-stop rhythm keeps pushing the mast in time with its own swing. In the model, changing the pause alone did not fix it reliably.',improved:'Improved mast: thicker 2040 rail, a second set of guide wheels 0.5 m lower, 1.5 s pause before each photo. Clearance above tall plants still needs checking.'};
+  function chart(){const k=C(),T=k.t[k.t.length-1];let h='';for(const u of[-20,-10,0,10,20])h+=`<line x1="${X0}" x2="${X1}" y1="${ty(u)}" y2="${ty(u)}" stroke="var(--line)"/><text x="${X0-8}" y="${ty(u)+4}" text-anchor="end">${u}</text>`;
+    for(let s=0;s<=T;s+=10)h+=`<text x="${tx(s)}" y="392" text-anchor="middle">${s} s</text>`;
+    h+=`<polyline fill="none" stroke="var(--s1)" stroke-width="1.6" stroke-linejoin="round" points="${k.t.map((v,i)=>tx(v).toFixed(1)+','+ty(k.u[i]).toFixed(1)).join(' ')}"/>`;
+    h+=k.shots.map(s=>`<circle cx="${tx(s[0])}" cy="${ty(s[1])}" r="4.5" fill="var(--s2)" stroke="var(--panel)" stroke-width="1.5"/>`).join('');
+    tr.innerHTML=h+'<line id="swCur" y1="22" y2="372" stroke="var(--ink)" stroke-width="1"/>';g('swDesc').textContent=DESC[c];draw()}
+  function draw(){const k=C();let i=0,b=k.t.length-1;while(i<b){const m=(i+b+1)>>1;if(k.t[m]<=t)i=m;else b=m-1}
+    const cx=X(k.c[i]),z=k.z[i],u=k.u[i],zg=D.z_guide-(c==='improved'?D.guide2:0),q=u/1000*10*150,n=14,P=[];
+    for(let j=0;j<=n;j++){const f=j/n;P.push((cx+q*f*f).toFixed(1)+','+Z(zg+(z-zg)*f).toFixed(1))}
+    const ex=cx+q,ez=Z(z),pl=X(D.plant),guide=y=>`<rect x="${cx-13}" y="${Z(y)-8}" width="26" height="16" rx="3" fill="var(--muted)"/>`,fl=k.shots.some(s=>t>=s[0]&&t<s[0]+.25);
+    let h=`<line x1="10" x2="370" y1="452" y2="452" stroke="var(--line)" stroke-width="2"/><path d="M${pl-17} 418h34l-5 34h-24z" fill="var(--muted)"/><path d="M${pl} 418V250M${pl} 395q-35-45-55-12M${pl} 375q38-48 58-8M${pl} 340q-32-45-50-10M${pl} 318q30-42 48-8M${pl} 290q-20-34-34-8" fill="none" stroke="var(--s3)" stroke-width="4" stroke-linecap="round"/>`;
+    h+=`<line x1="10" x2="370" y1="${Z(2.4)}" y2="${Z(2.4)}" stroke="var(--muted)" stroke-width="6"/><text x="12" y="${Z(2.4)-9}">gantry</text>`;
+    if(c==='improved')h+=`<line x1="${cx+13}" x2="${cx+13}" y1="${Z(2.4)}" y2="${Z(1.8)}" stroke="var(--muted)" stroke-width="3"/>`+guide(1.8);h+=guide(2.3);
+    h+=`<line x1="${cx}" x2="${cx}" y1="${Z(z)}" y2="${Z(zg)}" stroke="var(--muted)" stroke-dasharray="3 4"/><line x1="${cx}" x2="${cx}" y1="${Z(Math.min(z+2,3))}" y2="${Z(zg)}" stroke="var(--ink)" stroke-width="4"/><polyline points="${P.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="4"/>`;
+    h+=`<rect x="${ex-10}" y="${ez-8}" width="20" height="16" rx="3" fill="var(--cam)"/>`+(fl?`<circle cx="${ex}" cy="${ez}" r="18" fill="none" stroke="var(--s2)" stroke-width="3"/>`:'');
+    rig.innerHTML=h;const cu=g('swCur');if(cu){cu.setAttribute('x1',tx(k.t[i]));cu.setAttribute('x2',tx(k.t[i]))}
+    g('swRead').innerHTML=`<b>${Math.abs(u).toFixed(1)} mm</b> off · ${t.toFixed(1)} s`}
+  function step(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(play&&vis&&D){t+=dt;if(t>C().t[C().t.length-1])t=0;draw()}requestAnimationFrame(step)}
+  const lab=()=>g('swPlay').textContent=play?'Pause':'Play';
+  fetch('hardware/scenes/sway.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;const a=d.cases.now.c;D.mid=(Math.min(...a)+Math.max(...a))/2-.1;
+    g('swT1').innerHTML=[['now','Current mast'],['improved','Improved mast']].map(([k,n])=>{const x=d.cases[k];return `<tr><td class="l">${n}</td><td>${x.med.toFixed(1)} mm</td><td>${x.max.toFixed(0)} mm</td><td>${x.scan_min} min</td></tr>`}).join('');
+    document.querySelectorAll('#swSeg button').forEach(b=>b.onclick=()=>{c=b.dataset.c;t=0;document.querySelectorAll('#swSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));chart()});
+    g('swPlay').onclick=()=>{play=!play;lab()};tr.addEventListener('pointermove',e=>{const r=tr.getBoundingClientRect(),T=C().t[C().t.length-1];t=Math.max(0,Math.min(T,((e.clientX-r.left)/r.width*640-X0)/(X1-X0)*T));play=false;lab();draw()});
+    new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(g('sway'));lab();chart();requestAnimationFrame(step)}).catch(()=>{g('swDesc').textContent='The swing data could not be loaded.'})})();
 </script>
