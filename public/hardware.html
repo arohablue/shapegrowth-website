@@ -162,7 +162,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div id="demoBar"><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><input type="checkbox" id="dApp" hidden aria-hidden="true"><input type="checkbox" id="dWire" checked hidden aria-hidden="true"><span class="chk" style="align-self:center;opacity:.7">Press <kbd>T</kbd> for photo texture</span><span id="texNote" style="align-self:center;font-size:12px;opacity:.75"></span></div>
+  <div id="demoBar"><label for="dSen">Scanner<select id="dSen"><option value="cam">Our camera rig</option><option value="laser">Laser scanner (PlantEye-type)</option></select></label><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><input type="checkbox" id="dApp" hidden aria-hidden="true"><input type="checkbox" id="dWire" checked hidden aria-hidden="true"><span class="chk" style="align-self:center;opacity:.7">Press <kbd>T</kbd> for photo texture</span><span id="texNote" style="align-self:center;font-size:12px;opacity:.75"></span></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <span class="cap" id="capL" style="left:10px">Model · hardware + predicted coverage</span>
@@ -189,8 +189,13 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
     <div class="card" id="realCard"><span class="eyebrow">Real COLMAP for this scene</span><div id="realBody"><span>No COLMAP run for this scene yet.</span></div></div>
     <div class="card" id="partCard"><span class="eyebrow">Part</span><div id="partBody"><span>Click any part of the rig, or a row in the parts list below.</span></div></div>
   </div>
+<div id="laservs" style="margin-top:28px">
+  <h3 style="font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:10px">Laser scanner vs our camera rig</h3>
+  <p class="note">The same simulated plants scanned two ways, and both turned into a 3D surface the same way and scored against the true plant. Laser: a PlantEye-type line scanner on an overhead gantry, as commercial systems are built. Camera: our ring at 5 heights plus an overhead pass. Share of the plant within 5 mm of the reconstructed surface.</p>
+  <div class="tbl"><table id="lzTab"><thead><tr><th class="l">Crop</th><th>Plants</th><th>Laser: whole plant</th><th>Camera: whole plant</th><th>Laser: stems</th><th>Camera: stems</th><th>Laser: base</th><th>Camera: base</th><th>Laser: typical error</th><th>Camera: typical error</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="lzRead"></p>
+</div>
 </section>
-
 
 <section id="nplants">
   <h2>Does it get harder with more plants?</h2>
@@ -297,19 +302,20 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const NAMES={overhead_grid:'Overhead grid',overhead_oblique45:'Overhead, 45° obliques',lanes_z3:'Down the gaps, 3 heights',
  lanes_z4_4dir:'Down the gaps, 4 heights × 4 dirs',perimeter_z3:'Ring around group, 3 heights',perimeter_z5:'Ring around group, 5 heights',
- orbit_z3:'Circle each plant',comb4:'Fixed-camera mast, through gaps',comb4_perimeter:'Fixed-camera mast, outside only',bar7:'Camera bar sweep',turntable_booth:'Turntable booth (one at a time)',loop_rail5:'Loop rail, 5 side cams + 1 top',loop_rail5_boom:'Loop rail, 5 side cams + top on boom',loop_rail3:'Loop rail, 3 side cams + 1 top'};
+ orbit_z3:'Circle each plant',comb4:'Fixed-camera mast, through gaps',comb4_perimeter:'Fixed-camera mast, outside only',bar7:'Camera bar sweep',turntable_booth:'Turntable booth (one at a time)',loop_rail5:'Loop rail, 5 side cams + 1 top',loop_rail5_boom:'Loop rail, 5 side cams + top on boom',loop_rail3:'Loop rail, 3 side cams + 1 top',laser_planteye:'Laser scanner from above (PlantEye-type)'};
 const MACH={overhead_grid:'XY gantry with a pan/tilt head. The camera stays 30 cm above the canopy.',overhead_oblique45:'XY gantry with a pan/tilt head, steeper 45° side views.',
  lanes_z3:'XYZ gantry. The camera drops on the mast into the gaps between pots.',lanes_z4_4dir:'XYZ gantry. Gaps at 4 heights, 4 directions per stop.',
  perimeter_z3:'XYZ gantry. The camera rings the group at 3 heights, then an overhead pass.',perimeter_z5:'XYZ gantry. The camera rings the group at 5 heights, then an overhead pass.',
  orbit_z3:'XYZ gantry. Circles each plant wherever the pod fits.',comb4:'XY gantry only: a hanging mast with fixed cameras (no Z, no servos) drives through the gaps.',
- comb4_perimeter:'XY gantry only: a hanging mast with fixed cameras drives around the outside.',bar7:'One axis: a bar of 7 fixed cameras sweeps along the frame.',loop_rail5:'Floor loop rail: one motor drives a cart around the pots; a rigid column carries 5 side cameras and 1 top camera, all fired together at each stop. No frame overhead.'};
-const RIG={overhead_grid:'xy',overhead_oblique45:'xy',lanes_z3:'xyz',lanes_z4_4dir:'xyz',perimeter_z3:'xyz',perimeter_z5:'xyz',orbit_z3:'xyz',comb4:'comb',comb4_perimeter:'comb',bar7:'bar'};
+ comb4_perimeter:'XY gantry only: a hanging mast with fixed cameras drives around the outside.',bar7:'One axis: a bar of 7 fixed cameras sweeps along the frame.',laser_planteye:'XY gantry carrying a laser line scanner head (PlantEye-type) 50 cm above the canopy, driven in straight lanes. It sees the plants only from above.',loop_rail5:'Floor loop rail: one motor drives a cart around the pots; a rigid column carries 5 side cameras and 1 top camera, all fired together at each stop. No frame overhead.'};
+const RIG={overhead_grid:'xy',overhead_oblique45:'xy',lanes_z3:'xyz',lanes_z4_4dir:'xyz',perimeter_z3:'xyz',perimeter_z5:'xyz',orbit_z3:'xyz',comb4:'comb',comb4_perimeter:'comb',bar7:'bar',laser_planteye:'laser'};
 // Pi HQ (IMX477, 4056×3040, 1.55 µm) + 6 mm lens
 const CAM_FOVY=2*Math.atan(3040*1.55e-6/2/0.006)*180/Math.PI, CAM_ASPECT=4056/3040;
 
@@ -386,44 +392,53 @@ const ctl=new THREE.OrbitControls(camA,cv);ctl.enableDamping=true;ctl.dampingFac
 camA.layers.enable(1);camA.layers.enable(3);camA.layers.enable(4);
 camB.layers.enable(2);
 camG.layers.enable(1);camG.layers.enable(4);
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f88,.9));const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(3,-2,5);scene.add(sun);
+// studio lighting like the step-by-step axis pages: soft light panels as reflections (metal looks like metal), one sun with soft shadows
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+{const E=new THREE.Scene();E.background=new THREE.Color(0xa4a4a9);for(const[c,w,h,x,y,z]of[[6,40,14,0,-18,26],[4,16,30,-34,-10,10],[3.4,16,26,34,-6,12],[2.6,60,9,0,-40,9],[2,60,12,0,34,18]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c,c,c),side:THREE.DoubleSide}));m.position.set(x,y,z);m.up.set(0,0,1);m.lookAt(0,0,0);E.add(m)}
+  try{scene.environment=new THREE.PMREMGenerator(renderer).fromScene(E,.02).texture}catch(e){}}
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f88,scene.environment?.35:.9));const sun=new THREE.DirectionalLight(0xffffff,scene.environment?.8:.7);sun.position.set(3,-2,5);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.004;Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.5,far:14});sun.target.position.set(1.2,.9,0);scene.add(sun);scene.add(sun.target);
 const lay=(o,n)=>{o.traverse(c=>c.layers.set(n));return o};
 
 const Mt=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.1},o));
-const MAT={alu:[0xc3c8cc,{metalness:.25,roughness:.4}],dark:[0x2a2d30],plate:[0x3a3f45,{metalness:.35}],motor:[0x30343a,{metalness:.45,roughness:.45}],
+const MAT={alu:[0xd2d4d8,{metalness:.75,roughness:.36}],dark:[0x2a2d30],plate:[0x3a3f45,{metalness:.35}],motor:[0x30343a,{metalness:.45,roughness:.45}],
  belt:[0x111111,{roughness:.9}],print:[0xe07b39,{roughness:.8}],pcb:[0x1f5f3a,{roughness:.7}],lens:[0x111111,{metalness:.6,roughness:.25}],
- led:[0xffffff,{emissive:0xfff4d8,emissiveIntensity:.8}],red:[0xc0392b],chain:[0x1b1b1b,{roughness:.8}],steel:[0x9aa0a6,{metalness:.6,roughness:.35}],yellow:[0xe2b714],
+ led:[0xffffff,{emissive:0xfff4d8,emissiveIntensity:.8}],red:[0xc0392b],chain:[0x1b1b1b,{roughness:.8}],steel:[0xb4b6bb,{metalness:.8,roughness:.32}],yellow:[0xe2b714],
  anod:[0x18191b,{metalness:.55,roughness:.35}],satin:[0x1d1f23,{metalness:.3,roughness:.3}],delrin:[0x141414,{roughness:.45}],
  servo:[0x1e2c6e,{roughness:.45}],pcbg:[0x1f6b3a,{roughness:.45}],pcbb:[0x1d3f8a,{roughness:.45}],purple:[0x5b2b8c,{roughness:.45}],
  psu:[0xb9bdc1,{metalness:.65,roughness:.35}],acrylic:[0xdfe9ff,{transparent:true,opacity:.16,roughness:.05,depthWrite:false}],
  violet:[0x6e3ce6,{roughness:.5}],white:[0xeeeeea,{roughness:.4}],gold:[0xd9a441,{metalness:.8,roughness:.3}],tgreen:[0x1f7a3a,{roughness:.5}],
  back:[0xd9dbdc,{roughness:.6}],glass:[0x0b1220,{metalness:.2,roughness:.05}]};
 // every part mesh gets its own material so it can be highlighted
-function P(geo,mat,part){const m=new THREE.Mesh(geo,Mt(...MAT[mat]));m.userData.part=part;return m}
+function P(geo,mat,part){const m=new THREE.Mesh(geo,Mt(...MAT[mat]));m.userData.part=part;m.castShadow=m.receiveShadow=!/acrylic|glass/.test(mat);return m}
 const Box=(w,d,h,mat,part)=>P(new THREE.BoxGeometry(w,d,h),mat,part);
 const Cyl=(r,h,mat,part,s=16)=>{const m=P(new THREE.CylinderGeometry(r,r,h,s),mat,part);m.rotation.x=Math.PI/2;return m};  // axis along z
 const at=(o,x,y,z)=>{o.position.set(x,y,z);return o};
 
 // V-slot aluminium profile: w x h section with a slot on every 20 mm face, extruded along z, centred
-function vslotGeo(w,h,len){const pts=[],sw=.0062,sd=.006;
+function vslotGeo(w,h,len){const pts=[],u=.01,SL=[[-.47,0],[-.31,.17],[-.31,.2],[-.55,.2],[-.55,.34],[-.3,.6],[.3,.6],[.55,.34],[.55,.2],[.31,.2],[.31,.17],[.47,0]];
   const face=(ax,ay,bx,by,nx,ny)=>{const L=Math.hypot(bx-ax,by-ay),k=Math.max(1,Math.round(L/.02)),dx=(bx-ax)/L,dy=(by-ay)/L;
-    for(let i=0;i<k;i++){const c=(i+.5)/k*L,cx=ax+dx*c,cy=ay+dy*c;
-      pts.push([cx-dx*sw/2,cy-dy*sw/2],[cx-dx*sw/2+nx*sd,cy-dy*sw/2+ny*sd],[cx+dx*sw/2+nx*sd,cy+dy*sw/2+ny*sd],[cx+dx*sw/2,cy+dy*sw/2])}
+    for(let i=0;i<k;i++){const c=(i+.5)/k*L,cx=ax+dx*c,cy=ay+dy*c;for(const[q,dd]of SL)pts.push([cx+dx*q*u+nx*dd*u,cy+dy*q*u+ny*dd*u])}
     pts.push([bx,by])};
   const a=w/2,b=h/2;pts.push([a,-b]);face(a,-b,a,b,-1,0);face(a,b,-a,b,0,-1);face(-a,b,-a,-b,1,0);face(-a,-b,a,-b,0,1);pts.pop();
   const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))s.lineTo(q[0],q[1]);
-  const g=new THREE.ExtrudeGeometry(s,{depth:len,bevelEnabled:false,curveSegments:1});g.translate(0,0,-len/2);return g}
+  const nx=Math.max(1,Math.round(w/.02)),ny=Math.max(1,Math.round(h/.02));
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const hp=new THREE.Path();hp.absarc(-a+(i+.5)*w/nx,-b+(j+.5)*h/ny,.0021,0,2*Math.PI,true);s.holes.push(hp)}
+  const g=new THREE.ExtrudeGeometry(s,{depth:len,bevelEnabled:false,curveSegments:10});g.translate(0,0,-len/2);return g}
 // axis 'z': w along x, h along y. 'x': w along z, h along y. 'y': w along x, h along z.
 function VS(w,h,len,axis,part){const m=P(vslotGeo(w,h,len),'alu',part);if(axis==='x')m.rotation.y=Math.PI/2;if(axis==='y')m.rotation.x=Math.PI/2;return m}
 // NEMA17 stepper (42 x 42 x 48 mm): black stack between machined end caps, 5 mm shaft, side connector, GT2 pulley on the shaft
 function motorAt(x,y,z,part='motor',dir='z'){const g=new THREE.Group();
-  g.add(at(Box(.042,.042,.034,'motor',part),0,0,0));for(const s of[-1,1])g.add(at(Box(.0415,.0415,.006,'steel',part),0,0,s*.02));
+  const RB=(w,d,h,mat)=>THREE.RoundedBoxGeometry?P(new THREE.RoundedBoxGeometry(w,d,h,3,.0025),mat,part):Box(w,d,h,mat,part);
+  g.add(at(RB(.0408,.0408,.03,'motor'),0,0,0));for(const s of[-1,1])g.add(at(RB(.0423,.0423,.01,'steel'),0,0,s*.02));for(const sx of[-1,1])for(const sy of[-1,1])g.add(at(Cyl(.003,.001,'steel',part,16),sx*.0155,sy*.0155,.0252));
   g.add(at(Cyl(.011,.002,'steel',part),0,0,.024));g.add(at(Cyl(.0025,.02,'steel',part),0,0,.033));
   g.add(at(Box(.006,.016,.01,'white',part),.024,0,-.01));
   g.add(at(Cyl(.0065,.016,'steel','pulley',20),0,0,.036));for(const s of[-1,1])g.add(at(Cyl(.0093,.0012,'steel','pulley',20),0,0,.036+s*.008));
   if(dir==='x')g.rotation.y=Math.PI/2;if(dir==='-x')g.rotation.y=-Math.PI/2;if(dir==='y')g.rotation.x=-Math.PI/2;if(dir==='-y')g.rotation.x=Math.PI/2;if(dir==='-z')g.rotation.x=Math.PI;
   return at(g,x,y,z)}
-function vWheel(){const g=new THREE.Group();g.add(Cyl(.012,.011,'delrin','wheel',24));g.add(Cyl(.0055,.0118,'steel','wheel',16));g.add(at(Cyl(.0035,.003,'steel','wheel',6),0,0,.007));return g}
+function vWheel(){const g=new THREE.Group();const lg=new THREE.LatheGeometry([[.45,-.51],[.95,-.51],[1.195,-.27],[1.195,.27],[.95,.51],[.45,.51]].map(q=>new THREE.Vector2(q[0]*.01,q[1]*.01)),40);lg.rotateX(Math.PI/2);
+  g.add(P(lg,'delrin','wheel'));g.add(Cyl(.0044,.0106,'steel','wheel',20));for(let i=0;i<5;i++)g.add(at(Cyl(.001,.0107,'white','wheel',8),.007*Math.cos(i*1.2566),.007*Math.sin(i*1.2566),0));
+  g.add(at(Cyl(.0043,.003,'steel','wheel',24),0,0,.0068));g.add(at(Cyl(.002,.0032,'anod','wheel',6),0,0,.0069));return g}
 // drag chain: a row of plastic links along +x, length 1 (scaled in use)
 function chainLinks(n=40){const g=new THREE.Group();for(let i=0;i<n;i++){const l=Box(1/n*.86,.018,.015,'chain','chain');g.add(at(l,-.5+(i+.5)/n,0,0))}return g}
 function wheelSet(g,cx,cy,cz,axis,span){for(const s of[-1,1])for(const t of[-1,1]){const w=vWheel();
@@ -511,7 +526,7 @@ function makeRig(type,d,p){
   car.add(at(Box(.006,.1,.1,'anod','ycar'),.016,0,H-.085));wheelSet(car,.006,0,H-.085,'x',.036);
   let upd,mastTop=null;
   const lowZ=Math.min(...p.cams.map(c=>c[2]))/1000;
-  if(type==='xyz'||type==='xy'){
+  if(type==='xyz'||type==='xy'||type==='laser'){
     const guideZ=H-.16;
     if(type==='xyz'){car.add(at(Box(.006,.08,.08,'anod','zguide'),.03,0,guideZ));wheelSet(car,.02,0,guideZ,'x',.028);car.add(motorAt(.054,0,guideZ,'motor','x'))}
     const Lm=type==='xyz'?(guideZ-(lowZ+.1))+.12:1;
@@ -532,6 +547,11 @@ function makeRig(type,d,p){
     cm.add(at(X(Cyl(.0155,.005,'steel','lens',24)),.016,0,0));cm.add(at(X(Cyl(.0155,.004,'steel','lens',24)),.03,0,0));cm.add(at(X(Cyl(.0115,.002,'glass','lens',24)),.0395,0,0));
     const rg=P(new THREE.TorusGeometry(.024,.0035,8,32),'pcbg','ring');rg.rotation.y=Math.PI/2;cm.add(at(rg,.036,0,0));
     for(let k=0;k<24;k++){const a=2*Math.PI*k/24;cm.add(at(Box(.002,.0035,.0035,'led','ring'),.0388,.024*Math.cos(a),.024*Math.sin(a)))}
+    if(type==='laser'){pod.children.forEach(c=>c.visible=false);  // PlantEye-type head: laser and camera in one housing, 20 cm apart along X
+      const lh=new THREE.Group();lh.add(at(Box(.34,.11,.09,'psu','laser'),.1,0,.05));lh.add(at(Box(.02,.06,.004,'glass','laser'),0,0,.004));lh.add(at(Box(.03,.05,.004,'glass','laser'),.2,0,.004));
+      lh.add(at(Box(.006,.05,.006,'red','laser'),0,0,.002));pod.add(lh);
+      const zc=p.cams[0][2]/1000,hz=zc-d.soil,hw=hz*Math.tan(Math.PI/6),fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,-hw,-hz,0,hw,-hz],3));
+      const fan=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xff2a1a,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));fan.userData.part='laser';pod.add(fan)}
     upd=(C,dir)=>{beam.position.x=C[0];car.position.y=C[1];chX.scale.x=Math.max(.05,Math.abs(C[0]-L/2)+.02);chX.position.x=(C[0]+L/2)/2-beam.position.x*0;
       chX.position.x=(C[0]+L/2)/2;chY.scale.x=Math.max(.05,C[1]);chY.position.y=C[1]/2;
       const bot=C[2]+.1;let len,cz;
@@ -539,7 +559,7 @@ function makeRig(type,d,p){
       mast.scale.z=len;mast.position.set(0,0,cz);zb.scale.z=len;zb.position.set(.012,0,cz);
       const cl=Math.max(.02,(H-.1)-bot);cable.scale.y=cl;cable.position.set(-.02,.02,bot+cl/2);
       pod.position.set(0,0,C[2]+.0);const v=new THREE.Vector3(dir[0],dir[1],dir[2]).normalize();
-      pod.rotation.set(0,0,Math.atan2(v.y,v.x));head.rotation.set(0,-Math.asin(Math.max(-1,Math.min(1,v.z))),0);cm.position.set(.0,0,0)}}
+      pod.rotation.set(0,0,type==='laser'?0:Math.atan2(v.y,v.x));head.rotation.set(0,-Math.asin(Math.max(-1,Math.min(1,v.z))),0);cm.position.set(.0,0,0)}}
   else if(type==='comb'){
     const levels=[...new Set(p.cams.map(c=>c[2]))].sort((a,b)=>a-b).map(z=>z/1000);const lo=levels[0];
     const mast=Box(.02,.02,1,'alu','mast');car.add(mast);const cams=[];
@@ -584,16 +604,19 @@ async function loadScene(){
   S.d=d;S.key=key;
   if(world)scene.remove(world);world=new THREE.Group();scene.add(world);
   const[L,W,H]=d.frame;
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(L+1.2,W+1.2),new THREE.MeshStandardMaterial({color:new THREE.Color(css('--soft')),roughness:1}));floor.position.set(L/2,W/2,-.001);world.add(floor);
-  for(const p of d.pots){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,d.soil,28),new THREE.MeshStandardMaterial({color:0x34373b,roughness:.8}));pot.rotation.x=Math.PI/2;pot.position.set(p[0]/1000,p[1]/1000,d.soil/2);world.add(pot);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(L+1.2,W+1.2),new THREE.MeshStandardMaterial({color:new THREE.Color(css('--soft')),roughness:1}));floor.position.set(L/2,W/2,-.001);floor.receiveShadow=true;floor.material.envMapIntensity=.3;world.add(floor);
+  for(const p of d.pots){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,d.soil,28),new THREE.MeshStandardMaterial({color:0x34373b,roughness:.8}));pot.rotation.x=Math.PI/2;pot.castShadow=pot.receiveShadow=true;pot.material.envMapIntensity=.4;pot.position.set(p[0]/1000,p[1]/1000,d.soil/2);world.add(pot);
     const soil=new THREE.Mesh(new THREE.CircleGeometry(.105,28),new THREE.MeshStandardMaterial({color:0x5a4330,roughness:1}));soil.position.set(p[0]/1000,p[1]/1000,d.soil-.006);world.add(soil)}
   lay(world,0);S.frameObj=lay(frameModel(L,W,H),4);world.add(S.frameObj);
-  leafMesh=new THREE.Mesh(m.geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,side:THREE.DoubleSide}));lay(leafMesh,1);world.add(leafMesh);
+  leafMesh=new THREE.Mesh(m.geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,side:THREE.DoubleSide}));leafMesh.castShadow=leafMesh.receiveShadow=true;leafMesh.material.envMapIntensity=.25;leafMesh.material.metalness=0;lay(leafMesh,1);world.add(leafMesh);
   // keep the view direction; re-centre on the new pot group
   const c=groupCenter(d);
   if(prev){const off=camA.position.clone().sub(ctl.target);const k=c.r/prev.r;ctl.target.set(c.cx,c.cy,.6);camA.position.copy(ctl.target).add(off.multiplyScalar(k))}
   else{ctl.target.set(L/2,W/2,1.0);camA.position.set(L/2+2.6,W/2-3.6,2.9)}
-  ctl.update();return true}
+  addLaser();ctl.update();return true}
+function addLaser(){const d=S.d,l=S.laser&&S.laser.find(x=>`${x.species}_${x.size}_n${x.n}`===S.key);if(!l||d.paths.laser_planteye)return;
+  const b=atob(l.seen);for(let i=0;i<d.mask.length;i++)if((b.charCodeAt(i>>3)>>(7-(i&7)))&1)d.mask[i]|=1<<11;
+  d.paths.laser_planteye={feasible:true,k:11,n_views:l.stops.length,cams:l.stops,dirs:l.stops.map(()=>[0,0,-100])}}
 
 function applyPath(){
   const d=S.d,name=$('path').value;S.name=name;const p=d.paths[name];
@@ -657,7 +680,7 @@ async function buildColmap(){
     const C=SF.geo.attributes.color,photo=$('lRcol').checked;
     // real photo texture (OpenMVS TextureMesh atlas) when it exists for this run
     let TX=null;if(DEMO&&photo){S.tex=S.tex||{};TX=S.tex[run.tag];if(TX===undefined){try{TX=await getJSON(`hardware/scenes/tex_${run.tag}_day0.json`)}catch(e){TX=null}S.tex[run.tag]=TX}
-    {const h=document.getElementById('texNote');if(h)h.textContent=DEMO&&photo&&!TX?'Photo texture for this scene is still being made; showing reconstructed point colours.':''}
+    {const h=document.getElementById('texNote');if(h)h.textContent=DEMO&&photo&&!TX&&!run.laser?'Photo texture for this scene is still being made; showing reconstructed point colours.':''}
       if(S.run!==run)return;
       if(TX&&!TX.geo){const P=decV(TX);const u=unb64(TX.uv,Uint16Array),U=new Float32Array(u.length);for(let i=0;i<u.length;i++)U[i]=i%2?1-u[i]/65535:u[i]/65535;
         const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(unb64(TX.f,Uint32Array),1));g.computeVertexNormals();
@@ -685,6 +708,10 @@ async function buildColmap(){
 function realCard(run){ovSig='';
   if(!run){const done=S.full.map(f=>`<button type="button" data-go="${f.tag}">${NAMES[f.strategy]||f.strategy} · ${f.species} ×${f.n}</button>`).join(' ');
     $('realBody').innerHTML=`<span>No COLMAP run for this scene yet. Done so far:</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${done||'<span>none</span>'}</div>`;return}
+  if(run.laser){const m=(S.surf[run.tag]&&S.surf[run.tag].metrics)||run.metrics,c=m.completeness;
+    $('realBody').innerHTML=`<dl class="kv"><dt>Scanner</dt><dd>${NAMES.laser_planteye}, ${run.lanes} lane${run.lanes>1?'s':''}, ${run.lines.toLocaleString()} laser lines</dd><dt>Laser points</dt><dd>${(run.plant_points/1e6).toFixed(2)} M on the plants</dd>
+    <dt><b>3D surface</b></dt><dd><b>${c.whole_plant.within_5mm}%</b> of the plant within 5 mm (stems ${c.stems?c.stems.within_5mm:'–'}%, base ${c.base?c.base.within_5mm:'–'}%) · ${m.precision_pct.at_5mm}% of the mesh is real plant · typical error ${m.accuracy_mm.median} mm</dd>
+    <dt>Leaf area</dt><dd>${m.leaf_area.error_pct}% vs true</dd></dl>`;return}
   const e=run.day0,g=run.growth,sm=S.surf[run.tag]&&S.surf[run.tag].metrics;
   $('realBody').innerHTML=`<dl class="kv"><dt>Path</dt><dd>${NAMES[run.strategy]}${run.strategy!==S.name?' <span class="note">(the only run for this scene)</span>':''}</dd>
     <dt>Photos registered</dt><dd>${e.images_registered}</dd><dt>Leaf point error</dt><dd>${e.plant_point_err_mm?`median ${e.plant_point_err_mm.median} mm, 90% under ${e.plant_point_err_mm.p90} mm`:'–'}</dd>
@@ -750,11 +777,11 @@ function vp(){const w=cv.clientWidth,h=cv.clientHeight,split=S.mode!=='model',st
   return stack?{w,h,A:[0,h/2,w,h/2],B:[0,0,w,h/2],stack}:{w,h,A:[0,0,w/2,h],B:[w/2,0,w/2,h],stack}}
 let ovSig='';
 function overlay(v){
-  const sig=[S.mode,!!S.run,S.run&&S.run.tag,v.stack,!!v.B].join('|');if(sig===ovSig)return;ovSig=sig;$('stage').classList.toggle('split',!!v.B&&!v.stack);
+  const sig=[S.mode,!!S.run,S.run&&S.run.tag,S.name,v.stack,!!v.B].join('|');if(sig===ovSig)return;ovSig=sig;$('stage').classList.toggle('split',!!v.B&&!v.stack);
   const s=v.B&&v.stack,R=$('capR'),Dv=$('div'),M=$('rmsg');
-  $('capL').textContent=DEMO?'Imaging rig · blue dots = photos taken so far':(S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction');
+  const LZ=S.name==='laser_planteye';$('capL').textContent=DEMO?(LZ?'Laser scanner · blue dots = scan path so far':'Imaging rig · blue dots = photos taken so far'):(S.mode==='model'?'Model · hardware + predicted coverage':'Model · prediction');
   R.hidden=!v.B;Dv.hidden=!v.B;
-  if(v.B){R.textContent=DEMO?(S.mode==='colmap'?'3D reconstruction from the photos':'Live camera'):S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view`;
+  if(v.B){R.textContent=DEMO?(S.mode==='colmap'?(LZ?'3D surface from the laser points':'3D reconstruction from the photos'):'Live camera'):S.mode==='colmap'?(S.run?`Real COLMAP · ${NAMES[S.run.strategy]}`:'Real COLMAP'):`Camera's view`;
     R.style.left=s?'10px':`calc(50% + 10px)`;R.style.top=s?'calc(50% + 10px)':'10px';
     Object.assign(Dv.style,s?{left:0,right:0,top:'50%',height:'1px',width:'auto',bottom:'auto'}:{top:0,bottom:0,left:'50%',width:'1px',height:'auto',right:'auto'})}
   const need=S.mode==='colmap'&&!S.run;M.hidden=!need;
@@ -777,7 +804,7 @@ function frame(t){
       renderer.setViewport(...v.B);renderer.setScissor(...v.B);renderer.clear();draw([x+(bw-cw)/2,y+(bh-ch)/2,cw,ch],camG,false)}}
   // demo: in the reconstruction view, keep the photo being taken as an inset in the rig panel
   const ins=$('insCap');if(ins)ins.hidden=true;
-  if(DEMO&&S.mode==='colmap'&&p&&p.feasible){const[ax,ay,aw,ah]=v.A,iw=Math.round(Math.min(aw*.3,300)),ih=Math.round(iw/CAM_ASPECT),ix=ax+12,iy=ay+12,b=2;
+  if(DEMO&&S.mode==='colmap'&&p&&p.feasible&&S.name!=='laser_planteye'){const[ax,ay,aw,ah]=v.A,iw=Math.round(Math.min(aw*.3,300)),ih=Math.round(iw/CAM_ASPECT),ix=ax+12,iy=ay+12,b=2;
     renderer.setViewport(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setScissor(ix-b,iy-b,iw+2*b,ih+2*b);renderer.setClearColor(0xffffff,1);renderer.clear();renderer.setClearColor(0x000000,0);
     S.ins=[ix,iy,iw,ih];draw([ix,iy,iw,ih],camG,false);if(ins){ins.hidden=false;Object.assign(ins.style,{left:ix+'px',top:(v.h-iy-ih-22)+'px'})}}
   renderer.setScissorTest(false)}
@@ -793,6 +820,13 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
   const hit=ray.intersectObjects(objs,false)[0];highlight(hit?hit.object.userData.part:null)});
 
 
+
+// ---------------- laser vs camera table (scenes/laser.json carries both sets of surface scores)
+(async()=>{let L;try{L=await getJSON('hardware/scenes/laser.json')}catch(e){return}if(!L.length){$('laservs').hidden=true;return}
+  const o=['tomato','maize','lettuce'],q=(m,k)=>m&&m.completeness[k]?m.completeness[k].within_5mm+'%':'–',a=m=>m?m.accuracy_mm.median+' mm':'–';
+  L.sort((x,y)=>o.indexOf(x.species)-o.indexOf(y.species)||x.n-y.n);
+  $('lzTab').querySelector('tbody').innerHTML=L.map(l=>`<tr><td class="l">${l.species[0].toUpperCase()+l.species.slice(1)}</td><td>${l.n}</td><td><b>${q(l.metrics,'whole_plant')}</b></td><td><b>${q(l.camera,'whole_plant')}</b></td><td>${q(l.metrics,'stems')}</td><td>${q(l.camera,'stems')}</td><td>${q(l.metrics,'base')}</td><td>${q(l.camera,'base')}</td><td>${a(l.metrics)}</td><td>${a(l.camera)}</td></tr>`).join('');
+  $('lzRead').textContent=L[0].summary||''})();
 
 // ---------------- every gantry run, built from scenes/nplants.json (updates as runs finish)
 (async()=>{let D;try{D=await getJSON('hardware/scenes/nplants.json')}catch(e){return}
@@ -1116,7 +1150,7 @@ document.querySelectorAll('.seg button[data-mode]').forEach(b=>b.addEventListene
 $('lCov').addEventListener('change',colourLeaves);['lRig','lPath'].forEach(id=>$(id).addEventListener('change',layers));
 ['lRcol','lRcam','lGrow','lRsurf'].forEach(id=>$(id).addEventListener('change',buildColmap));
 const BAD=new Set([]);  // tags of runs to hide from customers
-const RUNS=()=>S.full.filter(f=>f.strategy==='perimeter_z5'&&f.size==='medium'&&!BAD.has(f.tag));
+const RUNS=()=>S.full.filter(f=>f.strategy===($('dSen').value==='laser'?'laser_planteye':'perimeter_z5')&&f.size==='medium'&&!BAD.has(f.tag));
 const spOf=f=>+(f.spacing||1);
 const SPN={0.6:'Very tight',0.75:'Tight',1:'Standard',1.5:'Wide'};
 let NP=null;getJSON('hardware/scenes/nplants.json').then(d=>{NP=d.rows||[];if(DEMO&&S.full.length){demoOpts();if(!S.userSp)demoGo()}}).catch(()=>{});
@@ -1143,7 +1177,8 @@ $('dWire').addEventListener('change',buildColmap);
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
   const k=e.key.toLowerCase(),id=k==='t'?'dApp':null;if(!id)return;const c=$(id);c.checked=!c.checked;c.dispatchEvent(new Event('change'));e.preventDefault()});
 $('dMesh').addEventListener('change',buildColmap);
-['dCrop','dN','dSp'].forEach(id=>$(id).addEventListener('change',()=>{S.userSp=id==='dSp';demoOpts();demoGo()}));
+['dCrop','dN','dSp','dSen'].forEach(id=>$(id).addEventListener('change',()=>{S.userSp=id==='dSp';demoOpts();demoGo();lzNote()}));
+function lzNote(){const L=$('dSen').value==='laser';$('swayNote').textContent=L?'Simulated PlantEye-type laser scan of the same plants: one head 50 cm above the canopy, 2048 points per line, a line every 1 mm, 0.3 mm depth noise (public F600 figures, not measured). Points are turned into a surface and scored exactly like our camera rig.':'Simulated scan with ideal camera positions. In a separate single-plant test with simulated mast sway, typical surface error rose from 0.3 to 0.6 mm.'}
 document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
 $('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'});
 $('scrub').addEventListener('input',e=>{S.i=+e.target.value;S.play=false;$('play').textContent='Play';placeStop()});
@@ -1226,6 +1261,8 @@ async function loadCombos(){
   $('path').innerHTML=Object.keys(RIG).map(k=>`<option value="${k}">${NAMES[k]}</option>`).join('');$('path').value='perimeter_z5';
   try{S.all=await getJSON('hardware/scenes/bench_all.json')}catch(e){}
   try{S.full=await getJSON('hardware/scenes/fullsim.json')}catch(e){S.full=[]}
+  try{S.laser=await getJSON('hardware/scenes/laser.json');for(const l of S.laser)S.full.push(Object.assign({laser:true,spacing:1},l))}catch(e){S.laser=[]}
+  if(!S.laser.length)$('dSen').closest('label').hidden=true;
   const f0=S.full[0];if(f0){const e=f0.day0;
     if($('valT'))$('valT').textContent=`${f0.n} ${f0.species==='tomato'?'tomatoes':f0.species+' plants'}: ${e.plant_point_err_mm?e.plant_point_err_mm.median:'–'} mm median error`}
   if(SCAN||DEMO){const q=new URLSearchParams(location.search).get('scene')||'tomato';const sc={tomato:['tomato',4],maize:['maize',9],lettuce:['lettuce',4]}[q]||['tomato',4];
