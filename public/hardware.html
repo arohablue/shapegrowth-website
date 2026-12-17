@@ -404,14 +404,14 @@ const Mt=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughne
 const MAT={alu:[0xd2d4d8,{metalness:.75,roughness:.36}],dark:[0x2a2d30],plate:[0x3a3f45,{metalness:.35}],motor:[0x30343a,{metalness:.45,roughness:.45}],
  belt:[0x111111,{roughness:.9}],print:[0xe07b39,{roughness:.8}],pcb:[0x1f5f3a,{roughness:.7}],lens:[0x111111,{metalness:.6,roughness:.25}],
  led:[0xffffff,{emissive:0xfff4d8,emissiveIntensity:.8}],red:[0xc0392b],chain:[0x1b1b1b,{roughness:.8}],steel:[0xb4b6bb,{metalness:.8,roughness:.32}],yellow:[0xe2b714],
- anod:[0x18191b,{metalness:.55,roughness:.35}],satin:[0x1d1f23,{metalness:.3,roughness:.3}],delrin:[0x141414,{roughness:.45}],
- servo:[0x1e2c6e,{roughness:.45}],pcbg:[0x1f6b3a,{roughness:.45}],pcbb:[0x1d3f8a,{roughness:.45}],purple:[0x5b2b8c,{roughness:.45}],
+ anod:[0x8f9097,{metalness:.2,roughness:.5}],satin:[0x1d1f23,{metalness:.3,roughness:.3}],delrin:[0x141414,{roughness:.45}],
+ servo:[0x26282d,{roughness:.5}],pcbg:[0x1c4a30,{roughness:.55}],pcbb:[0x1d3f8a,{roughness:.45}],purple:[0x5b2b8c,{roughness:.45}],
  psu:[0xb9bdc1,{metalness:.65,roughness:.35}],acrylic:[0xdfe9ff,{transparent:true,opacity:.16,roughness:.05,depthWrite:false}],
- violet:[0x6e3ce6,{roughness:.5}],white:[0xeeeeea,{roughness:.4}],gold:[0xd9a441,{metalness:.8,roughness:.3}],tgreen:[0x1f7a3a,{roughness:.5}],
+ violet:[0xc9cacd,{roughness:.6}],white:[0xeeeeea,{roughness:.4}],gold:[0xd9a441,{metalness:.8,roughness:.3}],tgreen:[0x1f7a3a,{roughness:.5}],
  back:[0xd9dbdc,{roughness:.6}],glass:[0x0b1220,{metalness:.2,roughness:.05}]};
 // every part mesh gets its own material so it can be highlighted
 function P(geo,mat,part){const m=new THREE.Mesh(geo,Mt(...MAT[mat]));m.userData.part=part;m.castShadow=m.receiveShadow=!/acrylic|glass/.test(mat);return m}
-const Box=(w,d,h,mat,part)=>P(new THREE.BoxGeometry(w,d,h),mat,part);
+const Box=(w,d,h,mat,part)=>{const m=Math.min(w,d,h),R=THREE.RoundedBoxGeometry;return P(R&&m>.0025&&Math.max(w,d,h)>.012?new R(w,d,h,2,Math.min(.0025,m*.3)):new THREE.BoxGeometry(w,d,h),mat,part)};
 const Cyl=(r,h,mat,part,s=16)=>{const m=P(new THREE.CylinderGeometry(r,r,h,s),mat,part);m.rotation.x=Math.PI/2;return m};  // axis along z
 const at=(o,x,y,z)=>{o.position.set(x,y,z);return o};
 
