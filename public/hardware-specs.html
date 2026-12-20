@@ -315,7 +315,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 
 <section id="axes"><h2>Assembly guide, step by step</h2>
   <p class="note">Each part slides into place in colour, then you see what it moves. Four pages, every build step from the feet to power-up: frame and X, Y, Z, then camera head and wiring. It plays by itself; use Next and Back, or drag to turn it. The frame is drawn shorter than the real one.</p>
-  <iframe src="/hardware/axes/1-x-axis.html?v=b2c302a4" allow="fullscreen" allowfullscreen title="Step-by-step 3D build of the X, Y and Z axes" loading="lazy" style="width:100%;height:min(640px,80vh);border:1px solid var(--line);border-radius:2px;display:block"></iframe>
+  <iframe src="/hardware/axes/1-x-axis.html?v=fe99612f" allow="fullscreen" allowfullscreen title="Step-by-step 3D build of the X, Y and Z axes" loading="lazy" style="width:100%;height:min(640px,80vh);border:1px solid var(--line);border-radius:2px;display:block"></iframe>
 </section>
 
 <section id="pdfguide"><h2>Full build guide (PDF)</h2><p class="note">Everything in one printable file: specs, tools, the full parts list with clickable buy and video links, all 47 assembly steps with pictures, the wiring table and a first power-up checklist. <a href="/hardware/imaging-rig-build-guide.pdf" target="_blank" rel="noopener">Download the build guide (PDF, 7 MB)</a></p></section>
@@ -425,7 +425,7 @@ const PARTS=[
   ['yend','2040 V-slot aluminium profile','1.8 m, top end rails',2,21,'Close the top rectangle and keep it square.'],
   ['corner','3-way end corner bracket','20-series, M5 screws (e.g. POWERTEC 74004N)',4,3,'Joins post and X rail on the outside of each top corner. Bolts on with T-nuts, no tapping. Cut the X rails flush with the posts; set the X limit switches so the carriage stops short of it.'],
   ['gusset','L-bracket / angle gusset','20-series, M5 screws',8,1.5,'Per top corner: one on the second slot of the 2040 post and X rail, one joining the end rail to the X rail. Keeps the frame from racking when the gantry stops.'],
-  ['brace','2020 V-slot aluminium profile','0.55 m, 45° knee braces',8,4,'Two per top corner: post to X rail and post to end rail, legs 0.4 m. In the physics simulation they cut the frame wobble and the camera error at each photo by about a third.'],
+  ['brace','2020 V-slot aluminium profile','0.55 m, 45° knee braces',8,4,'Two per top corner, legs 0.4 m: post to X rail and post to end rail. The X-rail braces bolt to the inner faces so the X plate wheels pass them (checked in the MuJoCo assembly model). In the physics simulation the braces cut the frame wobble and the camera error at each photo by about a third.'],
   ['bracejoint','45° brace end bracket','20-series, M5 screws',16,1.5,'One at each end of every knee brace. Bolts on with T-nuts.'],
   ['foot','Levelling foot','M8, swivel base',4,4,'Level the frame on an uneven floor so the rails stay flat.'],
   ['fasten','T-nuts and M5 screws','pack of 200',1,25,'All profile joints and plate mounts.']]],
@@ -437,7 +437,7 @@ const PARTS=[
   ['idler','GT2 idler pulley','toothless, 5 mm bore',7,3,'Two beside the motor pulley on each X plate and on the Z guide (they wrap the belt round the pulley), one at the far end of the Y beam.'],
   ['wheel','V-wheel kit','solid V-wheel, bearings, eccentric spacer',16,3,'4 per X plate, 4 on the Y carriage, 4 on the Z guide. Eccentric spacers take out play.'],
   ['xplate','Gantry plate','for 2040 V-slot, 4-wheel',2,15,'Rides each X rail and carries the Y beam.'],
-  ['ybeam','2040 V-slot aluminium profile','1.8 m, Y beam',1,21,'Spans the frame between the X plates; the Y carriage rolls along it.'],
+  ['ybeam','2040 V-slot aluminium profile','1.9 m, Y beam (cut from 2 m)',1,24,'Spans the frame and bolts across the tops of both X plates, which ride outside the rails: at least 1.88 m (checked in the MuJoCo assembly model).'],
   ['ycar','Gantry plate','for 2040 V-slot, 4-wheel, Y carriage',1,15,'Rides the Y beam and carries the Z guide.'],
   ['endstop','Limit switch','micro switch, NC wiring',4,2,'Homing at power-up: X (2), Y, Z.'],
   ['chain','Cable chain','10 × 15 mm, 1 m lengths',7,6,'Carries motor and camera cables along X and Y without snagging.']]],
