@@ -336,9 +336,9 @@ const PARTS=[
  ['X / Y motion',[
   ['motor','NEMA17 stepper motor','0.59 Nm, 1.8°, 5 mm shaft',3,0,'Two drive X (one per rail, so the beam cannot skew), one drives Y.'],
   ['zmotor','NEMA17 stepper with 24 V brake','fail-safe brake, 5 mm shaft',1,0,'Drives Z; the brake holds the mast if the power goes off.'],
-  ['belt','GT2 timing belt','6 mm wide, 10 m roll',1,0,'X belts on both rails, Y belt on the beam, Z belt on the mast (about 9.5 m used).'],
+  ['belt','GT2 timing belt','6 mm wide, 15 m roll',1,0,'X belts on both rails (2 × 2.7 m), Y loop on the beam (3.9 m), Z belt on the mast (2.3 m): about 11.6 m used, plus spare.'],
   ['pulley','GT2 20-tooth pulley','5 mm bore',4,0,'On each motor shaft.'],
-  ['idler','GT2 idler pulley','toothless, 5 mm bore',4,0,'At the far end of each belt.'],
+  ['idler','GT2 idler pulley','toothless, 5 mm bore',7,0,'Two beside the motor pulley on each X plate and on the Z guide (they wrap the belt round the pulley), one at the far end of the Y beam.'],
   ['wheel','V-wheel kit','solid V-wheel, bearings, eccentric spacer',16,0,'4 per X plate, 4 on the Y carriage, 4 on the Z guide. Eccentric spacers take out play.'],
   ['xplate','Gantry plate','for 2040 V-slot, 4-wheel',2,0,'Rides each X rail and carries the Y beam.'],
   ['ybeam','2040 V-slot aluminium profile','1.8 m, Y beam',1,0,'Spans the frame between the X plates; the Y carriage rolls along it.'],
