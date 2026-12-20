@@ -327,7 +327,8 @@ const PARTS=[
   ['upright','2040 V-slot aluminium profile','2.4 m, vertical posts',4,0,'The four posts. 2040 V-slot so the frame can be squared and extended with T-nuts.'],
   ['xrail','2040 V-slot aluminium profile','2.4 m, X rails on top',2,0,'Top rails along X. The X plates roll on their V-grooves.'],
   ['yend','2040 V-slot aluminium profile','1.8 m, top end rails',2,0,'Close the top rectangle and keep it square.'],
-  ['corner','Corner cube + angle gussets','for 2040, with M5 screws',16,0,'Join posts and rails. Gussets keep the frame from racking when the gantry stops.'],
+  ['corner','3-way end corner bracket','20-series, M5 screws (e.g. POWERTEC 74004N)',4,0,'Joins post and X rail on the outside of each top corner.'],
+  ['gusset','L-bracket / angle gusset','20-series, M5 screws',8,0,'Two per top corner, inside: post to X rail, end rail to X rail.'],
   ['foot','Levelling foot','M8, swivel base',4,0,'Level the frame on an uneven floor so the rails stay flat.'],
   ['fasten','T-nuts and M5 screws','pack of 200',1,0,'All profile joints and plate mounts.']]],
  ['X / Y motion',[
@@ -454,7 +455,7 @@ function frameModel(L,W,H){
     g.add(at(Cyl(.03,.006,'dark','foot',24),x,y,.012));g.add(at(Cyl(.006,.022,'steel','foot',12),x,y,.022));
     g.add(at(Box(.044,.044,.044,'dark','corner'),x,y,H-.02));
     g.add(at(Box(.02,.006,.05,'dark','corner'),x+(x?-.03:.03),y+(y?.023:-.023),H-.07));g.add(at(Box(.006,.02,.05,'dark','corner'),x+(x?.023:-.023),y+(y?-.03:.03),H-.07))
-    // M5 button-head screws into T-nuts: two through each gusset, one on each corner cube face
+    // M5 button-head screws into T-nuts: two through each L-bracket, four through each 3-way corner bracket
     for(const dz of[-.012,.012]){const s1=Cyl(.0042,.003,'steel','fasten',12);s1.rotation.x=0;g.add(at(s1,x+(x?-.03:.03),y+(y?.0275:-.0275),H-.07+dz));
       const s2=Cyl(.0042,.003,'steel','fasten',12);s2.rotation.set(0,0,Math.PI/2);g.add(at(s2,x+(x?.0275:-.0275),y+(y?-.03:.03),H-.07+dz))}
     for(const[sx,sy]of[[1,0],[-1,0],[0,1],[0,-1]]){const s3=Cyl(.0042,.003,'steel','fasten',12);if(sx)s3.rotation.set(0,0,Math.PI/2);else s3.rotation.x=0;g.add(at(s3,x+sx*.0235,y+sy*.0235,H-.02))}}
@@ -879,16 +880,16 @@ const ASM_DEF=(X)=>{const{pid,box,cyl,grp,isCar,isGuide,podTop,headOnly,xMotor,y
   items:[['Levelling foot',m=>pid(m,'foot'),[0,0,.25],,'Take the four levelling feet. One goes under each corner of the frame, screwed into the hole in the bottom end of a post. Here is the front-left one. The other three go under the other three corners in exactly the same way.']],focus:'flb'},
  {sec:0,t:'Stand the four posts',d:'The four posts are the corners of the frame.',tools:'Tape measure',chk:'Posts 2.4 m apart along X and 1.8 m along Y, outside faces. Both floor diagonals equal within 5 mm.',
   items:[['2040 post, 2.4 m',m=>pid(m,'upright'),[0,0,.9],,'Take the four 2.4 metre 2040 posts. Stand one upright on each foot, so they form a rectangle: 2.4 metres apart along the long side, 1.8 metres along the short side. The wide 40 millimetre face of each post points along the long side.']],focus:'all'},
- {sec:0,t:'Corner cubes',d:'Corner cubes join each post to the two top rails.',tools:'3 mm hex key',chk:'Each cube sits flat on its post, no gap.',
-  items:[['Corner cube',m=>pid(m,'corner')&&box(m,.044,.044,.044),[0,0,.2],,'Take the four corner cubes. One sits on the very top of each post. Push it down until it touches the post, then fix it with one M5 screw down into the centre hole of the post.']],focus:'fl'},
- {sec:0,t:'X rails on top',d:'The two long X rails carry the whole gantry.',tools:'Hands',chk:'Rail ends flush with the outer faces of the cubes.',
-  items:[['2040 X rail, 2.4 m',m=>pid(m,'xrail'),[0,0,.5],,'Take the two 2.4 metre X rails. Before you lift them, drop four spring T-nuts into the inside slot of each rail. Then lay one rail across the two front cubes, and the other across the two back cubes.']],focus:'all'},
+ {sec:0,t:'Corner brackets',d:'A bolt-on 3-way bracket joins each post to its X rail at every top corner.',tools:'3 mm hex key',chk:'Each bracket sits flat on the post, no gap.',
+  items:[['3-way end corner bracket',m=>pid(m,'corner')&&box(m,.044,.044,.044),[0,0,.2],,'Take the four 3-way end corner brackets. Drop T-nuts into the outer slots at the top of each post. Hold a bracket on the outside of each top corner, its top flush with the post top, and screw it loosely to the post. No drilling or tapping.']],focus:'fl'},
+ {sec:0,t:'X rails on top',d:'The two long X rails carry the whole gantry.',tools:'Hands',chk:'Rail ends flush with the outer faces of the posts.',
+  items:[['2040 X rail, 2.4 m',m=>pid(m,'xrail'),[0,0,.5],,'Take the two 2.4 metre X rails. Before you lift them, drop four spring T-nuts into the inside slot of each rail. Then lay one rail across the tops of the two front posts, and the other across the two back posts, ends flush with the outer faces of the posts, so each rail end sits in its corner bracket.']],focus:'all'},
  {sec:0,t:'End rails close the top',d:'The two short end rails close the top into a rectangle.',tools:'Tape measure, square',chk:'Both top diagonals equal within 2 mm: the frame is square.',
-  items:[['2040 end rail, 1.8 m',m=>pid(m,'yend'),[0,0,.5],,'Take the two 1.8 metre end rails. Lay one across the two left cubes and one across the two right cubes. Now measure both diagonals of the top rectangle, and push the frame until they are the same.']],focus:'all'},
- {sec:0,t:'Angle gussets',d:'Gussets stop the frame racking when the gantry stops.',tools:'Hands',chk:'Each gusset touches both the post and the rail.',
-  items:[['Angle gusset',m=>pid(m,'corner')&&!box(m,.044,.044,.044),'out',,'Take the eight angle gussets, two for every top corner. At each corner, one goes against the X rail and one against the end rail, just below the cube, bridging from the post to the rail. Watch the front-left corner: one, then the other.']],focus:'fl'},
+  items:[['2040 end rail, 1.8 m',m=>pid(m,'yend'),[0,0,.5],,'Take the two 1.8 metre end rails. Fit one between the two X rails at the left end and one at the right end. Now measure both diagonals of the top rectangle, and push the frame until they are the same.']],focus:'all'},
+ {sec:0,t:'L-brackets',d:'L-brackets stop the frame racking when the gantry stops.',tools:'Hands',chk:'Each L-bracket touches both parts it joins.',
+  items:[['L-bracket',m=>pid(m,'corner')&&!box(m,.044,.044,.044),'out',,'Take the eight L-brackets, two for every top corner. At each corner, one goes on the inside, from the post up to the second slot of the X rail; the other joins the end rail to the X rail. Watch the front-left corner: one, then the other.']],focus:'fl'},
  {sec:0,t:'Screw every joint',d:'Now every joint gets its screws.',tools:'3 mm hex key',chk:'Push a top corner hard: the frame must not rack.',
-  items:[['M5×10 screw + T-nut',m=>pid(m,'fasten'),'out',,'Take thirty-two M5 by 10 button screws, eight per corner. Two go through each gusset into the T-nuts behind it, and one goes into each of the four side faces of the corner cube. Snug them all, check the diagonals once more, then tighten fully.']],focus:'fl'},
+  items:[['M5×10 screw + T-nut',m=>pid(m,'fasten'),'out',,'Take thirty-two M5 by 10 button screws, eight per corner. Two go through each L-bracket into the T-nuts behind it, and four go through the 3-way corner bracket into the post and the X rail. Snug them all, check the diagonals once more, then tighten fully.']],focus:'fl'},
  {sec:0,t:'Level the frame',d:'Put a spirit level on each top rail, along and across. Turn the feet, highlighted, until the bubble is centred both ways, then lock the foot nuts.',tools:'Spirit level, 13 mm spanner',chk:'Rails level both ways; the frame does not rock.',
   hl:m=>pid(m,'foot'),items:[],focus:'flb'},
  {sec:0,t:'Idler pulleys',d:'Idlers turn the X belts round at the rail ends.',tools:'3 mm hex key',chk:'Each idler spins freely with no wobble.',
