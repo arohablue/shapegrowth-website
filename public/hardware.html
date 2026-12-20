@@ -191,7 +191,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
     <div class="card" id="realCard"><span class="eyebrow">Real COLMAP for this scene</span><div id="realBody"><span>No COLMAP run for this scene yet.</span></div></div>
     <div class="card" id="partCard"><span class="eyebrow">Part</span><div id="partBody"><span>Click any part of the rig, or a row in the parts list below.</span></div></div>
   </div>
-<div id="laservs" style="margin-top:28px">
+<div id="laservs" hidden style="display:none;margin-top:28px">
   <h3 style="font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:10px">Laser scanner vs our camera rig</h3>
   <p class="note">The same simulated plants scanned two ways, and both turned into a 3D surface the same way and scored against the true plant. Laser: a PlantEye-type line scanner on an overhead gantry, as commercial systems are built. Two-head laser: two such heads tilted 30° from vertical, one from each side, like Phenospex TraitFinder (Phenospex gives no tilt; 30° is our assumption). Camera: our ring at 5 heights plus an overhead pass. Share of the plant within 5 mm of the reconstructed surface.</p>
   <div class="tbl"><table id="lzTab"><thead><tr><th class="l">Crop</th><th>Plants</th><th>Laser: whole plant</th><th>Two-head laser: whole plant</th><th>Camera: whole plant</th><th>Laser: stems</th><th>Two-head laser: stems</th><th>Camera: stems</th><th>Laser: base</th><th>Camera: base</th><th>Laser: typical error</th><th>Camera: typical error</th></tr></thead><tbody></tbody></table></div>
