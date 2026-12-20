@@ -163,7 +163,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
   <div class="demo-only" id="scanWrap"><iframe id="scanF" src="hardware/scan.html" title="Imaging rig scanning simulated plants, with the 3D reconstruction" loading="lazy" style="width:100%;height:min(860px,92vh);border:0;border-radius:10px;display:block"></iframe>
-    <p class="note" style="margin:8px 0">Full-size rig (2.4 × 1.8 × 2.4 m frame) driving its real camera path around simulated plants. Drag to turn it, scroll or use + / − to zoom in on any part, or <a href="hardware/scan.html" target="_blank" rel="noopener">open it full screen</a>. Simulated scan with ideal camera positions; in a separate single-plant test with simulated mast sway, typical surface error rose from 0.3 to 0.6 mm.</p></div>
+    <p class="note" style="margin:8px 0">Full-size rig (2.4 × 1.8 × 2.4 m frame) driving its real camera path around simulated plants. Drag to turn it, scroll or use + / − to zoom in on any part, or <a href="hardware/scan.html" target="_blank" rel="noopener">open it full screen</a>. Simulated scan with ideal camera positions.</p></div>
   <div id="demoBar"><label for="dSen">Scanner<select id="dSen"><option value="cam">Our camera rig</option><option value="laser">Laser scanner (PlantEye-type)</option></select></label><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><input type="checkbox" id="dApp" hidden aria-hidden="true"><input type="checkbox" id="dWire" checked hidden aria-hidden="true"><span class="chk" style="align-self:center;opacity:.7">Press <kbd>T</kbd> for photo texture</span><span id="texNote" style="align-self:center;font-size:12px;opacity:.75"></span></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
@@ -176,7 +176,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
     <div class="flash" id="flash"></div>
     <span class="cap" id="insCap" hidden>Live camera</span>
   </div>
-  <p class="note demo-only" id="swayNote" style="margin:8px 0">Simulated scan with ideal camera positions. In a separate single-plant test with simulated mast sway, typical surface error rose from 0.3 to 0.6 mm.</p>
+  <p class="note demo-only" id="swayNote" style="margin:8px 0">Simulated scan with ideal camera positions.</p>
   <div class="timeline">
     <button type="button" id="play">Pause</button>
     <input type="range" id="scrub" min="0" max="1" value="0" aria-label="Camera stop">
@@ -228,7 +228,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 
 
 
-<section id="assemble">
+<section id="assemble" hidden style="display:none">
   <h2>How to assemble</h2>
   <p class="note">A narrated build guide, about 15 minutes long, rendered from the same 3D model as the viewer above. It has 34 steps in build order, and every part gets its own moment: the narrator names it and says how many you need, a pulsing outline shows exactly where it goes, then it slides into place. The finished rig shows faintly in the background the whole time, and each step lists the tools and a check to do before you move on. This is a design rendering; the rig has not been built yet. <a class="buy" href="hardware.html?assemble=1" target="_blank" rel="noopener">Play the assembly live in 3D</a> (silent, same steps)</p>
   <video controls playsinline preload="metadata" poster="hardware/assembly_poster.jpg" style="width:100%;max-width:1100px;display:block;border:1px solid var(--line);background:var(--panel)">
@@ -1181,7 +1181,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELEC
   const k=e.key.toLowerCase(),id=k==='t'?'dApp':null;if(!id)return;const c=$(id);c.checked=!c.checked;c.dispatchEvent(new Event('change'));e.preventDefault()});
 $('dMesh').addEventListener('change',buildColmap);
 ['dCrop','dN','dSp','dSen'].forEach(id=>$(id).addEventListener('change',()=>{S.userSp=id==='dSp';demoOpts();demoGo();lzNote()}));
-function lzNote(){const L=$('dSen').value==='laser';$('swayNote').textContent=L?'Simulated PlantEye-type laser scan of the same plants: one head 50 cm above the canopy, 2048 points per line, a line every 1 mm, 0.3 mm depth noise (public F600 figures, not measured). Points are turned into a surface and scored exactly like our camera rig.':'Simulated scan with ideal camera positions. In a separate single-plant test with simulated mast sway, typical surface error rose from 0.3 to 0.6 mm.'}
+function lzNote(){const L=$('dSen').value==='laser';$('swayNote').textContent=L?'Simulated PlantEye-type laser scan of the same plants: one head 50 cm above the canopy, 2048 points per line, a line every 1 mm, 0.3 mm depth noise (public F600 figures, not measured). Points are turned into a surface and scored exactly like our camera rig.':'Simulated scan with ideal camera positions.'}
 document.querySelectorAll('[data-dmode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-dmode]').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=document.querySelector(`.seg button[data-mode="${b.dataset.dmode}"]`);if(m)m.click()}));
 $('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'});
 $('scrub').addEventListener('input',e=>{S.i=+e.target.value;S.play=false;$('play').textContent='Play';placeStop()});
