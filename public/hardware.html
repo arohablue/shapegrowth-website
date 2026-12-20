@@ -162,8 +162,8 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div class="demo-only" id="scanWrap"><iframe id="scanF" src="hardware/scan.html?v=945f08a7" title="Imaging rig scanning simulated plants, with the 3D reconstruction" loading="lazy" style="width:100%;height:min(860px,92vh);border:0;border-radius:10px;display:block"></iframe>
-    <p class="note" style="margin:8px 0">Full-size rig (2.4 × 1.8 × 2.4 m frame) driving its real camera path around simulated plants. Drag to turn it, scroll or use + / − to zoom in on any part, or <a href="hardware/scan.html" target="_blank" rel="noopener">open it full screen</a>. The rig's motion is a live physics simulation (MuJoCo); the 3D reconstruction was computed beforehand from ideal camera positions.</p></div>
+  <div class="demo-only" id="scanWrap"><iframe id="scanF" src="hardware/scan.html?v=0fa9ae55" title="Imaging rig scanning simulated plants, with the 3D reconstruction and live physics" loading="lazy" style="width:100%;height:min(1120px,96vh);border:0;border-radius:10px;display:block"></iframe>
+    <p class="note" style="margin:8px 0">Full-size rig (2.4 × 1.8 × 2.4 m frame) driving its real camera path around simulated plants. Drag to turn it, scroll or use + / − to zoom in on any part, or <a href="hardware/scan.html" target="_blank" rel="noopener">open it full screen</a>. Every motion is a live MuJoCo physics simulation: the frame flexes, belts stretch, motors are force-limited and the mast hangs in its guide. Under the view you can push the frame, cut the power or take off the braces and see what happens. The 3D reconstruction was computed beforehand from ideal camera positions.</p></div>
   <div id="demoBar"><label for="dSen">Scanner<select id="dSen"><option value="cam">Our camera rig</option><option value="laser">Laser scanner (PlantEye-type)</option></select></label><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><input type="checkbox" id="dApp" hidden aria-hidden="true"><input type="checkbox" id="dWire" checked hidden aria-hidden="true"><span class="chk" style="align-self:center;opacity:.7">Press <kbd>T</kbd> for photo texture</span><span id="texNote" style="align-self:center;font-size:12px;opacity:.75"></span></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
@@ -329,10 +329,13 @@ const PARTS=[
   ['yend','2040 V-slot aluminium profile','1.8 m, top end rails',2,0,'Close the top rectangle and keep it square.'],
   ['corner','3-way end corner bracket','20-series, M5 screws (e.g. POWERTEC 74004N)',4,0,'Joins post and X rail on the outside of each top corner.'],
   ['gusset','L-bracket / angle gusset','20-series, M5 screws',8,0,'Two per top corner, inside: post to X rail, end rail to X rail.'],
+  ['brace','2020 V-slot aluminium profile','0.55 m, 45° knee braces',8,0,'Two per top corner, post to top rail.'],
+  ['bracejoint','45° brace end bracket','20-series, M5 screws',16,0,'One at each end of every knee brace.'],
   ['foot','Levelling foot','M8, swivel base',4,0,'Level the frame on an uneven floor so the rails stay flat.'],
   ['fasten','T-nuts and M5 screws','pack of 200',1,0,'All profile joints and plate mounts.']]],
  ['X / Y motion',[
-  ['motor','NEMA17 stepper motor','0.59 Nm, 1.8°, 5 mm shaft',4,0,'Two drive X (one per rail, so the beam cannot skew), one drives Y, one drives Z.'],
+  ['motor','NEMA17 stepper motor','0.59 Nm, 1.8°, 5 mm shaft',3,0,'Two drive X (one per rail, so the beam cannot skew), one drives Y.'],
+  ['zmotor','NEMA17 stepper with 24 V brake','fail-safe brake, 5 mm shaft',1,0,'Drives Z; the brake holds the mast if the power goes off.'],
   ['belt','GT2 timing belt','6 mm wide, 10 m roll',1,0,'X belts on both rails, Y belt on the beam, Z belt on the mast (about 9.5 m used).'],
   ['pulley','GT2 20-tooth pulley','5 mm bore',4,0,'On each motor shaft.'],
   ['idler','GT2 idler pulley','toothless, 5 mm bore',4,0,'At the far end of each belt.'],
@@ -888,8 +891,10 @@ const ASM_DEF=(X)=>{const{pid,box,cyl,grp,isCar,isGuide,podTop,headOnly,xMotor,y
   items:[['2040 end rail, 1.8 m',m=>pid(m,'yend'),[0,0,.5],,'Take the two 1.8 metre end rails. Fit one between the two X rails at the left end and one at the right end. Now measure both diagonals of the top rectangle, and push the frame until they are the same.']],focus:'all'},
  {sec:0,t:'L-brackets',d:'L-brackets stop the frame racking when the gantry stops.',tools:'Hands',chk:'Each L-bracket touches both parts it joins.',
   items:[['L-bracket',m=>pid(m,'corner')&&!box(m,.044,.044,.044),'out',,'Take the eight L-brackets, two for every top corner. At each corner, one goes on the inside, from the post up to the second slot of the X rail; the other joins the end rail to the X rail. Watch the front-left corner: one, then the other.']],focus:'fl'},
+ {sec:0,t:'Knee braces',d:'Eight short diagonal braces stop the frame racking and swaying when the gantry starts and stops.',tools:'3 mm hex key',chk:'Each brace at 45°, both legs 0.4 m.',
+  items:[['2020 knee brace, 0.55 m',m=>false,'out',,'Take the eight 0.55 metre 2020 braces and sixteen 45 degree brace brackets. At every top corner, fit one brace from the post, 0.4 metres below the top, up to the X rail 0.4 metres from the corner, and a second from the post to the end rail the same way.']],focus:'fl'},
  {sec:0,t:'Screw every joint',d:'Now every joint gets its screws.',tools:'3 mm hex key',chk:'Push a top corner hard: the frame must not rack.',
-  items:[['M5×10 screw + T-nut',m=>pid(m,'fasten'),'out',,'Take thirty-two M5 by 10 button screws, eight per corner. Two go through each L-bracket into the T-nuts behind it, and four go through the 3-way corner bracket into the post and the X rail. Snug them all, check the diagonals once more, then tighten fully.']],focus:'fl'},
+  items:[['M5×10 screw + T-nut',m=>pid(m,'fasten'),'out',,'Take sixty-four M5 by 10 button screws, sixteen per corner. Two go through each L-bracket and each brace bracket into the T-nuts behind it, and four go through the 3-way corner bracket into the post and the X rail. Snug them all, check the diagonals once more, then tighten fully.']],focus:'fl'},
  {sec:0,t:'Level the frame',d:'Put a spirit level on each top rail, along and across. Turn the feet, highlighted, until the bubble is centred both ways, then lock the foot nuts.',tools:'Spirit level, 13 mm spanner',chk:'Rails level both ways; the frame does not rock.',
   hl:m=>pid(m,'foot'),items:[],focus:'flb'},
  {sec:0,t:'Idler pulleys',d:'Idlers turn the X belts round at the rail ends.',tools:'3 mm hex key',chk:'Each idler spins freely with no wobble.',
@@ -924,7 +929,7 @@ const ASM_DEF=(X)=>{const{pid,box,cyl,grp,isCar,isGuide,podTop,headOnly,xMotor,y
  {sec:1,t:'Z guide plate',d:'The Z guide holds the mast upright and moves it up and down.',tools:'3 mm hex key',chk:'Guide plate vertical; its four wheels line up in one plane.',
   items:[['Z guide plate',m=>pid(m,'zguide'),[.15,0,0],,'Take the Z guide plate. It bolts below the Y carriage, standing upright, so it hangs under the beam.'],
          ['V-wheel kit',m=>pid(m,'wheel')&&isGuide(m),[.12,0,0],,'Take four V-wheel kits. They bolt to the guide plate in a square, around the place the mast will pass through.'],
-         ['NEMA17 stepper',m=>pid(m,'motor')&&isGuide(m),[.15,0,0],,'Take the last NEMA 17 motor. It bolts to the guide plate beside the wheels. This is the Z motor.'],
+         ['NEMA17 stepper',m=>pid(m,'motor')&&isGuide(m),[.15,0,0],,'Take the NEMA 17 motor with the brake. It bolts to the guide plate beside the wheels. This is the Z motor. Wire its brake to the 24 volt supply, so a power cut clamps it.'],
          ['GT2 20T pulley',m=>pid(m,'pulley')&&isGuide(m),[.15,0,0],,'Take the last G T 2 pulley, and fix it on the Z motor\'s shaft.']],focus:'car'},
  {sec:1,t:'Sliding mast',d:'The mast carries the camera to every height.',tools:'2.5 mm hex key, 8 mm spanner',chk:'Mast slides by hand with no play, and stays put when the motor is powered.',
   items:[['2020 mast, 2 m',m=>pid(m,'mast'),[0,0,.9],,'Take the 2 metre 2020 mast. Lower it from above, down through the guide plate, between its four wheels, so it hangs straight down toward the plants.'],
