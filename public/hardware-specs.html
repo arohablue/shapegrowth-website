@@ -333,19 +333,21 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   <p class="note">Buy the motor and camera cables at full-size length now and coil the spare. Prices for the shorter profiles are scaled from the full-size ones.</p>
 </section>
 
-<section id="portrig"><h2>Portable rig: rides fully built in a small car</h2>
-  <p>The biggest version sized to go in a Mazda CX-30 with the back seats folded, without taking it apart. It scans one small plant or seedling. Same motors, electronics and camera as the bigger rigs.</p>
-  <img src="hardware/portable_rig.jpg" alt="Portable rig in the MuJoCo model, carriages centred and mast lowered for the drive" loading="lazy" style="width:100%;max-width:900px;display:block;border:1px solid var(--line);border-radius:6px;margin:12px 0">
-  <div class="tbl"><table><tbody>
-    <tr><td class="l">Outside size, everything included (X × Y × height)</td><td class="l"><b>1.30 × 0.90 × 0.65 m</b> (4.3 × 2.9 × 2.1 ft)</td></tr>
-    <tr><td class="l">Camera reach (X × Y)</td><td class="l">0.88 × 0.56 m</td></tr>
-    <tr><td class="l">Camera height above the table</td><td class="l">0.06 to 0.27 m</td></tr>
-    <tr><td class="l">Plant</td><td class="l">1, up to about 15 cm wide and 15 cm tall with the pot</td></tr>
-    <tr><td class="l">Height while scanning</td><td class="l">0.74 m, when the mast is up</td></tr>
-    <tr><td class="l">Parts (estimate)</td><td class="l" id="pdT"></td></tr>
-    <tr><td class="l">Growing it to full size later</td><td class="l" id="pdG"></td></tr></tbody></table></div>
-  <p class="note">Outside size, assembly and full camera travel checked in the MuJoCo physics engine: no collisions. Not built yet, and no scan at this size has been reconstructed yet. The car fit is an estimate: measure the narrowest width and height of the hatch opening and the floor length first. The camera works 20 to 25 cm from the plant, so check the lens focuses at that distance before ordering.</p>
-  <p class="note">For the drive: centre the carriages, lower the mast, clamp both, take off the camera, carry the plant separately, strap the rig down. Two people should lift it. On arrival: level the feet, then home all axes. It needs mains power or a power station.</p>
+<section id="portrig"><h2>Portable rig: one plant, short or tall, rides in a small car</h2>
+  <p>The frame stays built, with motors, belts and electronics in place, and is sized for a Mazda CX-30 with the back seats folded. On site, four legs and the mast bolt on. The camera then covers anything from a seedling to a plant about 50 cm tall.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0">
+    <figure style="margin:0"><img src="hardware/portable_rig.jpg?v=2" alt="Portable rig standing on its legs, scanning a plant, MuJoCo model" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">Scanning: on its legs, mast fitted</figcaption></figure>
+    <figure style="margin:0"><img src="hardware/portable_rig_car.jpg" alt="Portable rig frame at car height without legs and mast, MuJoCo model" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">In the car: legs and mast off</figcaption></figure></div>
+  <div class="tbl"><table><thead><tr><th class="l"></th><th class="l">In the car</th><th class="l">Scanning</th></tr></thead><tbody>
+    <tr><td class="l">Outside size, everything included (X × Y × height)</td><td class="l"><b>1.30 × 0.90 × 0.65 m</b> (4.3 × 2.9 × 2.1 ft)</td><td class="l"><b>1.30 × 0.90 × 1.20 m</b> (4.3 × 2.9 × 3.9 ft), plus the mast above</td></tr>
+    <tr><td class="l">Loose pieces</td><td class="l">4 legs (0.55 m), mast (0.9 m), camera</td><td class="l">none</td></tr>
+    <tr><td class="l">Plant</td><td class="l">carried separately</td><td class="l">1, up to about 50 cm tall with the pot and 15 cm wide</td></tr>
+    <tr><td class="l">Camera height above the table</td><td class="l"></td><td class="l">0.07 to 0.82 m</td></tr>
+    <tr><td class="l">Camera reach (X × Y)</td><td class="l"></td><td class="l">0.88 × 0.56 m</td></tr>
+    <tr><td class="l">Parts (estimate)</td><td class="l" id="pdT"></td><td class="l"></td></tr>
+    <tr><td class="l">Growing it to full size later</td><td class="l" id="pdG"></td><td class="l"></td></tr></tbody></table></div>
+  <p class="note">Outside size, assembly and full camera travel checked in the MuJoCo physics engine: no collisions. Not built yet, and no scan at this size has been reconstructed yet. Plant size is worked out from the camera reach with the camera 20 to 25 cm away, so check the lens focuses at that distance before ordering. The car fit is an estimate: measure the narrowest width and height of the hatch opening and the floor length first.</p>
+  <p class="note">On site: bolt each leg on with two joining plates, slide the mast into its guide, fit the camera, level the feet, then home all axes. The mast rises to about 1.85 m above the table, so use a low table or the floor under a normal ceiling. Two people should lift the frame. It needs mains power or a power station.</p>
   <div class="tbl"><table id="gtab"><thead><tr><th></th><th class="l">Part</th><th class="l">Portable spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">For full size later</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </section>
 
@@ -876,13 +878,16 @@ function parts(){
 const SMALL={upright:['1.0 m, vertical posts',4,12,'2.4 m',112,'Swap'],xrail:['1.32 m, X rails on top (cut from 1.5 m)',2,17,'2.56 m',68,'Swap'],yend:['1.18 m, top end rails',2,14,'1.8 m',42,'Swap'],
   ybeam:['1.3 m, Y beam',1,16,'1.9 m',24,'Swap'],mast:['0.9 m, sliding Z mast',1,9,'2.0 m',18,'Swap'],belt:['6 mm wide, 15 m roll (about 7 m used)',1,20,'one more roll',20,'Add'],chain:['10 × 15 mm, 1 m lengths',4,6,'3 more lengths',18,'Add']};
 const PORTABLE={upright:['0.45 m, vertical posts',4,7,'2.4 m',112,'Swap'],xrail:['1.26 m, X rails on top (cut from 1.5 m)',2,17,'2.56 m',68,'Swap'],yend:['0.74 m, top end rails',2,9,'1.8 m',42,'Swap'],brace:['0.24 m, 45° knee braces',8,2.5,'0.55 m',32,'Swap'],
-  ybeam:['0.86 m, Y beam',1,10,'1.9 m',24,'Swap'],mast:['0.36 m, sliding Z mast',1,5,'2.0 m',18,'Swap'],belt:['6 mm wide, 15 m roll (about 5 m used)',1,20,'one more roll',20,'Add'],chain:['10 × 15 mm, 1 m lengths',3,6,'4 more lengths',24,'Add']};
-function tableParts(){smallTable(SMALL,'ttab','tdT','tdG');smallTable(PORTABLE,'gtab','pdT','pdG')}
-function smallTable(SM,tab,idT,idG){
+  ybeam:['0.86 m, Y beam',1,10,'1.9 m',24,'Swap'],mast:['0.9 m, sliding Z mast',1,9,'2.0 m',18,'Swap'],belt:['6 mm wide, 15 m roll (about 6 m used)',1,20,'one more roll',20,'Add'],chain:['10 × 15 mm, 1 m lengths',3,6,'4 more lengths',24,'Add']};
+function tableParts(){smallTable(SMALL,'ttab','tdT','tdG');smallTable(PORTABLE,'gtab','pdT','pdG',LEGS)}
+const LEGS=[['upright','2040 V-slot aluminium profile','0.55 m, bolt-on legs',4,8,'Not needed'],['joinp','2040 joining plate','4 holes, M5, two per leg',8,3,'Not needed']];
+function smallTable(SM,tab,idT,idG,extra=[]){
   let tot=0,full=0,grow=0,h='';
   for(const[grp,list]of PARTS){h+=`<tr class="grp"><td colspan="8">${grp}</td></tr>`;
     for(const[id,name,sp,q0,e0]of list){const c=SM[id],[spec,q,each]=c||[sp,q0,e0],t=q*each,bu=BUY[name];tot+=t;full+=q0*e0;if(c)grow+=c[4];
       h+=`<tr${c?' style="background:color-mix(in srgb,var(--s4) 16%,transparent)"':''}><td class="th">${THUMB[id]?`<img src="${THUMB[id]}" alt="${name}" width="64" height="48">`:''}</td><td class="l">${name}</td><td class="l">${spec}</td><td>${q}</td><td>$${each}</td><td>$${t.toFixed(0)}</td><td class="l">${c?`<b>${c[5]}</b>: ${c[3]} (+$${c[4]})`:'Reuse'}</td><td class="l">${bu?`<a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]}</a>`:''}</td></tr>`}}
+  if(extra.length){h+='<tr class="grp"><td colspan="8">Bolt-on legs</td></tr>';for(const[id,name,spec,q,each,note]of extra){tot+=q*each;const bu=BUY[name]||['https://www.amazon.com/s?k=2040+aluminum+extrusion+joining+plate','Amazon search'];
+    h+=`<tr><td class="th">${THUMB[id]?`<img src="${THUMB[id]}" alt="${name}" width="64" height="48">`:''}</td><td class="l">${name}</td><td class="l">${spec}</td><td>${q}</td><td>$${each}</td><td>$${q*each}</td><td class="l">${note}</td><td class="l"><a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]}</a></td></tr>`}}
   $(tab).tBodies[0].innerHTML=h;$(tab).tFoot.innerHTML=`<tr><td></td><td class="l" colspan="4"><b>Total (estimate)</b></td><td><b>$${tot}</b></td><td class="l"><b>+$${grow}</b></td><td></td></tr>`;
   $(idT).textContent='$'+tot;$('tdF').textContent='$'+full.toLocaleString();$(idG).textContent=`+$${grow}`}
 
