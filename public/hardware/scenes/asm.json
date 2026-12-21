@@ -138,5 +138,53 @@
    "at_2mm": 92.0,
    "at_5mm": 99.0
   }
+ },
+ {
+  "tag": "asm__tomato_medium_n4",
+  "species": "tomato",
+  "size": "medium",
+  "n": 4,
+  "strategy": "perimeter_z5",
+  "scan_s": 977.6,
+  "wobble_mm": [
+   1.643,
+   2.253,
+   2.477
+  ],
+  "camera_mm": [
+   1.54,
+   2.04,
+   8.27
+  ],
+  "acc_mm": {
+   "median": 1.32,
+   "p90": 2.17
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 84.1,
+    "within_5mm": 94.3,
+    "median_gap_mm": 1.34
+   },
+   "leaves": {
+    "within_2mm": 88.6,
+    "within_5mm": 95.3,
+    "median_gap_mm": 1.32
+   },
+   "stems": {
+    "within_2mm": 55.1,
+    "within_5mm": 88.1,
+    "median_gap_mm": 1.74
+   },
+   "base": {
+    "within_2mm": 77.4,
+    "within_5mm": 90.5,
+    "median_gap_mm": 1.44
+   }
+  },
+  "fscore": {
+   "at_2mm": 85.7,
+   "at_5mm": 95.9
+  }
  }
 ]
