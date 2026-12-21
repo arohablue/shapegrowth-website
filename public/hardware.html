@@ -140,7 +140,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 <div class="wrap">
 <header class="off">
   <span class="off-i cust-hide">03</span>
-  <div><h1 class="off-t">Imaging rig demo</h1><p class="lede demo-only" style="margin-top:8px">Watch the rig scan a bench of plants. The inset shows each photo as it is taken; the right panel shows the 3D plants built from those photos. Pick a plant type and how many plants.</p></div>
+  <div><h1 class="off-t">Imaging rig demo</h1><p class="lede demo-only" style="margin-top:8px">Watch the rig scan its plants. The inset shows each photo as it is taken; the right panel shows the 3D plants built from those photos. Pick the big or small rig, a plant type and how many plants.</p></div>
 </header>
 
 <section id="viewer">
@@ -162,7 +162,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
       <label class="chk"><input type="checkbox" id="lRcam"> COLMAP camera positions</label>
       <label class="chk" style="display:none"><input type="checkbox" id="lGrow" disabled> Growth arrows <span class="note" id="growNote">(after day 3)</span></label></span>
   </div>
-  <div class="demo-only" id="scanWrap"><iframe id="scanF" src="hardware/scan.html?v=822a4edb" title="Imaging rig scanning simulated plants, with the 3D reconstruction and live physics" loading="lazy" style="width:100%;height:900px;border:0;border-radius:10px;display:block"></iframe>
+  <div class="demo-only" id="scanWrap"><iframe id="scanF" data-src="hardware/scan.html?v=c8557ca4" title="Imaging rig scanning simulated plants, with the 3D reconstruction and live physics" style="width:100%;height:900px;border:0;border-radius:10px;display:block"></iframe>
     <p class="note" hidden style="display:none;margin:8px 0">Full-size rig (2.4 × 1.8 × 2.4 m frame) driving its real camera path around simulated plants. Drag to turn it, scroll or use + / − to zoom in on any part. Every motion is a live MuJoCo physics simulation: the frame flexes, belts stretch, motors are force-limited and the mast hangs in its guide. Under the view you can push the frame, cut the power or take off the braces and see what happens. The 3D reconstruction was computed beforehand from ideal camera positions.</p></div>
   <div id="demoBar"><label for="dSen">Scanner<select id="dSen"><option value="cam">Our camera rig</option><option value="laser">Laser scanner (PlantEye-type)</option></select></label><label for="dCrop">Plant type<select id="dCrop"></select></label><label for="dN">Plants<select id="dN"></select></label><label for="dSp" id="dSpL" hidden>Spacing<select id="dSp"></select></label><label for="dMesh" id="dMeshL" hidden>Surface<select id="dMesh"><option value="">Standard</option><option value="_poisson">Poisson</option></select></label><input type="checkbox" id="dApp" hidden aria-hidden="true"><input type="checkbox" id="dWire" checked hidden aria-hidden="true"><span class="chk" style="align-self:center;opacity:.7">Press <kbd>T</kbd> for photo texture</span><span id="texNote" style="align-self:center;font-size:12px;opacity:.75"></span></div>
   <div class="stage" id="stage">
@@ -349,13 +349,13 @@ const PARTS=[
  ['Z mast and camera pod',[
   ['zguide','Z guide plate','4-wheel, for 2020 V-slot',1,0,'Holds the mast vertical under the Y carriage.'],
   ['mast','2020 V-slot aluminium profile','2.0 m, sliding Z mast',1,0,'Slides through the guide. Belt-driven. Open issue: rises ~1.1 m above the frame on the overhead pass.'],
-  ['servo','Metal-gear servo','270°, 20 kg·cm, pan and tilt',2,0,'Pan the camera around the ring; tilt it down for the overhead pass.'],
+  ['servo','Serial-bus servo with encoder','12 V, full 360°, reports its real angle',2,0,'Pan the camera around the ring; tilt it down for the overhead pass.'],
   ['cam','Raspberry Pi HQ Camera','IMX477, 12.3 MP',1,0,'The only sensor. Fixed focus and exposure for the whole scan.'],
   ['lens','6 mm lens','CS-mount, 3 MP',1,0,'About 43° vertical field of view: 0.25 mm/pixel at 0.35 m.'],
   ['ring','LED ring flash','12 V, 24 LEDs, MOSFET trigger',1,0,'Even light on every shot, so photos match for COLMAP.'],
   ['pizero','Raspberry Pi Zero 2 W','with 32 GB SD card',1,0,'In the pod: captures each photo and sends it over Wi-Fi.'],
   ['pod','3D-printed pod and brackets','PETG',1,0,'Houses servos, camera, flash and Pi Zero.'],
-  ['podcable','Flexible pod cable','4-core, 4 m, power + servo',1,0,'Runs down the mast to the pod.']]],
+  ['podcable','Flexible pod cable','4-core, 8 m, power + servo',1,0,'Runs down the mast to the pod.']]],
  ['Electronics box',[
   ['ctrl','Controller board','MKS TinyBee: ESP32, 5 driver sockets, runs FluidNC',1,0,'Runs FluidNC: G-code motion, homing, servo and flash outputs.'],
   ['drivers','Stepper drivers','TMC2209, quiet mode',4,0,'One per motor.'],
@@ -1289,4 +1289,6 @@ async function loadCombos(){
     $('sens').innerHTML='<option value="">All sensors</option>'+ss.map(s=>`<option value="${s}">${(SCREENS.sensors[s]||{}).name||s}</option>`).join('');screensTable()}catch(e){}
 })();
 </script>
+<script>{const f=document.getElementById('scanF');addEventListener('message',e=>{const v=e.data&&e.data.sgRig;if(e.source!==f.contentWindow||!(v==='small'||v==='big'))return;const u=new URL(location.href);v==='small'?u.searchParams.set('rig','small'):u.searchParams.delete('rig');history.replaceState(null,'',u)});
+f.src=f.dataset.src+(new URLSearchParams(location.search).get('rig')==='small'?'&rig=small':'')}</script>
 <script>addEventListener('message',e=>{const h=e.data&&e.data.sgScanH;if(!h)return;document.querySelectorAll('iframe[src*="hardware/scan.html"]').forEach(f=>{if(f.contentWindow===e.source)f.style.height=(h+4)+'px'})})</script>

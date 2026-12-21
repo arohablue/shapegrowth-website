@@ -142,6 +142,8 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 .swbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}.swbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
 #sway svg text{font:12px var(--mono);fill:var(--muted)}.swk{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}.swk.dot{width:9px;height:9px;border-radius:50%}
 #npChart{overflow-x:auto}
+#rigBar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}#rigBar label{display:inline-flex;align-items:center;gap:10px}#rigBar select{min-height:38px}
+.rig-big [data-rig=small],.rig-small [data-rig=big]{display:none!important}
 #swSeg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 </style>
 
@@ -154,17 +156,64 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   <div><h1 class="off-t">Imaging rig · hardware</h1></div>
 </header>
 
-<section id="scanview"><h2>Simulator: physics and 3D reconstruction</h2>
-  <iframe src="/hardware/scan.html?v=822a4edb" title="Full-size imaging rig scanning simulated plants, with the 3D reconstruction and live physics readouts" loading="lazy" style="width:100%;height:900px;border:0;border-radius:10px;display:block"></iframe>
+<div id="rigBar"><label for="rigSel">Rig<select id="rigSel"><option value="big">Big rig, 1 to 20 plants</option><option value="small">Small rig, 1 plant</option></select></label></div>
+
+<section id="scanview"><h2>Physics and 3D reconstruction</h2>
+  <iframe id="scanF" data-src="/hardware/scan.html?v=c8557ca4" title="Imaging rig scanning simulated plants, with the 3D reconstruction and live physics readouts" style="width:100%;height:900px;border:0;border-radius:10px;display:block"></iframe>
   
 </section>
 
-<section id="physbuild" hidden style="display:none"><h2>Assembly, done in the physics engine</h2>
-  <p class="note">Both rigs are put together part by part in MuJoCo, the same physics engine that runs the simulator above. Every part is a rigid body at its real size, a hand screws each bracket in, and the engine checks every contact along the way. Then the rig is switched on, homed and driven through its full travel and a scan, and the engine checks again that nothing collides. <span id="cornerNote">The videos show an earlier corner bracket; the flat-plate corner in the parts list and guides passed the same check.</span></p>
-  <div style="display:flex;gap:16px;flex-wrap:wrap">
-    <figure style="margin:0;flex:1 1 420px;min-width:0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_full.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Full-size rig assembled in MuJoCo"><source src="hardware/assembly_physics_full.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px"><b>Full size</b> · 2.56 × 1.8 × 2.4 m frame, 1 to 20 plants</figcaption></figure>
-    <figure style="margin:0;flex:1 1 420px;min-width:0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_table.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Table-top rig assembled in MuJoCo"><source src="hardware/assembly_physics_table.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px"><b>Table top</b> · same parts, shorter rails: 1.32 × 1.22 × 1.07 m frame, one plant up to about 50 cm tall</figcaption></figure>
-  </div>
+<section id="physbuild" data-rig="big"><h2>Full-size rig: assembly in the physics engine</h2>
+  <p class="note">The rig in the simulator above, put together part by part in MuJoCo, in the same order as the build guide below. Every part is a rigid body at its real size, and the engine checks each one for collisions, then the full camera travel.</p>
+  <figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_full.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Full-size rig assembled in MuJoCo"><source src="hardware/assembly_physics_full.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px">2.56 × 1.8 × 2.4 m frame, 1 to 20 plants</figcaption></figure>
+</section>
+
+<section id="pdfguide" data-rig="big"><h2>Full build guide (PDF)</h2><p class="note">Everything in one printable file: specs, tools, the full parts list with clickable buy and video links, all 47 assembly steps with pictures, the wiring table and a first power-up checklist. <a href="/hardware/imaging-rig-build-guide.pdf" target="_blank" rel="noopener">Download the build guide (PDF, 7 MB)</a></p></section>
+
+<section id="axes" data-rig="big"><h2>Assembly guide, step by step</h2>
+  <p class="note">Each part slides into place in colour, then you see what it moves. Four pages, every build step from the floor plates to power-up: frame and X, Y, Z, then camera head and wiring. It plays by itself; use Next and Back, or drag to turn it. The frame is drawn shorter than the real one.</p>
+  <iframe src="/hardware/axes/1-x-axis.html?v=10036d7e" allow="fullscreen" allowfullscreen title="Step-by-step 3D build of the X, Y and Z axes" loading="lazy" style="width:100%;height:min(640px,80vh);border:1px solid var(--line);border-radius:2px;display:block"></iframe>
+</section>
+
+<section id="parts" data-rig="big"><h2 id="partsH">Hardware</h2>
+  
+  <p class="note">Quantities are for one 2.56 × 1.8 × 2.4 m frame. Prices are US estimates before tax. Links go to a vendor product page where one was checked to load on Dec 10, 2026 (Raspberry Pi, Rat Rig, StepperOnline, BIQU, SparkFun); the rest are Amazon searches for the exact spec, not checked listings.</p>
+  <div class="tbl"><table id="ptab"><thead><tr><th></th><th class="l">Part</th><th class="l">Spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">Buy</th><th class="l">Video</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</section>
+
+<section id="portrig" data-rig="small"><h2>Smaller rig: portable, one plant, short or tall, rides in a small car</h2>
+  <p><a href="hardware/portable-rig-build-guide.pdf" target="_blank" rel="noopener"><b>Download the step-by-step build guide (PDF)</b></a></p>
+  <p>The frame stays built, with motors, belts and electronics in place, and is sized for a Mazda CX-30 with the back seats folded. On site, four legs and the mast bolt on. The camera then covers anything from a seedling to a plant about 50 cm tall.</p>
+  <figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_portable.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Portable rig assembled in MuJoCo"><source src="hardware/assembly_physics_portable.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px">The whole build in the physics engine, in the order of the PDF guide.</figcaption></figure>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0">
+    <figure style="margin:0"><img src="hardware/portable_rig.jpg?v=3" alt="Portable rig standing on its legs, scanning a plant, MuJoCo model" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">Scanning: on its legs, mast fitted</figcaption></figure>
+    <figure style="margin:0"><img src="hardware/portable_rig_car.jpg?v=2" alt="Portable rig frame at car height without legs and mast, MuJoCo model" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">In the car: legs and mast off</figcaption></figure></div>
+  <div class="tbl"><table><thead><tr><th class="l"></th><th class="l">In the car</th><th class="l">Scanning</th></tr></thead><tbody>
+    <tr><td class="l">Outside size, everything included (X × Y × height)</td><td class="l"><b>1.30 × 0.90 × 0.65 m</b> (4.3 × 2.9 × 2.1 ft)</td><td class="l"><b>1.30 × 0.90 × 1.20 m</b> (4.3 × 2.9 × 3.9 ft), plus the mast above</td></tr>
+    <tr><td class="l">Loose pieces</td><td class="l">4 legs (0.55 m), mast (0.9 m), camera</td><td class="l">none</td></tr>
+    <tr><td class="l">Plant</td><td class="l">carried separately</td><td class="l">1, up to about 50 cm tall with the pot and 60 cm wide</td></tr>
+    <tr><td class="l">Camera height above the table</td><td class="l"></td><td class="l">0.07 to 0.82 m</td></tr>
+    <tr><td class="l">Camera reach (X × Y)</td><td class="l"></td><td class="l">0.95 × 0.56 m</td></tr>
+    <tr><td class="l">Parts (estimate)</td><td class="l" id="pdT"></td><td class="l"></td></tr>
+    <tr><td class="l">Growing it to full size later</td><td class="l" id="pdG"></td><td class="l"></td></tr></tbody></table></div>
+  <figure style="margin:12px 0"><img src="hardware/portable_rig_result.jpg" alt="Simulated scans from the portable rig: true plant, reconstruction and error, for a tomato and a maize" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">Simulated scans with this rig: true plant, 3D reconstruction, and surface error.</figcaption></figure>
+  <p class="note">Outside size, assembly and full camera travel checked in the MuJoCo physics engine: no collisions. Full scans were simulated in the same engine with everything the reviewers asked for: the frame flexing, the mast swinging, moves sent in three overlapping parts, the Y beam twisting, the servos missing by up to 1°, and the camera reading its rows one after another. The camera then lands 0.2 to 0.3 mm from its target on a typical photo and under 0.8 mm on the worst. A tomato (51 cm wide, 31 cm tall with the pot) came back with a typical surface error of 0.15 mm and 97.8% of the plant within 2 mm; a maize (61 cm wide, 50 cm tall) 0.30 mm and 99.5%. Leaf area still reads 14 to 17% high. Simulated plants without wind; the rig is not built yet. Check that the lens focuses at 20 to 25 cm before ordering. The car fit is an estimate: measure the narrowest width and height of the hatch opening and the floor length first.</p>
+  <p class="note">On site: bolt each leg on with two joining plates, slide the mast into its guide, fit the camera, level the feet, then home all axes. The mast rises to about 1.85 m above the table, so use a low table or the floor under a normal ceiling. Two people should lift the frame. It needs mains power or a power station.</p>
+  <div class="tbl"><table id="gtab"><thead><tr><th></th><th class="l">Part</th><th class="l">Portable spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">For full size later</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</section>
+
+<section id="tablerig" data-rig="small"><h2>Smaller rig: table-top version of the full-size frame</h2>
+  <p>The same rig with shorter rails, for one plant at a time. To grow it to full size later, swap the five highlighted profiles, add belt and cable chain, and reuse everything else.</p>
+  <figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_table.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Table-top rig assembled in MuJoCo"><source src="hardware/assembly_physics_table.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px">Table-top rig put together in the physics engine.</figcaption></figure>
+  <div class="tbl"><table id="tdim"><thead><tr><th class="l"></th><th class="l">Table-top</th><th class="l">Full size</th></tr></thead><tbody>
+    <tr><td class="l">Frame (X × Y × height)</td><td class="l">1.32 × 1.22 × 1.07 m</td><td class="l">2.56 × 1.8 × 2.4 m</td></tr>
+    <tr><td class="l">Camera reach (X × Y)</td><td class="l">0.99 × 1.0 m</td><td class="l">2.2 × 1.6 m</td></tr>
+    <tr><td class="l">Plants</td><td class="l">1, up to about 25 cm wide and 50 cm tall with the pot</td><td class="l">1 to 20</td></tr>
+    <tr><td class="l">Parts (estimate)</td><td class="l" id="tdT"></td><td class="l" id="tdF"></td></tr>
+    <tr><td class="l">Growing table-top to full size</td><td class="l" id="tdG"></td><td class="l"></td></tr></tbody></table></div>
+  <p class="note">Assembly and full camera travel checked in the MuJoCo physics engine at this size: no collisions. Not built yet, and no table-top scan has been reconstructed yet. Plant size is worked out from the camera reach with the camera 35 cm away. Needs a level, heavy table of at least 1.4 × 1.3 m and about 1.95 m of clear height above it, because the mast rises above the frame.</p>
+  <div class="tbl"><table id="ttab"><thead><tr><th></th><th class="l">Part</th><th class="l">Table-top spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">For full size later</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <p class="note">Buy the motor and camera cables at full-size length now and coil the spare. Prices for the shorter profiles are scaled from the full-size ones.</p>
 </section>
 
 <section id="viewer" hidden style="display:none">
@@ -247,12 +296,6 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   <p class="note" id="npRead"></p>
 </section>
 
-<section id="parts"><h2 id="partsH">Hardware</h2>
-  
-  <p class="note">Quantities are for one 2.56 × 1.8 × 2.4 m frame. Prices are US estimates before tax. Links go to a vendor product page where one was checked to load on Dec 10, 2026 (Raspberry Pi, Rat Rig, StepperOnline, BIQU, SparkFun); the rest are Amazon searches for the exact spec, not checked listings.</p>
-  <div class="tbl"><table id="ptab"><thead><tr><th></th><th class="l">Part</th><th class="l">Spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">Buy</th><th class="l">Video</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
-</section>
-
 <section id="pricing" hidden style="display:none"><h2>Pricing · internal</h2>
   <p class="note">How we price one rig: what it costs us to deliver, times a multiple. Change any number and everything updates. Parts come live from the parts list above.</p>
   <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
@@ -311,53 +354,9 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   <div class="tbl"><table><thead><tr><th class="l">Sensor</th><th class="l">Kind</th><th>Surface covered</th><th>Point error</th><th class="l">Verdict</th></tr></thead><tbody><tr><td class="l"><b>Raspberry Pi HQ + 6 mm</b></td><td class="l">2D, 12.3 MP</td><td><b>75%</b></td><td><b>0.22 mm</b></td><td class="l"><b>chosen</b>: tied best, most accurate, $75</td></tr><tr><td class="l">Arducam 64 MP</td><td class="l">2D, 64 MP</td><td>76%</td><td>0.29 mm</td><td class="l">tie; less accurate</td></tr><tr><td class="l">12 MP machine vision + 12 mm</td><td class="l">2D, 12 MP</td><td>75%</td><td>0.22 mm</td><td class="l">tie; twice the rig cost</td></tr><tr><td class="l">Pi Camera Module 3</td><td class="l">2D, 12 MP</td><td>75%</td><td>0.25 mm</td><td class="l">tie; fixed lens</td></tr><tr><td class="l">Pi Global Shutter + 6 mm</td><td class="l">2D, 1.6 MP</td><td>72%</td><td>0.29 mm</td><td class="l">too few pixels</td></tr><tr><td class="l">Pi HQ + 12 mm</td><td class="l">2D, 12.3 MP</td><td>66%</td><td>0.21 mm</td><td class="l">field of view too narrow</td></tr><tr><td class="l">RealSense D435 / D455, Orbbec Gemini 335</td><td class="l">3D stereo</td><td>29–36%</td><td>1.4–2.3 mm</td><td class="l">noise larger than leaves and stems</td></tr><tr><td class="l">RealSense D405, Orbbec Femto Bolt</td><td class="l">3D stereo / ToF</td><td>0–15%</td><td>2–3 mm</td><td class="l">fails on thin leaves</td></tr><tr><td class="l">Livox Mid-360, Unitree L2</td><td class="l">LiDAR</td><td>0%</td><td>~20 mm</td><td class="l">far too coarse</td></tr></tbody></table></div>
 </section>
 
-
-
-
 <section id="growthLink" hidden style="display:none">
   <h2>Measuring growth</h2>
   <p class="note">Simulated plants grown for a few days, scanned twice by the rig, and the growth field recovered from the two scans, next to the true one: <a href="hardware-growth.html">growth page</a>.</p>
-</section>
-
-
-
-<section id="axes"><h2>Assembly guide, step by step</h2>
-  <p class="note">Each part slides into place in colour, then you see what it moves. Four pages, every build step from the feet to power-up: frame and X, Y, Z, then camera head and wiring. It plays by itself; use Next and Back, or drag to turn it. The frame is drawn shorter than the real one.</p>
-  <iframe src="/hardware/axes/1-x-axis.html?v=fe99612f" allow="fullscreen" allowfullscreen title="Step-by-step 3D build of the X, Y and Z axes" loading="lazy" style="width:100%;height:min(640px,80vh);border:1px solid var(--line);border-radius:2px;display:block"></iframe>
-</section>
-
-<section id="pdfguide"><h2>Full build guide (PDF)</h2><p class="note">Everything in one printable file: specs, tools, the full parts list with clickable buy and video links, all 47 assembly steps with pictures, the wiring table and a first power-up checklist. <a href="/hardware/imaging-rig-build-guide.pdf" target="_blank" rel="noopener">Download the build guide (PDF, 7 MB)</a></p></section>
-
-<section id="tablerig"><h2>Smaller rig: table-top version</h2>
-  <p>The same rig with shorter rails, for one plant at a time. To grow it to full size later, swap the five highlighted profiles, add belt and cable chain, and reuse everything else.</p>
-  <div class="tbl"><table id="tdim"><thead><tr><th class="l"></th><th class="l">Table-top</th><th class="l">Full size</th></tr></thead><tbody>
-    <tr><td class="l">Frame (X × Y × height)</td><td class="l">1.32 × 1.22 × 1.07 m</td><td class="l">2.56 × 1.8 × 2.4 m</td></tr>
-    <tr><td class="l">Camera reach (X × Y)</td><td class="l">0.92 × 1.0 m</td><td class="l">2.2 × 1.6 m</td></tr>
-    <tr><td class="l">Plants</td><td class="l">1, up to about 25 cm wide and 50 cm tall with the pot</td><td class="l">1 to 20</td></tr>
-    <tr><td class="l">Parts (estimate)</td><td class="l" id="tdT"></td><td class="l" id="tdF"></td></tr>
-    <tr><td class="l">Growing table-top to full size</td><td class="l" id="tdG"></td><td class="l"></td></tr></tbody></table></div>
-  <p class="note">Assembly and full camera travel checked in the MuJoCo physics engine at this size: no collisions. Not built yet, and no table-top scan has been reconstructed yet. Plant size is worked out from the camera reach with the camera 35 cm away. Needs a level, heavy table of at least 1.4 × 1.3 m and about 1.95 m of clear height above it, because the mast rises above the frame.</p>
-  <div class="tbl"><table id="ttab"><thead><tr><th></th><th class="l">Part</th><th class="l">Table-top spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">For full size later</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
-  <p class="note">Buy the motor and camera cables at full-size length now and coil the spare. Prices for the shorter profiles are scaled from the full-size ones.</p>
-</section>
-
-<section id="portrig"><h2>Portable rig: one plant, short or tall, rides in a small car</h2>
-  <p><a href="hardware/portable-rig-build-guide.pdf" target="_blank" rel="noopener"><b>Download the step-by-step build guide (PDF)</b></a></p>
-  <p>The frame stays built, with motors, belts and electronics in place, and is sized for a Mazda CX-30 with the back seats folded. On site, four legs and the mast bolt on. The camera then covers anything from a seedling to a plant about 50 cm tall.</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0">
-    <figure style="margin:0"><img src="hardware/portable_rig.jpg?v=3" alt="Portable rig standing on its legs, scanning a plant, MuJoCo model" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">Scanning: on its legs, mast fitted</figcaption></figure>
-    <figure style="margin:0"><img src="hardware/portable_rig_car.jpg?v=2" alt="Portable rig frame at car height without legs and mast, MuJoCo model" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">In the car: legs and mast off</figcaption></figure></div>
-  <div class="tbl"><table><thead><tr><th class="l"></th><th class="l">In the car</th><th class="l">Scanning</th></tr></thead><tbody>
-    <tr><td class="l">Outside size, everything included (X × Y × height)</td><td class="l"><b>1.30 × 0.90 × 0.65 m</b> (4.3 × 2.9 × 2.1 ft)</td><td class="l"><b>1.30 × 0.90 × 1.20 m</b> (4.3 × 2.9 × 3.9 ft), plus the mast above</td></tr>
-    <tr><td class="l">Loose pieces</td><td class="l">4 legs (0.55 m), mast (0.9 m), camera</td><td class="l">none</td></tr>
-    <tr><td class="l">Plant</td><td class="l">carried separately</td><td class="l">1, up to about 50 cm tall with the pot and 15 cm wide</td></tr>
-    <tr><td class="l">Camera height above the table</td><td class="l"></td><td class="l">0.07 to 0.82 m</td></tr>
-    <tr><td class="l">Camera reach (X × Y)</td><td class="l"></td><td class="l">0.88 × 0.56 m</td></tr>
-    <tr><td class="l">Parts (estimate)</td><td class="l" id="pdT"></td><td class="l"></td></tr>
-    <tr><td class="l">Growing it to full size later</td><td class="l" id="pdG"></td><td class="l"></td></tr></tbody></table></div>
-  <p class="note">Outside size, assembly and full camera travel checked in the MuJoCo physics engine: no collisions. Not built yet, and no scan at this size has been reconstructed yet. Plant size is worked out from the camera reach with the camera 20 to 25 cm away, so check the lens focuses at that distance before ordering. The car fit is an estimate: measure the narrowest width and height of the hatch opening and the floor length first.</p>
-  <p class="note">On site: bolt each leg on with two joining plates, slide the mast into its guide, fit the camera, level the feet, then home all axes. The mast rises to about 1.85 m above the table, so use a low table or the floor under a normal ceiling. Two people should lift the frame. It needs mains power or a power station.</p>
-  <div class="tbl"><table id="gtab"><thead><tr><th></th><th class="l">Part</th><th class="l">Portable spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">For full size later</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </section>
 
 <section id="assemble" hidden style="display:none">
@@ -403,8 +402,6 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   <details><summary style="font-size:14px">How the winner is picked</summary><pre class="note" id="cmbRule" style="white-space:pre-wrap;margin:0"></pre></details>
 </details>
 
-
-
 <details class="cust-hide" hidden style="display:none"><summary>Every camera path on this scene · model prediction</summary>
   <p class="note">Model prediction for the scene picked above. Click a row to switch paths; the view stays where it is.</p>
   <div class="tbl"><table id="cmp"><thead><tr><th>Path</th><th>Leaf</th><th>Base</th><th>Worst plant</th><th>Photos</th><th>Scan</th><th>Cost</th><th>Build</th></tr></thead><tbody></tbody></table></div>
@@ -414,13 +411,6 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   <p class="note">Mean over all 56 bench scenes (4 crops × 2 sizes × 1/4/9/20 plants × normal/tight spacing). A path that cannot run (canopy too tall to pass over) counts as 0.</p>
   <div class="grid2"><div class="chart" id="zchart"></div><div class="chart" id="pathchart"></div></div>
 </details>
-
-
-
-
-
-
-
 
 <details class="cust-hide"><summary>Earlier screen: SPAR chamber, imaging chamber and greenhouse</summary>
   <p class="note" style="margin-bottom:10px">Every design family × every sensor, scored over 4 crops, 3 sizes and up to 4 densities. "Works" means it fits, never touches a plant, and reconstructs at least 80% of the leaf area.</p>
@@ -469,8 +459,8 @@ const PARTS=[
   ['gusset','L-bracket / angle gusset','20-series, M5 screws',12,1.5,'Four fix the Y beam to the X plates. The other eight, two per top corner: one joins the post to the underside of the X rail, one joins the post to the underside of the end rail.'],
   ['brace','2020 V-slot aluminium profile','0.55 m, 45° knee braces',8,4,'Two per top corner, legs 0.4 m: post to X rail and post to end rail. The X-rail braces bolt to the inner faces so the X plate wheels pass them (checked in the MuJoCo assembly model). In the physics simulation the braces cut the frame wobble and the camera error at each photo by about a third.'],
   ['bracejoint','45° brace end bracket','20-series, M5 screws',16,1.5,'One at each end of every knee brace. Bolts on with T-nuts.'],
-  ['foot','Levelling foot','M8, swivel base',4,4,'Level the frame on an uneven floor so the rails stay flat.'],
-  ['fplate','2040 foot plate','end plate for 2040 with a central M8 thread',4,4,'Profile ends have small M5 holes, so an M8 levelling foot needs this plate.'],
+  ['bplate','Floor base plate for 2040 profile','about 100 × 80 mm, flanges for M5 T-nuts, 4 floor holes',4,16,'One under each post, bolted to the floor. In the simulation this cuts sideways sway by about 40% compared with loose feet.'],
+  ['fanchor','Concrete floor screws','1/4 in × 1-3/4 in, pack of 20, plus metal shims',1,15,'Four per base plate. Level the frame with shims under the plates first.'],
   ['fasten','T-nuts and M5 screws','pack of 200',1,25,'All profile joints and plate mounts.']]],
  ['X / Y motion',[
   ['motor','NEMA17 stepper motor','0.59 Nm, 1.8°, 5 mm shaft',3,14,'Two drive X (one per rail, so the beam cannot skew), one drives Y.'],
@@ -486,14 +476,15 @@ const PARTS=[
   ['chain','Cable chain','10 × 15 mm, 1 m lengths',7,6,'Carries motor and camera cables along X and Y without snagging.']]],
  ['Z mast and camera pod',[
   ['zguide','Z guide plate','4-wheel, for 2020 V-slot',1,10,'Holds the mast vertical under the Y carriage.'],
-  ['mast','2020 V-slot aluminium profile','2.0 m, sliding Z mast',1,18,'Slides through the guide. Belt-driven. Open issue: rises ~1.1 m above the frame on the overhead pass.'],
-  ['servo','Metal-gear servo','270°, 20 kg·cm, pan and tilt',2,18,'Pan the camera around the ring; tilt it down for the overhead pass.'],
+  ['mast','2020 V-slot aluminium profile','2.0 m, sliding Z mast',1,18,'Slides through the guide, belt-driven. It rises about 1.2 m above the frame on the overhead pass, so the room needs about 3.6 m of clear height.'],
+  ['servo','Serial-bus servo with encoder','STS3215 type, 12 V, full 360°, reports its real angle',2,25,'Pan and tilt. A full turn is needed to face the plant from every side, and the reported angle tells the 3D software where the camera really points.'],
+  ['servodrv','Serial-bus servo driver board','UART, 9 to 12.6 V, for the Pi Zero',1,10,'Connects both servos to the Pi Zero.'],
   ['cam','Raspberry Pi HQ Camera','IMX477, 12.3 MP',1,50,'The only sensor. Fixed focus and exposure for the whole scan.'],
   ['lens','6 mm lens','CS-mount, 3 MP',1,25,'About 43° vertical field of view: 0.25 mm/pixel at 0.35 m.'],
   ['ring','LED ring flash','12 V, 24 LEDs, MOSFET trigger',1,20,'Even light on every shot, so photos match for COLMAP.'],
   ['pizero','Raspberry Pi Zero 2 W','with 32 GB SD card',1,25,'In the pod: captures each photo and sends it over Wi-Fi.'],
   ['pod','3D-printed pod and brackets','PETG',1,15,'Houses servos, camera, flash and Pi Zero.'],
-  ['podcable','Flexible pod cable','4-core, 4 m: 24 V, 12 V and two grounds',1,15,'Runs down the mast to the pod. The Pi Zero there drives the servos and the flash.']]],
+  ['podcable','Flexible pod cable','4-core, 20 AWG, 8 m: 24 V, 12 V and two grounds',1,20,'Runs through both chains and down the mast. The Pi Zero in the camera head drives the servos and the flash.']]],
  ['Electronics box',[
   ['ctrl','Controller board','MKS TinyBee: ESP32, 5 driver sockets, runs FluidNC',1,35,'Runs FluidNC: G-code motion, homing and the Z brake. Needs at least four driver sockets: two X motors, Y and Z.'],
   ['drivers','Stepper drivers','TMC2209, quiet mode',4,7,'One per motor. The fifth socket stays empty.'],
@@ -503,12 +494,16 @@ const PARTS=[
   ['ebox','Enclosure, wiring, connectors','',1,45,'Box, terminal blocks, JST/DuPont connectors, 18 AWG power wire.']]],
  ['Small parts',[
   ["clamp","GT2 belt clamp","metal or 3D-printed: 4 for X, 2 for Y, 2 for Z",8,1,"Hold the belt ends on the rails, the Y carriage and the mast."],
-  ["conv12","24 V to 12 V converter","3 A or more",1,7,"Feeds the LED flash."],
-  ["conv5","24 V to 5 V converter","5 A, small",1,9,"Rides in the camera head: feeds the Pi Zero and the two servos."],
+  ["conv12","24 V to 12 V converter","5 A",1,9,"Feeds the LED flash and the two servos."],
+  ["conv5","24 V to 5 V converter","5 A, small",1,9,"Rides in the camera head: feeds the Pi Zero."],
   ["yplates","Y motor plate and idler plate","3 mm aluminium or printed, about 70 × 70 and 50 × 60 mm",2,4,"Hold the Y motor and the free pulley on the ends of the beam."],
   ["mosfet","MOSFET module","switches 12 V from a 3.3 V signal",1,4,"The Pi Zero fires the flash through it."],
   ["camcable","Pi Zero camera cable","22-pin to 15-pin, 150 to 300 mm",1,5,"The Pi Zero has a narrower camera socket than the camera board."],
   ["inlet","Fused mains inlet and lead","IEC C14 with switch, fuse and earth",1,12,"Safe mains connection for the power supply."],
+  ["stop","End stop for 2040 profile","T-slot stop block or rubber bumper, M5",8,2,"Two on each X rail, two on the Y beam, two on the mast: they stop the carriage if a switch or the software fails."],
+  ["fuse","Inline fuse and holder","5 A, for the head cable",1,5,"Protects the cable to the camera head, which stays on when the E-stop is pressed."],
+  ["calib","Calibration board","rigid printed ChArUco or checkerboard, about A4",1,20,"Photograph it before the first scan to measure the lens and check the scale."],
+  ["ecc","Eccentric spacer","8 mm hex, 6 mm high",8,2.5,"For the adjustable lower wheels. Many wheel kits leave them out."],
   ["small","M3 screws, spacers, diode","M3 × 8/12/20, M5 spacers 6, 8 and 16 mm, one 1N4007",1,15,"Motors, switches, wheel spacing; the diode protects the brake output."]]]];
 
 const LOOP_PARTS=[
@@ -533,7 +528,7 @@ const LOOP_PARTS=[
   ['pi5','Raspberry Pi 5 (4 GB)','with SD card and power supply',1,90,'Runs the scan, collects photos, runs COLMAP or uploads them.'],
   ['estop','Emergency stop','latching, 22 mm',1,10,'Cuts motor power.'],
   ['wiring','Wiring, connectors, fasteners','',1,40,'Trigger bus, power runs, T-nuts and screws.']]]];
-const BUY={"NEMA17 stepper with 24 V brake": ["https://www.omc-stepperonline.com/catalogsearch/result/?q=nema+17+brake", "StepperOnline search"], "45° brace end bracket": ["https://www.amazon.com/s?k=2020+aluminum+extrusion+45+degree+support+bracket", "Amazon search"], "Raspberry Pi HQ Camera": ["https://www.raspberrypi.com/products/raspberry-pi-high-quality-camera/", "Raspberry Pi"], "Raspberry Pi Zero 2 W": ["https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", "Raspberry Pi"], "Raspberry Pi 5": ["https://www.raspberrypi.com/products/raspberry-pi-5/", "Raspberry Pi"], "2040 V-slot aluminium profile": ["https://www.amazon.com/s?k=2040+V-slot+aluminum+extrusion", "Amazon search"], "Flat 2040 plate": ["https://www.amazon.com/s?k=2040+extrusion+flat+joining+plate+8+hole+M5", "Amazon search"], "2040 corner bracket": ["https://www.amazon.com/s?k=2040+extrusion+corner+bracket+4+hole+M5", "Amazon search"], "L-bracket / angle gusset": ["https://www.amazon.com/s?k=2020+corner+bracket+L+gusset+t-slot", "Amazon search"], "Levelling foot": ["https://www.amazon.com/s?k=M8+leveling+foot+swivel", "Amazon search"], "T-nuts and M5 screws": ["https://ratrig.com/products/spring-loaded-tee-nuts-1-unit", "Rat Rig"], "NEMA17 stepper motor": ["https://www.omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-connector-17hs19-2004s1", "StepperOnline"], "GT2 timing belt": ["https://www.amazon.com/s?k=GT2+timing+belt+6mm+15m", "Amazon search"], "GT2 20-tooth pulley": ["https://www.amazon.com/s?k=GT2+20+tooth+pulley+5mm+bore", "Amazon search"], "GT2 idler pulley": ["https://ratrig.com/products/openbuilds-idler-pulley-kit", "Rat Rig"], "V-wheel kit": ["https://ratrig.com/products/solid-v-wheel-kit", "Rat Rig"], "Gantry plate": ["https://www.amazon.com/s?k=V-slot+gantry+plate+2040", "Amazon search"], "Limit switch": ["https://www.amazon.com/s?k=micro+limit+switch+3D+printer+endstop", "Amazon search"], "Cable chain": ["https://www.amazon.com/s?k=cable+drag+chain+10x15mm", "Amazon search"], "Z guide plate": ["https://www.amazon.com/s?k=V-slot+2020+gantry+plate+4+wheel", "Amazon search"], "2020 V-slot aluminium profile": ["https://ratrig.com/products/v-slot-2020-standard", "Rat Rig"], "Metal-gear servo": ["https://www.amazon.com/s?k=DS3218+270+degree+servo+20kg", "Amazon search"], "6 mm lens": ["https://www.sparkfun.com/raspberry-pi-hq-camera-lens-6mm-wide-angle.html", "SparkFun"], "LED ring flash": ["https://www.amazon.com/s?k=12V+LED+ring+light+24+LED", "Amazon search"], "3D-printed pod and brackets": ["https://www.amazon.com/s?k=PETG+filament+1kg", "Amazon search"], "Flexible pod cable": ["https://www.amazon.com/s?k=4+core+flexible+cable+22AWG", "Amazon search"], "Controller board": ["https://www.amazon.com/s?k=MKS+TinyBee+ESP32", "Amazon search"], "2040 foot plate": ["https://www.amazon.com/s?k=2040+extrusion+end+foot+plate+M8", "Amazon search"], "GT2 belt clamp": ["https://www.amazon.com/s?k=GT2+belt+clamp", "Amazon search"], "24 V to 12 V converter": ["https://www.amazon.com/s?k=24V+to+12V+buck+converter+5A", "Amazon search"], "24 V to 5 V converter": ["https://www.amazon.com/s?k=24V+to+5V+5A+buck+converter", "Amazon search"], "Y motor plate and idler plate": ["https://www.amazon.com/s?k=3mm+aluminum+plate", "Amazon search"], "MOSFET module": ["https://www.amazon.com/s?k=MOSFET+trigger+module+3.3V+logic", "Amazon search"], "Pi Zero camera cable": ["https://www.amazon.com/s?k=raspberry+pi+zero+camera+cable+22+pin+15+pin", "Amazon search"], "Fused mains inlet and lead": ["https://www.amazon.com/s?k=IEC+C14+fused+inlet+switch", "Amazon search"], "M3 screws, spacers, diode": ["https://www.amazon.com/s?k=M3+screw+assortment", "Amazon search"], "Stepper drivers": ["https://biqu.equipment/products/btt-tmc2209-stepper-driver", "BIQU (BTT)"], "Power supply": ["https://www.amazon.com/s?k=24V+10A+power+supply+Mean+Well", "Amazon search"], "Emergency stop button": ["https://www.amazon.com/s?k=22mm+emergency+stop+button+latching", "Amazon search"], "Enclosure, wiring, connectors": ["https://www.amazon.com/s?k=electronics+enclosure+DIN+rail+terminal+block", "Amazon search"]};
+const BUY={"Serial-bus servo with encoder": ["https://www.dfrobot.com/product-2962.html", "DFRobot"], "Serial-bus servo driver board": ["https://www.dfrobot.com/product-3002.html", "DFRobot"], "Eccentric spacer": ["https://makerstore.cc/product/eccentric-spacers-8mm-hex-6mm-height/", "Maker Store"], "End stop for 2040 profile": ["https://www.amazon.com/s?k=t-slot+end+stop+rubber+bumper+M5+2040", "Amazon search"], "Inline fuse and holder": ["https://www.amazon.com/s?k=inline+fuse+holder+5A+18AWG", "Amazon search"], "Calibration board": ["https://www.amazon.com/s?k=ChArUco+calibration+board", "Amazon search"], "Floor base plate for 2040 profile": ["https://www.amazon.com/s?k=2040+aluminum+extrusion+floor+mounting+base+plate", "Amazon search"], "Concrete floor screws": ["https://www.amazon.com/s?k=1%2F4+x+1-3%2F4+concrete+screw+anchor", "Amazon search"], "NEMA17 stepper with 24 V brake": ["https://www.omc-stepperonline.com/catalogsearch/result/?q=nema+17+brake", "StepperOnline search"], "45° brace end bracket": ["https://www.amazon.com/s?k=2020+aluminum+extrusion+45+degree+support+bracket", "Amazon search"], "Raspberry Pi HQ Camera": ["https://www.raspberrypi.com/products/raspberry-pi-high-quality-camera/", "Raspberry Pi"], "Raspberry Pi Zero 2 W": ["https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", "Raspberry Pi"], "Raspberry Pi 5": ["https://www.raspberrypi.com/products/raspberry-pi-5/", "Raspberry Pi"], "2040 V-slot aluminium profile": ["https://www.amazon.com/s?k=2040+V-slot+aluminum+extrusion", "Amazon search"], "Flat 2040 plate": ["https://www.amazon.com/s?k=2040+extrusion+flat+joining+plate+8+hole+M5", "Amazon search"], "2040 corner bracket": ["https://www.amazon.com/s?k=2040+extrusion+corner+bracket+4+hole+M5", "Amazon search"], "L-bracket / angle gusset": ["https://www.amazon.com/s?k=2020+corner+bracket+L+gusset+t-slot", "Amazon search"], "Levelling foot": ["https://www.amazon.com/s?k=M8+leveling+foot+swivel", "Amazon search"], "T-nuts and M5 screws": ["https://ratrig.com/products/spring-loaded-tee-nuts-1-unit", "Rat Rig"], "NEMA17 stepper motor": ["https://www.omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-connector-17hs19-2004s1", "StepperOnline"], "GT2 timing belt": ["https://www.amazon.com/s?k=GT2+timing+belt+6mm+15m", "Amazon search"], "GT2 20-tooth pulley": ["https://www.amazon.com/s?k=GT2+20+tooth+pulley+5mm+bore", "Amazon search"], "GT2 idler pulley": ["https://ratrig.com/products/openbuilds-idler-pulley-kit", "Rat Rig"], "V-wheel kit": ["https://ratrig.com/products/solid-v-wheel-kit", "Rat Rig"], "Gantry plate": ["https://www.amazon.com/s?k=V-slot+gantry+plate+2040", "Amazon search"], "Limit switch": ["https://www.amazon.com/s?k=micro+limit+switch+3D+printer+endstop", "Amazon search"], "Cable chain": ["https://www.amazon.com/s?k=cable+drag+chain+10x15mm", "Amazon search"], "Z guide plate": ["https://www.amazon.com/s?k=V-slot+2020+gantry+plate+4+wheel", "Amazon search"], "2020 V-slot aluminium profile": ["https://ratrig.com/products/v-slot-2020-standard", "Rat Rig"], "Metal-gear servo": ["https://www.amazon.com/s?k=DS3218+270+degree+servo+20kg", "Amazon search"], "6 mm lens": ["https://www.sparkfun.com/raspberry-pi-hq-camera-lens-6mm-wide-angle.html", "SparkFun"], "LED ring flash": ["https://www.amazon.com/s?k=12V+LED+ring+light+24+LED", "Amazon search"], "3D-printed pod and brackets": ["https://www.amazon.com/s?k=PETG+filament+1kg", "Amazon search"], "Flexible pod cable": ["https://www.amazon.com/s?k=4+core+flexible+cable+22AWG", "Amazon search"], "Controller board": ["https://www.amazon.com/s?k=MKS+TinyBee+ESP32", "Amazon search"], "2040 foot plate": ["https://www.amazon.com/s?k=2040+extrusion+end+foot+plate+M8", "Amazon search"], "GT2 belt clamp": ["https://www.amazon.com/s?k=GT2+belt+clamp", "Amazon search"], "24 V to 12 V converter": ["https://www.amazon.com/s?k=24V+to+12V+buck+converter+5A", "Amazon search"], "24 V to 5 V converter": ["https://www.amazon.com/s?k=24V+to+5V+5A+buck+converter", "Amazon search"], "Y motor plate and idler plate": ["https://www.amazon.com/s?k=3mm+aluminum+plate", "Amazon search"], "MOSFET module": ["https://www.amazon.com/s?k=MOSFET+trigger+module+3.3V+logic", "Amazon search"], "Pi Zero camera cable": ["https://www.amazon.com/s?k=raspberry+pi+zero+camera+cable+22+pin+15+pin", "Amazon search"], "Fused mains inlet and lead": ["https://www.amazon.com/s?k=IEC+C14+fused+inlet+switch", "Amazon search"], "M3 screws, spacers, diode": ["https://www.amazon.com/s?k=M3+screw+assortment", "Amazon search"], "Stepper drivers": ["https://biqu.equipment/products/btt-tmc2209-stepper-driver", "BIQU (BTT)"], "Power supply": ["https://www.amazon.com/s?k=24V+10A+power+supply+Mean+Well", "Amazon search"], "Emergency stop button": ["https://www.amazon.com/s?k=22mm+emergency+stop+button+latching", "Amazon search"], "Enclosure, wiring, connectors": ["https://www.amazon.com/s?k=electronics+enclosure+DIN+rail+terminal+block", "Amazon search"]};
 const curParts=()=>RIG[S.name]==='loop'?LOOP_PARTS:PARTS;
 // ---------------- three.js: one renderer, one scene, two viewports
 const cv=$('cv');const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -898,16 +893,17 @@ function parts(){
 // ---------------- table-top rig: same PARTS list, only these entries change. id -> [spec, qty, each, full-size spec, cost to go full size, Swap|Add]
 const SMALL={upright:['1.0 m, vertical posts',4,12,'2.4 m',112,'Swap'],xrail:['1.32 m, X rails on top (cut from 1.5 m)',2,17,'2.56 m',68,'Swap'],yend:['1.18 m, top end rails',2,14,'1.78 m',42,'Swap'],
   ybeam:['1.3 m, Y beam',1,16,'1.9 m',24,'Swap'],mast:['0.9 m, sliding Z mast',1,9,'2.0 m',18,'Swap'],belt:['6 mm wide, 15 m roll (about 7 m used)',1,20,'one more roll',20,'Add'],chain:['10 × 15 mm, 1 m lengths',4,6,'3 more lengths',18,'Add']};
-const PORTABLE={upright:['0.45 m, vertical posts',4,7,'2.4 m',112,'Swap'],xrail:['1.28 m, X rails on top (cut from 1.5 m)',2,17,'2.56 m',68,'Swap'],yend:['0.74 m, top end rails',2,9,'1.78 m',42,'Swap'],brace:['0.24 m, 45° knee braces',8,2.5,'0.55 m',32,'Swap'],
+const PORTABLE={podcable:['4-core, 20 or 22 AWG, 5 m',1,15,'8 m',20,'Swap'],stop:['T-slot stop block or rubber bumper, M5',6,2,'8',4,'Add 2'],upright:['0.45 m, vertical posts',4,7,'2.4 m',112,'Swap'],xrail:['1.28 m, X rails on top (cut from 1.5 m)',2,17,'2.56 m',68,'Swap'],yend:['0.74 m, top end rails',2,9,'1.78 m',42,'Swap'],brace:['0.24 m, 45° knee braces',8,2.5,'0.55 m',32,'Swap'],
   ybeam:['0.86 m, Y beam',1,10,'1.9 m',24,'Swap'],mast:['0.9 m, sliding Z mast',1,9,'2.0 m',18,'Swap'],belt:['6 mm wide, 15 m roll (about 6 m used)',1,20,'one more roll',20,'Add'],chain:['10 × 15 mm, 1 m lengths',3,6,'4 more lengths',24,'Add']};
 function tableParts(){smallTable(SMALL,'ttab','tdT','tdG');smallTable(PORTABLE,'gtab','pdT','pdG',LEGS)}
 const LEGS=[['upright','2040 V-slot aluminium profile','0.55 m, bolt-on legs',4,8,'Not needed'],['joinp','2040 joining plate','4 holes, M5, two per leg',8,3,'Not needed']];
+const FEET=[['foot','Levelling foot','M8, swivel base',4,4,'Swap: floor base plates (+$79)'],['fplate','2040 foot plate','end plate for 2040 with a central M8 thread',4,4,'Not needed']];   // small rigs stand on levelling feet
 function smallTable(SM,tab,idT,idG,extra=[]){
   let tot=0,full=0,grow=0,h='';
   for(const[grp,list]of PARTS){h+=`<tr class="grp"><td colspan="8">${grp}</td></tr>`;
-    for(const[id,name,sp,q0,e0]of list){const c=SM[id],[spec,q,each]=c||[sp,q0,e0],t=q*each,bu=BUY[name];tot+=t;full+=q0*e0;if(c)grow+=c[4];
+    for(const[id,name,sp,q0,e0]of list){if(id==='bplate'||id==='fanchor'){full+=q0*e0;grow+=q0*e0;continue}const c=SM[id],[spec,q,each]=c||[sp,q0,e0],t=q*each,bu=BUY[name];tot+=t;full+=q0*e0;if(c)grow+=c[4];
       h+=`<tr${c?' style="background:color-mix(in srgb,var(--s4) 16%,transparent)"':''}><td class="th">${THUMB[id]?`<img src="${THUMB[id]}" alt="${name}" width="64" height="48">`:''}</td><td class="l">${name}</td><td class="l">${spec}</td><td>${q}</td><td>$${each}</td><td>$${t.toFixed(0)}</td><td class="l">${c?`<b>${c[5]}</b>: ${c[3]} (+$${c[4]})`:'Reuse'}</td><td class="l">${bu?`<a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]}</a>`:''}</td></tr>`}}
-  if(extra.length){h+='<tr class="grp"><td colspan="8">Bolt-on legs</td></tr>';for(const[id,name,spec,q,each,note]of extra){tot+=q*each;const bu=BUY[name]||['https://www.amazon.com/s?k=2040+aluminum+extrusion+joining+plate','Amazon search'];
+  extra=[...FEET,...extra];{h+=`<tr class="grp"><td colspan="8">${extra.length>2?'Feet and bolt-on legs':'Feet'}</td></tr>`;for(const[id,name,spec,q,each,note]of extra){tot+=q*each;const bu=BUY[name]||['https://www.amazon.com/s?k=2040+aluminum+extrusion+joining+plate','Amazon search'];
     h+=`<tr><td class="th">${THUMB[id]?`<img src="${THUMB[id]}" alt="${name}" width="64" height="48">`:''}</td><td class="l">${name}</td><td class="l">${spec}</td><td>${q}</td><td>$${each}</td><td>$${q*each}</td><td class="l">${note}</td><td class="l"><a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]}</a></td></tr>`}}
   $(tab).tBodies[0].innerHTML=h;$(tab).tFoot.innerHTML=`<tr><td></td><td class="l" colspan="4"><b>Total (estimate)</b></td><td><b>$${tot}</b></td><td class="l"><b>+$${grow}</b></td><td></td></tr>`;
   $(idT).textContent='$'+tot;$('tdF').textContent='$'+full.toLocaleString();$(idG).textContent=`+$${grow}`}
@@ -971,8 +967,6 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
   ray.setFromCamera({x:(x-ax)/aw*2-1,y:(yb-ay)/ah*2-1},camA);
   const objs=[];scene.traverse(o=>{if(o.isMesh&&o.userData.part&&o.visible){let vis=true,q=o;while(q){if(!q.visible)vis=false;q=q.parent}if(vis)objs.push(o)}});
   const hit=ray.intersectObjects(objs,false)[0];highlight(hit?hit.object.userData.part:null)});
-
-
 
 // ---------------- every gantry run, built from scenes/nplants.json (updates as runs finish)
 (async()=>{let D;try{D=await getJSON('hardware/scenes/nplants.json')}catch(e){return}
@@ -1475,4 +1469,10 @@ async function loadCombos(){
     g('swPlay').onclick=()=>{play=!play;lab()};tr.addEventListener('pointermove',e=>{const r=tr.getBoundingClientRect(),T=C().t[C().t.length-1];t=Math.max(0,Math.min(T,((e.clientX-r.left)/r.width*640-X0)/(X1-X0)*T));play=false;lab();draw()});
     new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(g('sway'));lab();chart();requestAnimationFrame(step)}).catch(()=>{g('swDesc').textContent='The swing data could not be loaded.'})})();
 </script>
+<script>{const sel=document.getElementById('rigSel'),f=document.getElementById('scanF'),D=document.documentElement;
+const show=v=>{sel.value=v;D.classList.toggle('rig-small',v==='small');D.classList.toggle('rig-big',v!=='small');const u=new URL(location.href);v==='small'?u.searchParams.set('rig','small'):u.searchParams.delete('rig');history.replaceState(null,'',u)};
+let now='';const frame=v=>{if(v===now)return;now=v;const u=f.dataset.src+(v==='small'?'&rig=small':'&rig=big')+'&pick=0';if(f.getAttribute('src'))f.contentWindow.location.replace(new URL(u,location.href));else f.src=u};
+sel.onchange=()=>{show(sel.value);frame(sel.value)};
+addEventListener('message',e=>{const v=e.data&&e.data.sgRig;if(e.source===f.contentWindow&&(v==='small'||v==='big')){now=v;show(v)}});
+const h=location.hash.slice(1),q=new URLSearchParams(location.search).get('rig'),v0=q==='small'||h==='portrig'||h==='tablerig'?'small':'big';show(v0);frame(v0)}</script>
 <script>addEventListener('message',e=>{const h=e.data&&e.data.sgScanH;if(!h)return;document.querySelectorAll('iframe[src*="hardware/scan.html"]').forEach(f=>{if(f.contentWindow===e.source)f.style.height=(h+4)+'px'})})</script>
