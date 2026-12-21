@@ -159,6 +159,14 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
   
 </section>
 
+<section id="physbuild"><h2>Assembly, done in the physics engine</h2>
+  <p class="note">Both rigs are put together part by part in MuJoCo, the same physics engine that runs the simulator above. Every part is a rigid body at its real size, a hand screws each bracket in, and the engine checks every contact along the way. Then the rig is switched on, homed and driven through its full travel and a scan, and the engine checks again that nothing collides.</p>
+  <div style="display:flex;gap:16px;flex-wrap:wrap">
+    <figure style="margin:0;flex:1 1 420px;min-width:0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_full.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Full-size rig assembled in MuJoCo"><source src="hardware/assembly_physics_full.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px"><b>Full size</b> · 2.56 × 1.8 × 2.4 m frame, 1 to 20 plants</figcaption></figure>
+    <figure style="margin:0;flex:1 1 420px;min-width:0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_table.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Table-top rig assembled in MuJoCo"><source src="hardware/assembly_physics_table.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px"><b>Table top</b> · same parts, shorter rails: 1.32 × 1.22 × 1.07 m frame, one plant up to about 50 cm tall</figcaption></figure>
+  </div>
+</section>
+
 <section id="viewer" hidden style="display:none">
   <h2>Rig viewer</h2>
   <div class="toolbar">
