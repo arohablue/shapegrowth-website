@@ -1,5 +1,53 @@
 [
  {
+  "tag": "asm__maize_medium_n1",
+  "species": "maize",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 898.7,
+  "wobble_mm": [
+   1.62,
+   2.131,
+   2.259
+  ],
+  "camera_mm": [
+   1.64,
+   2.26,
+   6.51
+  ],
+  "acc_mm": {
+   "median": 1.47,
+   "p90": 2.16
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 85.0,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.47
+   },
+   "leaves": {
+    "within_2mm": 84.2,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.53
+   },
+   "stems": {
+    "within_2mm": 90.4,
+    "within_5mm": 99.4,
+    "median_gap_mm": 0.84
+   },
+   "base": {
+    "within_2mm": 83.3,
+    "within_5mm": 99.5,
+    "median_gap_mm": 1.49
+   }
+  },
+  "fscore": {
+   "at_2mm": 84.5,
+   "at_5mm": 99.6
+  }
+ },
+ {
   "tag": "asm__tomato_medium_n1",
   "species": "tomato",
   "size": "medium",
