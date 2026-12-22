@@ -1,1 +1,589 @@
-[{"tag": "asm__lettuce_medium_n1", "variant": "", "species": "lettuce", "size": "medium", "n": 1, "strategy": "perimeter_z5", "scan_s": 257.8, "wobble_mm": [2.076, 4.221, 5.069], "camera_mm": [1.64, 1.89, 2.05], "acc_mm": {"median": 0.5, "p90": 1.47}, "comp": {"whole_plant": {"within_2mm": 50.3, "within_5mm": 62.6, "median_gap_mm": 1.95}, "leaves": {"within_2mm": 50.3, "within_5mm": 62.6, "median_gap_mm": 1.95}, "stems": null, "base": {"within_2mm": 53.0, "within_5mm": 80.9, "median_gap_mm": 1.79}}, "fscore": {"at_2mm": 65.8, "at_5mm": 76.9}}, {"tag": "asm__maize_medium_n1", "variant": "", "species": "maize", "size": "medium", "n": 1, "strategy": "perimeter_z5", "scan_s": 856.5, "wobble_mm": [1.6, 2.085, 2.501], "camera_mm": [1.67, 2.94, 9.43], "acc_mm": {"median": 1.4, "p90": 2.62}, "comp": {"whole_plant": {"within_2mm": 89.4, "within_5mm": 99.9, "median_gap_mm": 1.34}, "leaves": {"within_2mm": 88.9, "within_5mm": 99.9, "median_gap_mm": 1.39}, "stems": {"within_2mm": 92.9, "within_5mm": 99.8, "median_gap_mm": 0.65}, "base": {"within_2mm": 92.2, "within_5mm": 99.7, "median_gap_mm": 1.32}}, "fscore": {"at_2mm": 85.4, "at_5mm": 95.7}}, {"tag": "asm__tomato_medium_n1", "variant": "", "species": "tomato", "size": "medium", "n": 1, "strategy": "perimeter_z5", "scan_s": 639.6, "wobble_mm": [1.507, 1.992, 2.877], "camera_mm": [1.37, 1.91, 5.93], "acc_mm": {"median": 1.46, "p90": 2.0}, "comp": {"whole_plant": {"within_2mm": 92.3, "within_5mm": 99.1, "median_gap_mm": 1.45}, "leaves": {"within_2mm": 95.2, "within_5mm": 99.9, "median_gap_mm": 1.47}, "stems": {"within_2mm": 74.5, "within_5mm": 93.8, "median_gap_mm": 0.84}, "base": {"within_2mm": 91.7, "within_5mm": 98.7, "median_gap_mm": 1.49}}, "fscore": {"at_2mm": 91.1, "at_5mm": 99.0}}, {"tag": "asm__tomato_medium_n1__acc130", "variant": "acc130", "species": "tomato", "size": "medium", "n": 1, "strategy": "perimeter_z5", "scan_s": 544.9, "wobble_mm": [2.003, 6.644, 10.851], "camera_mm": [1.61, 2.28, 2.85], "acc_mm": {"median": 1.72, "p90": 2.46}, "comp": {"whole_plant": {"within_2mm": 72.9, "within_5mm": 99.0, "median_gap_mm": 1.69}, "leaves": {"within_2mm": 73.0, "within_5mm": 100.0, "median_gap_mm": 1.73}, "stems": {"within_2mm": 72.3, "within_5mm": 92.9, "median_gap_mm": 0.88}, "base": {"within_2mm": 77.1, "within_5mm": 99.0, "median_gap_mm": 1.59}}, "fscore": {"at_2mm": 71.6, "at_5mm": 98.8}}, {"tag": "asm__tomato_medium_n1__noanch", "variant": "noanch", "species": "tomato", "size": "medium", "n": 1, "strategy": "perimeter_z5", "scan_s": 639.6, "wobble_mm": [0.859, 2.756, 4.282], "camera_mm": [0.54, 3.1, 7.54], "acc_mm": {"median": 0.57, "p90": 2.1}, "comp": {"whole_plant": {"within_2mm": 95.0, "within_5mm": 99.3, "median_gap_mm": 0.51}, "leaves": {"within_2mm": 97.8, "within_5mm": 99.9, "median_gap_mm": 0.5}, "stems": {"within_2mm": 78.4, "within_5mm": 95.9, "median_gap_mm": 0.62}, "base": {"within_2mm": 95.1, "within_5mm": 99.3, "median_gap_mm": 0.49}}, "fscore": {"at_2mm": 92.2, "at_5mm": 98.4}}, {"tag": "asm__tomato_medium_n1__nobrace", "variant": "nobrace", "species": "tomato", "size": "medium", "n": 1, "strategy": "perimeter_z5", "scan_s": 639.6, "wobble_mm": [2.188, 5.556, 7.718], "camera_mm": [1.53, 2.0, 4.31], "acc_mm": {"median": 1.42, "p90": 1.96}, "comp": {"whole_plant": {"within_2mm": 93.5, "within_5mm": 99.2, "median_gap_mm": 1.4}, "leaves": {"within_2mm": 96.5, "within_5mm": 99.9, "median_gap_mm": 1.42}, "stems": {"within_2mm": 75.4, "within_5mm": 94.4, "median_gap_mm": 0.79}, "base": {"within_2mm": 92.9, "within_5mm": 98.9, "median_gap_mm": 1.46}}, "fscore": {"at_2mm": 92.1, "at_5mm": 99.0}}, {"tag": "asm__tomato_medium_n1__noshape", "variant": "noshape", "species": "tomato", "size": "medium", "n": 1, "strategy": "perimeter_z5", "scan_s": 525.2, "wobble_mm": [1.918, 6.055, 16.995], "camera_mm": [1.6, 2.23, 7.74], "acc_mm": {"median": 1.42, "p90": 1.96}, "comp": {"whole_plant": {"within_2mm": 93.2, "within_5mm": 99.1, "median_gap_mm": 1.41}, "leaves": {"within_2mm": 96.2, "within_5mm": 99.9, "median_gap_mm": 1.43}, "stems": {"within_2mm": 75.6, "within_5mm": 94.6, "median_gap_mm": 0.78}, "base": {"within_2mm": 93.9, "within_5mm": 98.9, "median_gap_mm": 1.42}}, "fscore": {"at_2mm": 92.0, "at_5mm": 99.0}}, {"tag": "asm__lettuce_medium_n4", "variant": "", "species": "lettuce", "size": "medium", "n": 4, "strategy": "perimeter_z5", "scan_s": 510.4, "wobble_mm": [1.729, 3.713, 4.165], "camera_mm": [1.7, 1.9, 2.14], "acc_mm": {"median": 0.8, "p90": 1.8}, "comp": {"whole_plant": {"within_2mm": 50.6, "within_5mm": 65.3, "median_gap_mm": 1.92}, "leaves": {"within_2mm": 50.6, "within_5mm": 65.3, "median_gap_mm": 1.92}, "stems": null, "base": {"within_2mm": 66.3, "within_5mm": 88.7, "median_gap_mm": 1.41}}, "fscore": {"at_2mm": 65.5, "at_5mm": 78.7}, "v1": 1}, {"tag": "asm__maize_medium_n4", "variant": "", "species": "maize", "size": "medium", "n": 4, "strategy": "perimeter_z5", "scan_s": 1117.3, "wobble_mm": [1.617, 2.196, 2.456], "camera_mm": [1.62, 2.24, 7.92], "acc_mm": {"median": 1.3, "p90": 2.51}, "comp": {"whole_plant": {"within_2mm": 86.5, "within_5mm": 98.9, "median_gap_mm": 1.2}, "leaves": {"within_2mm": 85.8, "within_5mm": 98.8, "median_gap_mm": 1.26}, "stems": {"within_2mm": 91.9, "within_5mm": 99.4, "median_gap_mm": 0.87}, "base": {"within_2mm": 88.1, "within_5mm": 99.4, "median_gap_mm": 1.17}}, "fscore": {"at_2mm": 83.4, "at_5mm": 98.6}, "v1": 1}, {"tag": "asm__tomato_medium_n4", "variant": "", "species": "tomato", "size": "medium", "n": 4, "strategy": "perimeter_z5", "scan_s": 977.6, "wobble_mm": [1.643, 2.253, 2.477], "camera_mm": [1.54, 2.04, 8.27], "acc_mm": {"median": 1.32, "p90": 2.17}, "comp": {"whole_plant": {"within_2mm": 84.1, "within_5mm": 94.3, "median_gap_mm": 1.34}, "leaves": {"within_2mm": 88.6, "within_5mm": 95.3, "median_gap_mm": 1.32}, "stems": {"within_2mm": 55.1, "within_5mm": 88.1, "median_gap_mm": 1.74}, "base": {"within_2mm": 77.4, "within_5mm": 90.5, "median_gap_mm": 1.44}}, "fscore": {"at_2mm": 85.7, "at_5mm": 95.9}, "v1": 1}, {"tag": "asm__tomato_medium_n9", "variant": "", "species": "tomato", "size": "medium", "n": 9, "strategy": "perimeter_z5", "scan_s": 1047.3, "wobble_mm": [1.656, 2.393, 2.635], "camera_mm": [1.53, 2.3, 3.25], "acc_mm": {"median": 1.4, "p90": 2.85}, "comp": {"whole_plant": {"within_2mm": 61.6, "within_5mm": 74.2, "median_gap_mm": 1.65}, "leaves": {"within_2mm": 64.2, "within_5mm": 74.8, "median_gap_mm": 1.61}, "stems": {"within_2mm": 42.4, "within_5mm": 69.6, "median_gap_mm": 2.53}, "base": {"within_2mm": 32.7, "within_5mm": 43.3, "median_gap_mm": 11.19}}, "fscore": {"at_2mm": 69.5, "at_5mm": 83.5}, "v1": 1}, {"tag": "bench__perimeter_z5__tomato_medium_n20_known", "variant": "", "species": "tomato", "size": "medium", "n": 20, "strategy": "perimeter_z5", "ideal": 1}, {"tag": "bench__perimeter_z5__maize_medium_n9_known", "variant": "", "species": "maize", "size": "medium", "n": 9, "strategy": "perimeter_z5", "ideal": 1}, {"tag": "bench__perimeter_z5__maize_medium_n20_known", "variant": "", "species": "maize", "size": "medium", "n": 20, "strategy": "perimeter_z5", "ideal": 1}, {"tag": "bench__perimeter_z5__lettuce_medium_n9_known", "variant": "", "species": "lettuce", "size": "medium", "n": 9, "strategy": "perimeter_z5", "ideal": 1}, {"tag": "bench__perimeter_z5__lettuce_medium_n20_known", "variant": "", "species": "lettuce", "size": "medium", "n": 20, "strategy": "perimeter_z5", "ideal": 1}]
+[
+ {
+  "tag": "asm__lettuce_medium_n1",
+  "variant": "",
+  "species": "lettuce",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 257.8,
+  "wobble_mm": [
+   2.076,
+   4.221,
+   5.069
+  ],
+  "camera_mm": [
+   1.64,
+   1.89,
+   2.05
+  ],
+  "acc_mm": {
+   "median": 0.5,
+   "p90": 1.47
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 50.3,
+    "within_5mm": 62.6,
+    "median_gap_mm": 1.95
+   },
+   "leaves": {
+    "within_2mm": 50.3,
+    "within_5mm": 62.6,
+    "median_gap_mm": 1.95
+   },
+   "stems": null,
+   "base": {
+    "within_2mm": 53.0,
+    "within_5mm": 80.9,
+    "median_gap_mm": 1.79
+   }
+  },
+  "fscore": {
+   "at_2mm": 65.8,
+   "at_5mm": 76.9
+  },
+  "v1": true
+ },
+ {
+  "tag": "asm__maize_medium_n1",
+  "variant": "",
+  "species": "maize",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 856.5,
+  "wobble_mm": [
+   1.6,
+   2.085,
+   2.501
+  ],
+  "camera_mm": [
+   1.67,
+   2.94,
+   9.43
+  ],
+  "acc_mm": {
+   "median": 1.4,
+   "p90": 2.62
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 89.4,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.34
+   },
+   "leaves": {
+    "within_2mm": 88.9,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.39
+   },
+   "stems": {
+    "within_2mm": 92.9,
+    "within_5mm": 99.8,
+    "median_gap_mm": 0.65
+   },
+   "base": {
+    "within_2mm": 92.2,
+    "within_5mm": 99.7,
+    "median_gap_mm": 1.32
+   }
+  },
+  "fscore": {
+   "at_2mm": 85.4,
+   "at_5mm": 95.7
+  },
+  "v1": true
+ },
+ {
+  "tag": "asm__tomato_medium_n1",
+  "variant": "",
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 639.6,
+  "wobble_mm": [
+   1.507,
+   1.992,
+   2.877
+  ],
+  "camera_mm": [
+   1.37,
+   1.91,
+   5.93
+  ],
+  "acc_mm": {
+   "median": 1.46,
+   "p90": 2.0
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 92.3,
+    "within_5mm": 99.1,
+    "median_gap_mm": 1.45
+   },
+   "leaves": {
+    "within_2mm": 95.2,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.47
+   },
+   "stems": {
+    "within_2mm": 74.5,
+    "within_5mm": 93.8,
+    "median_gap_mm": 0.84
+   },
+   "base": {
+    "within_2mm": 91.7,
+    "within_5mm": 98.7,
+    "median_gap_mm": 1.49
+   }
+  },
+  "fscore": {
+   "at_2mm": 91.1,
+   "at_5mm": 99.0
+  },
+  "v1": true
+ },
+ {
+  "tag": "asm__tomato_medium_n1__acc130",
+  "variant": "acc130",
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 544.9,
+  "wobble_mm": [
+   2.003,
+   6.644,
+   10.851
+  ],
+  "camera_mm": [
+   1.61,
+   2.28,
+   2.85
+  ],
+  "acc_mm": {
+   "median": 1.72,
+   "p90": 2.46
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 72.9,
+    "within_5mm": 99.0,
+    "median_gap_mm": 1.69
+   },
+   "leaves": {
+    "within_2mm": 73.0,
+    "within_5mm": 100.0,
+    "median_gap_mm": 1.73
+   },
+   "stems": {
+    "within_2mm": 72.3,
+    "within_5mm": 92.9,
+    "median_gap_mm": 0.88
+   },
+   "base": {
+    "within_2mm": 77.1,
+    "within_5mm": 99.0,
+    "median_gap_mm": 1.59
+   }
+  },
+  "fscore": {
+   "at_2mm": 71.6,
+   "at_5mm": 98.8
+  },
+  "v1": true
+ },
+ {
+  "tag": "asm__tomato_medium_n1__noanch",
+  "variant": "noanch",
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 639.6,
+  "wobble_mm": [
+   0.859,
+   2.756,
+   4.282
+  ],
+  "camera_mm": [
+   0.54,
+   3.1,
+   7.54
+  ],
+  "acc_mm": {
+   "median": 0.57,
+   "p90": 2.1
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 95.0,
+    "within_5mm": 99.3,
+    "median_gap_mm": 0.51
+   },
+   "leaves": {
+    "within_2mm": 97.8,
+    "within_5mm": 99.9,
+    "median_gap_mm": 0.5
+   },
+   "stems": {
+    "within_2mm": 78.4,
+    "within_5mm": 95.9,
+    "median_gap_mm": 0.62
+   },
+   "base": {
+    "within_2mm": 95.1,
+    "within_5mm": 99.3,
+    "median_gap_mm": 0.49
+   }
+  },
+  "fscore": {
+   "at_2mm": 92.2,
+   "at_5mm": 98.4
+  },
+  "v1": true
+ },
+ {
+  "tag": "asm__tomato_medium_n1__nobrace",
+  "variant": "nobrace",
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 639.6,
+  "wobble_mm": [
+   2.188,
+   5.556,
+   7.718
+  ],
+  "camera_mm": [
+   1.53,
+   2.0,
+   4.31
+  ],
+  "acc_mm": {
+   "median": 1.42,
+   "p90": 1.96
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 93.5,
+    "within_5mm": 99.2,
+    "median_gap_mm": 1.4
+   },
+   "leaves": {
+    "within_2mm": 96.5,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.42
+   },
+   "stems": {
+    "within_2mm": 75.4,
+    "within_5mm": 94.4,
+    "median_gap_mm": 0.79
+   },
+   "base": {
+    "within_2mm": 92.9,
+    "within_5mm": 98.9,
+    "median_gap_mm": 1.46
+   }
+  },
+  "fscore": {
+   "at_2mm": 92.1,
+   "at_5mm": 99.0
+  },
+  "v1": true
+ },
+ {
+  "tag": "asm__tomato_medium_n1__noshape",
+  "variant": "noshape",
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 525.2,
+  "wobble_mm": [
+   1.918,
+   6.055,
+   16.995
+  ],
+  "camera_mm": [
+   1.6,
+   2.23,
+   7.74
+  ],
+  "acc_mm": {
+   "median": 1.42,
+   "p90": 1.96
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 93.2,
+    "within_5mm": 99.1,
+    "median_gap_mm": 1.41
+   },
+   "leaves": {
+    "within_2mm": 96.2,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.43
+   },
+   "stems": {
+    "within_2mm": 75.6,
+    "within_5mm": 94.6,
+    "median_gap_mm": 0.78
+   },
+   "base": {
+    "within_2mm": 93.9,
+    "within_5mm": 98.9,
+    "median_gap_mm": 1.42
+   }
+  },
+  "fscore": {
+   "at_2mm": 92.0,
+   "at_5mm": 99.0
+  },
+  "v1": true
+ },
+ {
+  "tag": "asm__lettuce_medium_n4",
+  "variant": "",
+  "species": "lettuce",
+  "size": "medium",
+  "n": 4,
+  "strategy": "perimeter_z5",
+  "scan_s": 510.4,
+  "wobble_mm": [
+   1.729,
+   3.713,
+   4.165
+  ],
+  "camera_mm": [
+   1.7,
+   1.9,
+   2.14
+  ],
+  "acc_mm": {
+   "median": 0.8,
+   "p90": 1.8
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 50.6,
+    "within_5mm": 65.3,
+    "median_gap_mm": 1.92
+   },
+   "leaves": {
+    "within_2mm": 50.6,
+    "within_5mm": 65.3,
+    "median_gap_mm": 1.92
+   },
+   "stems": null,
+   "base": {
+    "within_2mm": 66.3,
+    "within_5mm": 88.7,
+    "median_gap_mm": 1.41
+   }
+  },
+  "fscore": {
+   "at_2mm": 65.5,
+   "at_5mm": 78.7
+  },
+  "v1": 1
+ },
+ {
+  "tag": "asm__maize_medium_n4",
+  "variant": "",
+  "species": "maize",
+  "size": "medium",
+  "n": 4,
+  "strategy": "perimeter_z5",
+  "scan_s": 1117.3,
+  "wobble_mm": [
+   1.617,
+   2.196,
+   2.456
+  ],
+  "camera_mm": [
+   1.62,
+   2.24,
+   7.92
+  ],
+  "acc_mm": {
+   "median": 1.3,
+   "p90": 2.51
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 86.5,
+    "within_5mm": 98.9,
+    "median_gap_mm": 1.2
+   },
+   "leaves": {
+    "within_2mm": 85.8,
+    "within_5mm": 98.8,
+    "median_gap_mm": 1.26
+   },
+   "stems": {
+    "within_2mm": 91.9,
+    "within_5mm": 99.4,
+    "median_gap_mm": 0.87
+   },
+   "base": {
+    "within_2mm": 88.1,
+    "within_5mm": 99.4,
+    "median_gap_mm": 1.17
+   }
+  },
+  "fscore": {
+   "at_2mm": 83.4,
+   "at_5mm": 98.6
+  },
+  "v1": 1
+ },
+ {
+  "tag": "asm__tomato_medium_n4",
+  "variant": "",
+  "species": "tomato",
+  "size": "medium",
+  "n": 4,
+  "strategy": "perimeter_z5",
+  "scan_s": 977.6,
+  "wobble_mm": [
+   1.643,
+   2.253,
+   2.477
+  ],
+  "camera_mm": [
+   1.54,
+   2.04,
+   8.27
+  ],
+  "acc_mm": {
+   "median": 1.32,
+   "p90": 2.17
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 84.1,
+    "within_5mm": 94.3,
+    "median_gap_mm": 1.34
+   },
+   "leaves": {
+    "within_2mm": 88.6,
+    "within_5mm": 95.3,
+    "median_gap_mm": 1.32
+   },
+   "stems": {
+    "within_2mm": 55.1,
+    "within_5mm": 88.1,
+    "median_gap_mm": 1.74
+   },
+   "base": {
+    "within_2mm": 77.4,
+    "within_5mm": 90.5,
+    "median_gap_mm": 1.44
+   }
+  },
+  "fscore": {
+   "at_2mm": 85.7,
+   "at_5mm": 95.9
+  },
+  "v1": 1
+ },
+ {
+  "tag": "asm__tomato_medium_n9",
+  "variant": "",
+  "species": "tomato",
+  "size": "medium",
+  "n": 9,
+  "strategy": "perimeter_z5",
+  "scan_s": 1047.3,
+  "wobble_mm": [
+   1.656,
+   2.393,
+   2.635
+  ],
+  "camera_mm": [
+   1.53,
+   2.3,
+   3.25
+  ],
+  "acc_mm": {
+   "median": 1.4,
+   "p90": 2.85
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 61.6,
+    "within_5mm": 74.2,
+    "median_gap_mm": 1.65
+   },
+   "leaves": {
+    "within_2mm": 64.2,
+    "within_5mm": 74.8,
+    "median_gap_mm": 1.61
+   },
+   "stems": {
+    "within_2mm": 42.4,
+    "within_5mm": 69.6,
+    "median_gap_mm": 2.53
+   },
+   "base": {
+    "within_2mm": 32.7,
+    "within_5mm": 43.3,
+    "median_gap_mm": 11.19
+   }
+  },
+  "fscore": {
+   "at_2mm": 69.5,
+   "at_5mm": 83.5
+  },
+  "v1": 1
+ },
+ {
+  "tag": "bench__perimeter_z5__tomato_medium_n20_known",
+  "variant": "",
+  "species": "tomato",
+  "size": "medium",
+  "n": 20,
+  "strategy": "perimeter_z5",
+  "ideal": 1
+ },
+ {
+  "tag": "bench__perimeter_z5__maize_medium_n9_known",
+  "variant": "",
+  "species": "maize",
+  "size": "medium",
+  "n": 9,
+  "strategy": "perimeter_z5",
+  "ideal": 1
+ },
+ {
+  "tag": "bench__perimeter_z5__maize_medium_n20_known",
+  "variant": "",
+  "species": "maize",
+  "size": "medium",
+  "n": 20,
+  "strategy": "perimeter_z5",
+  "ideal": 1
+ },
+ {
+  "tag": "bench__perimeter_z5__lettuce_medium_n9_known",
+  "variant": "",
+  "species": "lettuce",
+  "size": "medium",
+  "n": 9,
+  "strategy": "perimeter_z5",
+  "ideal": 1
+ },
+ {
+  "tag": "bench__perimeter_z5__lettuce_medium_n20_known",
+  "variant": "",
+  "species": "lettuce",
+  "size": "medium",
+  "n": 20,
+  "strategy": "perimeter_z5",
+  "ideal": 1
+ }
+]

@@ -5,41 +5,85 @@
   "species": "tomato",
   "size": "medium",
   "n": 1,
-  "scan_s": 258.7,
+  "scan_s": 228.4,
   "wobble_mm": [
-   0.157,
-   0.265,
-   0.338
+   0.128,
+   0.136,
+   0.142
   ],
   "camera_mm": [
-   0.58,
-   1.82,
-   3.33
+   0.38,
+   1.83,
+   8.28
   ],
   "acc_mm": {
-   "median": 0.41,
-   "p90": 1.26
+   "median": 0.28,
+   "p90": 1.46
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 96.6,
-    "within_5mm": 99.9,
-    "median_gap_mm": 0.38
+    "within_2mm": 97.8,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.23
    },
    "leaves": {
-    "within_2mm": 99.2,
+    "within_2mm": 99.6,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.37
+    "median_gap_mm": 0.22
    },
    "stems": {
-    "within_2mm": 78.9,
-    "within_5mm": 99.3,
-    "median_gap_mm": 0.65
+    "within_2mm": 85.4,
+    "within_5mm": 99.8,
+    "median_gap_mm": 0.43
    },
    "base": {
-    "within_2mm": 95.1,
+    "within_2mm": 97.0,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.21
+   }
+  }
+ },
+ {
+  "tag": "portable__maize",
+  "variant": "",
+  "species": "maize",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 388.1,
+  "wobble_mm": [
+   0.128,
+   0.142,
+   0.163
+  ],
+  "camera_mm": [
+   0.39,
+   3.59,
+   21.74
+  ],
+  "acc_mm": {
+   "median": 0.42,
+   "p90": 0.75
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 99.3,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.4
+   },
+   "leaves": {
+    "within_2mm": 99.5,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.42
+   },
+   "stems": {
+    "within_2mm": 98.0,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.19
+   },
+   "base": {
+    "within_2mm": 98.0,
     "within_5mm": 99.9,
-    "median_gap_mm": 0.45
+    "median_gap_mm": 0.4
    }
   }
  },
@@ -85,7 +129,8 @@
     "within_5mm": 100.0,
     "median_gap_mm": 0.2
    }
-  }
+  },
+  "v1": true
  },
  {
   "tag": "portable__tomato__nobrace",
@@ -129,7 +174,8 @@
     "within_5mm": 100.0,
     "median_gap_mm": 0.23
    }
-  }
+  },
+  "v1": true
  },
  {
   "tag": "portable__tomato__noshape",
@@ -173,50 +219,7 @@
     "within_5mm": 100.0,
     "median_gap_mm": 0.28
    }
-  }
- },
- {
-  "tag": "portable__maize",
-  "variant": "",
-  "species": "maize",
-  "size": "medium",
-  "n": 1,
-  "scan_s": 440.1,
-  "wobble_mm": [
-   0.148,
-   0.228,
-   0.338
-  ],
-  "camera_mm": [
-   0.27,
-   3.02,
-   7.43
-  ],
-  "acc_mm": {
-   "median": 0.22,
-   "p90": 0.7
   },
-  "comp": {
-   "whole_plant": {
-    "within_2mm": 99.4,
-    "within_5mm": 100.0,
-    "median_gap_mm": 0.21
-   },
-   "leaves": {
-    "within_2mm": 99.6,
-    "within_5mm": 100.0,
-    "median_gap_mm": 0.21
-   },
-   "stems": {
-    "within_2mm": 98.3,
-    "within_5mm": 100.0,
-    "median_gap_mm": 0.19
-   },
-   "base": {
-    "within_2mm": 98.6,
-    "within_5mm": 99.9,
-    "median_gap_mm": 0.23
-   }
-  }
+  "v1": true
  }
 ]
