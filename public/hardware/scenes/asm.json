@@ -45,6 +45,51 @@
   }
  },
  {
+  "tag": "asm__lettuce_medium_n4",
+  "variant": "",
+  "species": "lettuce",
+  "size": "medium",
+  "n": 4,
+  "strategy": "perimeter_z5",
+  "scan_s": 510.4,
+  "wobble_mm": [
+   1.729,
+   3.713,
+   4.165
+  ],
+  "camera_mm": [
+   1.7,
+   1.9,
+   2.14
+  ],
+  "acc_mm": {
+   "median": 0.8,
+   "p90": 1.8
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 50.6,
+    "within_5mm": 65.3,
+    "median_gap_mm": 1.92
+   },
+   "leaves": {
+    "within_2mm": 50.6,
+    "within_5mm": 65.3,
+    "median_gap_mm": 1.92
+   },
+   "stems": null,
+   "base": {
+    "within_2mm": 66.3,
+    "within_5mm": 88.7,
+    "median_gap_mm": 1.41
+   }
+  },
+  "fscore": {
+   "at_2mm": 65.5,
+   "at_5mm": 78.7
+  }
+ },
+ {
   "tag": "asm__maize_medium_n1",
   "variant": "",
   "species": "maize",
