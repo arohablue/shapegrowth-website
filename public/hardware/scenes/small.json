@@ -44,6 +44,50 @@
   }
  },
  {
+  "tag": "portable__tomato__noshape",
+  "variant": "noshape",
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 230.3,
+  "wobble_mm": [
+   0.324,
+   3.206,
+   4.216
+  ],
+  "camera_mm": [
+   0.36,
+   1.75,
+   6.86
+  ],
+  "acc_mm": {
+   "median": 0.27,
+   "p90": 0.78
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 97.2,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.27
+   },
+   "leaves": {
+    "within_2mm": 99.5,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.25
+   },
+   "stems": {
+    "within_2mm": 81.7,
+    "within_5mm": 99.8,
+    "median_gap_mm": 0.42
+   },
+   "base": {
+    "within_2mm": 96.1,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.31
+   }
+  }
+ },
+ {
   "tag": "portable__maize",
   "variant": "",
   "species": "maize",
