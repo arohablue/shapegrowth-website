@@ -147,6 +147,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 #swSeg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 section[data-old]{display:none!important}
 #ptab th:nth-child(8),#ptab td:nth-child(8),#gtab th:nth-child(7),#gtab td:nth-child(7){display:none}
+.vparts{margin:6px 0 0}.vparts .go[aria-pressed=true]{background:var(--accent);color:#fff}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -161,12 +162,12 @@ section[data-old]{display:none!important}
 <div id="rigBar"><label for="rigSel">Rig<select id="rigSel"><option value="big">Big rig, 1 to 20 plants</option><option value="small">Small rig, 1 plant</option></select></label></div>
 
 <section id="scanview"><h2>Physics and 3D reconstruction</h2>
-  <iframe id="scanF" data-src="/hardware/scan.html?v=2d891cfa" title="Imaging rig scanning simulated plants, with the 3D reconstruction and live physics readouts" style="width:100%;height:900px;border:0;border-radius:10px;display:block"></iframe>
+  <iframe id="scanF" data-src="/hardware/scan.html?v=10da1dcc" title="Imaging rig scanning simulated plants, with the 3D reconstruction and live physics readouts" style="width:100%;height:900px;border:0;border-radius:10px;display:block"></iframe>
   
 </section>
 
 <section id="physbuild" data-rig="big"><h2>Assembly in the physics engine</h2>
-<figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_full_v2.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Full-size rig assembled in MuJoCo"><source src="hardware/assembly_physics_full_v2.mp4" type="video/mp4"></video></figure>
+<figure style="margin:12px 0"><video data-parts="full" data-n="4" controls playsinline preload="metadata" poster="hardware/assembly_physics_full_v2.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Full-size rig assembled in MuJoCo"><source src="hardware/assembly_physics_full_v2_p0.mp4" type="video/mp4"></video><div class="vparts note" data-for="full"></div></figure>
 </section>
 
 <section hidden data-old id="pdfguide" data-rig="big"><h2>Full build guide (PDF)</h2><p class="note">Everything in one printable file: specs, tools, the full parts list with clickable buy and video links, all 47 assembly steps with pictures, the wiring table and a first power-up checklist. <a href="/hardware/imaging-rig-build-guide-v2.pdf" target="_blank" rel="noopener">Download the build guide (PDF, 7 MB)</a></p></section>
@@ -183,7 +184,7 @@ section[data-old]{display:none!important}
 </section>
 
 <section id="portrig" data-rig="small"><h2>Assembly in the physics engine</h2>
-<figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_portable_v2.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Portable rig assembled in MuJoCo"><source src="hardware/assembly_physics_portable_v2.mp4" type="video/mp4"></video></figure>
+<figure style="margin:12px 0"><video data-parts="portable" data-n="4" controls playsinline preload="metadata" poster="hardware/assembly_physics_portable_v2.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Portable rig assembled in MuJoCo"><source src="hardware/assembly_physics_portable_v2_p0.mp4" type="video/mp4"></video><div class="vparts note" data-for="portable"></div></figure>
 </section>
 <section id="portparts" data-rig="small"><h2>Parts</h2><p class="note">Portable rig: one plant up to about 50 cm tall, frame fits in a small car. <a href="hardware/portable-rig-build-guide-v2.pdf" target="_blank" rel="noopener"><b>Step-by-step build guide (PDF)</b></a></p>
 <div hidden><div class="tbl"><table><thead><tr><th class="l"></th><th class="l">In the car</th><th class="l">Scanning</th></tr></thead><tbody>
@@ -1471,3 +1472,10 @@ sel.onchange=()=>{show(sel.value);frame(sel.value)};
 addEventListener('message',e=>{const v=e.data&&e.data.sgRig;if(e.source===f.contentWindow&&(v==='small'||v==='big')){now=v;show(v)}});
 const h=location.hash.slice(1),q=new URLSearchParams(location.search).get('rig'),v0=q==='small'||h==='portrig'||h==='tablerig'?'small':'big';show(v0);frame(v0)}</script>
 <script>addEventListener('message',e=>{const h=e.data&&e.data.sgScanH;if(!h)return;document.querySelectorAll('iframe[src*="hardware/scan.html"]').forEach(f=>{if(f.contentWindow===e.source)f.style.height=(h+4)+'px'})})</script>
+<script>
+(()=>{const lab=['0–9 min','9–18 min','18–27 min','27–33 min'];
+document.querySelectorAll('video[data-parts]').forEach(v=>{const r=v.dataset.parts,n=+v.dataset.n,box=document.querySelector(`.vparts[data-for="${r}"]`);let k=0;
+ const set=(i,play)=>{k=i;v.src=`hardware/assembly_physics_${r}_v2_p${i}.mp4`;if(play)v.play().catch(()=>{});[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
+ box.innerHTML='Build video in '+n+' parts: '+Array.from({length:n},(_,i)=>`<button type="button" class="go" aria-pressed="${i===0}">Part ${i+1} · ${lab[i]}</button>`).join(' ');
+ [...box.children].forEach((b,i)=>b.onclick=()=>set(i,true));v.addEventListener('ended',()=>{if(k<n-1)set(k+1,true)})})})();
+</script>
