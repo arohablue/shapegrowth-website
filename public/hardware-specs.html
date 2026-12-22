@@ -146,6 +146,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 .rig-big [data-rig=small],.rig-small [data-rig=big]{display:none!important}
 #swSeg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 section[data-old]{display:none!important}
+#ptab th:nth-child(8),#ptab td:nth-child(8),#gtab th:nth-child(7),#gtab td:nth-child(7){display:none}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -164,46 +165,39 @@ section[data-old]{display:none!important}
   
 </section>
 
-<section id="physbuild" data-rig="big"><h2>Full-size rig: assembly in the physics engine</h2>
-  <p class="note">The rig in the simulator above, put together part by part in MuJoCo, in the same order as the build guide below. Every part is a rigid body at its real size, and the engine checks each one for collisions, then the full camera travel.</p>
-  <figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_full.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Full-size rig assembled in MuJoCo"><source src="hardware/assembly_physics_full.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px">2.56 × 1.8 × 2.4 m frame, 1 to 20 plants</figcaption></figure>
+<section id="physbuild" data-rig="big"><h2>Assembly in the physics engine</h2>
+<figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_full.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Full-size rig assembled in MuJoCo"><source src="hardware/assembly_physics_full.mp4" type="video/mp4"></video></figure>
 </section>
 
-<section id="pdfguide" data-rig="big"><h2>Full build guide (PDF)</h2><p class="note">Everything in one printable file: specs, tools, the full parts list with clickable buy and video links, all 47 assembly steps with pictures, the wiring table and a first power-up checklist. <a href="/hardware/imaging-rig-build-guide.pdf" target="_blank" rel="noopener">Download the build guide (PDF, 7 MB)</a></p></section>
+<section hidden data-old id="pdfguide" data-rig="big"><h2>Full build guide (PDF)</h2><p class="note">Everything in one printable file: specs, tools, the full parts list with clickable buy and video links, all 47 assembly steps with pictures, the wiring table and a first power-up checklist. <a href="/hardware/imaging-rig-build-guide.pdf" target="_blank" rel="noopener">Download the build guide (PDF, 7 MB)</a></p></section>
 
-<section id="axes" data-rig="big"><h2>Assembly guide, step by step</h2>
+<section hidden data-old id="axes" data-rig="big"><h2>Assembly guide, step by step</h2>
   <p class="note">Each part slides into place in colour, then you see what it moves. Four pages, every build step from the floor plates to power-up: frame and X, Y, Z, then camera head and wiring. It plays by itself; use Next and Back, or drag to turn it. The frame is drawn shorter than the real one.</p>
   <iframe src="/hardware/axes/1-x-axis.html?v=10036d7e" allow="fullscreen" allowfullscreen title="Step-by-step 3D build of the X, Y and Z axes" loading="lazy" style="width:100%;height:min(640px,80vh);border:1px solid var(--line);border-radius:2px;display:block"></iframe>
 </section>
 
 <section id="parts" data-rig="big"><h2 id="partsH">Hardware</h2>
   
-  <p class="note">Quantities are for one 2.56 × 1.8 × 2.4 m frame. Prices are US estimates before tax. Links go to a vendor product page where one was checked to load on Dec 10, 2026 (Raspberry Pi, Rat Rig, StepperOnline, BIQU, SparkFun); the rest are Amazon searches for the exact spec, not checked listings.</p>
+  <p class="note">Big rig: 2.56 × 1.8 × 2.4 m frame, 1 to 20 plants. US prices before tax. <a href="/hardware/imaging-rig-build-guide.pdf" target="_blank" rel="noopener"><b>Step-by-step build guide (PDF)</b></a></p>
   <div class="tbl"><table id="ptab"><thead><tr><th></th><th class="l">Part</th><th class="l">Spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">Buy</th><th class="l">Video</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </section>
 
-<section id="portrig" data-rig="small"><h2>Smaller rig: portable, one plant, short or tall, rides in a small car</h2>
-  <p><a href="hardware/portable-rig-build-guide.pdf" target="_blank" rel="noopener"><b>Download the step-by-step build guide (PDF)</b></a></p>
-  <p>The frame stays built, with motors, belts and electronics in place, and is sized for a Mazda CX-30 with the back seats folded. On site, four legs and the mast bolt on. The camera then covers anything from a seedling to a plant about 50 cm tall.</p>
-  <figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_portable.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Portable rig assembled in MuJoCo"><source src="hardware/assembly_physics_portable.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px">The whole build in the physics engine, in the order of the PDF guide.</figcaption></figure>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:12px 0">
-    <figure style="margin:0"><img src="hardware/portable_rig.jpg?v=3" alt="Portable rig standing on its legs, scanning a plant, MuJoCo model" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">Scanning: on its legs, mast fitted</figcaption></figure>
-    <figure style="margin:0"><img src="hardware/portable_rig_car.jpg?v=2" alt="Portable rig frame at car height without legs and mast, MuJoCo model" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">In the car: legs and mast off</figcaption></figure></div>
-  <div class="tbl"><table><thead><tr><th class="l"></th><th class="l">In the car</th><th class="l">Scanning</th></tr></thead><tbody>
+<section id="portrig" data-rig="small"><h2>Assembly in the physics engine</h2>
+<figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_portable.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Portable rig assembled in MuJoCo"><source src="hardware/assembly_physics_portable.mp4" type="video/mp4"></video></figure>
+</section>
+<section id="portparts" data-rig="small"><h2>Parts</h2><p class="note">Portable rig: one plant up to about 50 cm tall, frame fits in a small car. <a href="hardware/portable-rig-build-guide.pdf" target="_blank" rel="noopener"><b>Step-by-step build guide (PDF)</b></a></p>
+<div hidden><div class="tbl"><table><thead><tr><th class="l"></th><th class="l">In the car</th><th class="l">Scanning</th></tr></thead><tbody>
     <tr><td class="l">Outside size, everything included (X × Y × height)</td><td class="l"><b>1.30 × 0.90 × 0.65 m</b> (4.3 × 2.9 × 2.1 ft)</td><td class="l"><b>1.30 × 0.90 × 1.20 m</b> (4.3 × 2.9 × 3.9 ft), plus the mast above</td></tr>
     <tr><td class="l">Loose pieces</td><td class="l">4 legs (0.55 m), mast (0.9 m), camera</td><td class="l">none</td></tr>
     <tr><td class="l">Plant</td><td class="l">carried separately</td><td class="l">1, up to about 50 cm tall with the pot and 60 cm wide</td></tr>
     <tr><td class="l">Camera height above the table</td><td class="l"></td><td class="l">0.07 to 0.82 m</td></tr>
     <tr><td class="l">Camera reach (X × Y)</td><td class="l"></td><td class="l">0.95 × 0.56 m</td></tr>
     <tr><td class="l">Parts (estimate)</td><td class="l" id="pdT"></td><td class="l"></td></tr>
-    <tr><td class="l">Growing it to full size later</td><td class="l" id="pdG"></td><td class="l"></td></tr></tbody></table></div>
-  <figure style="margin:12px 0"><img src="hardware/portable_rig_result.jpg" alt="Simulated scans from the portable rig: true plant, reconstruction and error, for a tomato and a maize" loading="lazy" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px"><figcaption class="note">Simulated scans with this rig: true plant, 3D reconstruction, and surface error.</figcaption></figure>
-  <p class="note">Outside size, assembly and full camera travel checked in the MuJoCo physics engine: no collisions. Full scans were simulated in the same engine with everything the reviewers asked for: the frame flexing, the mast swinging, moves sent in three overlapping parts, the Y beam twisting, the servos missing by up to 1°, and the camera reading its rows one after another. The camera then lands 0.2 to 0.3 mm from its target on a typical photo and under 0.8 mm on the worst. A tomato (51 cm wide, 31 cm tall with the pot) came back with a typical surface error of 0.15 mm and 97.8% of the plant within 2 mm; a maize (61 cm wide, 50 cm tall) 0.30 mm and 99.5%. Leaf area still reads 14 to 17% high. Simulated plants without wind; the rig is not built yet. Check that the lens focuses at 20 to 25 cm before ordering. The car fit is an estimate: measure the narrowest width and height of the hatch opening and the floor length first.</p>
-  <p class="note">On site: bolt each leg on with two joining plates, slide the mast into its guide, fit the camera, level the feet, then home all axes. The mast rises to about 1.85 m above the table, so use a low table or the floor under a normal ceiling. Two people should lift the frame. It needs mains power or a power station.</p>
-  <div class="tbl"><table id="gtab"><thead><tr><th></th><th class="l">Part</th><th class="l">Portable spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">For full size later</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <tr><td class="l">Growing it to full size later</td><td class="l" id="pdG"></td><td class="l"></td></tr></tbody></table></div></div>
+<div class="tbl"><table id="gtab"><thead><tr><th></th><th class="l">Part</th><th class="l">Portable spec</th><th>Qty</th><th>Each</th><th>Total</th><th class="l">For full size later</th><th class="l">Buy</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </section>
 
-<section id="tablerig" data-rig="small"><h2>Smaller rig: table-top version of the full-size frame</h2>
+<section hidden data-old id="tablerig" data-rig="small"><h2>Smaller rig: table-top version of the full-size frame</h2>
   <p>The same rig with shorter rails, for one plant at a time. To grow it to full size later, swap the five highlighted profiles, add belt and cable chain, and reuse everything else.</p>
   <figure style="margin:12px 0"><video controls playsinline preload="metadata" poster="hardware/assembly_physics_table.jpg" style="width:100%;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)" title="Table-top rig assembled in MuJoCo"><source src="hardware/assembly_physics_table.mp4" type="video/mp4"></video><figcaption class="note" style="margin-top:6px">Table-top rig put together in the physics engine.</figcaption></figure>
   <div class="tbl"><table id="tdim"><thead><tr><th class="l"></th><th class="l">Table-top</th><th class="l">Full size</th></tr></thead><tbody>
@@ -889,7 +883,7 @@ function parts(){
   for(const[grp,list]of curParts()){h+=`<tr class="grp"><td colspan="8">${grp}</td></tr>`;
     for(const[id,name,spec,q,each]of list){const t=q*each;tot+=t;const bu=BUY[name];h+=`<tr tabindex="0" class="click ${S.sel===id?'sel':''}" data-p="${id}"><td class="th">${THUMB[id]?`<img src="${THUMB[id]}" alt="${name}" width="64" height="48">`:''}</td><td class="l">${name}</td><td class="l">${spec}</td><td>${q}</td><td>$${each}</td><td>$${t.toFixed(0)}</td><td class="l">${bu?`<a class="buy" href="${bu[0]}" target="_blank" rel="noopener">${bu[1]}</a>`:''}</td><td class="l">${PVID[id]?`<a class="buy" href="https://www.youtube.com/watch?v=${PVID[id][0]}" target="_blank" rel="noopener" title="${PVID[id][1]}">▶ ${PVID[id][1]} · ${PVID[id][2]}</a>`:''}</td></tr>`}}
   tableParts();
-  $('ptab').tBodies[0].innerHTML=h;if($('partsH'))$('partsH').textContent=RIG[S.name]==='loop'?'Hardware':'Hardware · XYZ camera gantry';$('ptab').tFoot.innerHTML=`<tr><td></td><td class="l" colspan="4"><b>Total (estimate)</b></td><td><b>$${Math.round(tot).toLocaleString()}</b></td><td></td><td></td></tr>`}
+  $('ptab').tBodies[0].innerHTML=h;if($('partsH'))$('partsH').textContent=RIG[S.name]==='loop'?'Hardware':'Parts';$('ptab').tFoot.innerHTML=`<tr><td></td><td class="l" colspan="4"><b>Total (estimate)</b></td><td><b>$${Math.round(tot).toLocaleString()}</b></td><td></td><td></td></tr>`}
 
 // ---------------- table-top rig: same PARTS list, only these entries change. id -> [spec, qty, each, full-size spec, cost to go full size, Swap|Add]
 const SMALL={upright:['1.0 m, vertical posts',4,12,'2.4 m',112,'Swap'],xrail:['1.32 m, X rails on top (cut from 1.5 m)',2,17,'2.56 m',68,'Swap'],yend:['1.18 m, top end rails',2,14,'1.78 m',42,'Swap'],
