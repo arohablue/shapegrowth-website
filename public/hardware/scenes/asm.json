@@ -1,6 +1,7 @@
 [
  {
   "tag": "asm__lettuce_medium_n1",
+  "variant": "",
   "species": "lettuce",
   "size": "medium",
   "n": 1,
@@ -45,6 +46,7 @@
  },
  {
   "tag": "asm__maize_medium_n1",
+  "variant": "",
   "species": "maize",
   "size": "medium",
   "n": 1,
@@ -93,6 +95,7 @@
  },
  {
   "tag": "asm__maize_medium_n4",
+  "variant": "",
   "species": "maize",
   "size": "medium",
   "n": 4,
@@ -141,6 +144,7 @@
  },
  {
   "tag": "asm__tomato_medium_n1",
+  "variant": "",
   "species": "tomato",
   "size": "medium",
   "n": 1,
@@ -189,6 +193,7 @@
  },
  {
   "tag": "asm__tomato_medium_n4",
+  "variant": "",
   "species": "tomato",
   "size": "medium",
   "n": 4,

@@ -1,6 +1,7 @@
 [
  {
   "tag": "portable__tomato",
+  "variant": "",
   "species": "tomato",
   "size": "medium",
   "n": 1,
@@ -44,6 +45,7 @@
  },
  {
   "tag": "portable__maize",
+  "variant": "",
   "species": "maize",
   "size": "medium",
   "n": 1,
