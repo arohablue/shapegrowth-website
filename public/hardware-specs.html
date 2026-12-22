@@ -147,7 +147,7 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
 #swSeg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 section[data-old]{display:none!important}
 #ptab th:nth-child(8),#ptab td:nth-child(8),#gtab th:nth-child(7),#gtab td:nth-child(7){display:none}
-.vparts{margin:6px 0 0}.vparts .go[aria-pressed=true]{background:var(--accent);color:#fff}
+.vparts{margin:6px 0 0}.vparts .vnow{margin:0 0 6px}.vparts .go{margin:0 4px 4px 0}.vparts .go[aria-pressed=true]{background:var(--accent);color:#fff}
 </style>
 
 <script>if(new URLSearchParams(location.search).has('embed')){document.documentElement.classList.add('embed');
@@ -1473,9 +1473,9 @@ addEventListener('message',e=>{const v=e.data&&e.data.sgRig;if(e.source===f.cont
 const h=location.hash.slice(1),q=new URLSearchParams(location.search).get('rig'),v0=q==='small'||h==='portrig'||h==='tablerig'?'small':'big';show(v0);frame(v0)}</script>
 <script>addEventListener('message',e=>{const h=e.data&&e.data.sgScanH;if(!h)return;document.querySelectorAll('iframe[src*="hardware/scan.html"]').forEach(f=>{if(f.contentWindow===e.source)f.style.height=(h+4)+'px'})})</script>
 <script>
-(()=>{const lab=['0–9 min','9–18 min','18–27 min','27–33 min'];
+(()=>{const LAB={full:['Steps 1–27 · frame and X plates','Steps 28–49 · braces, Y beam and carriage, X motors','Steps 50–70 · belts, Z axis, camera pod','Steps 71–85 · electronics, checks, plant in'],portable:['Steps 1–28 · frame and X plates','Steps 29–50 · braces, Y beam and carriage, X belts','Steps 51–71 · belts, Z drive, electronics, legs','Steps 72–86 · mast, camera, checks, plant in']};
 document.querySelectorAll('video[data-parts]').forEach(v=>{const r=v.dataset.parts,n=+v.dataset.n,box=document.querySelector(`.vparts[data-for="${r}"]`);let k=0;
- const set=(i,play)=>{k=i;v.src=`hardware/assembly_physics_${r}_v2_p${i}.mp4`;if(play)v.play().catch(()=>{});[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
- box.innerHTML='Build video in '+n+' parts: '+Array.from({length:n},(_,i)=>`<button type="button" class="go" aria-pressed="${i===0}">Part ${i+1} · ${lab[i]}</button>`).join(' ');
- [...box.children].forEach((b,i)=>b.onclick=()=>set(i,true));v.addEventListener('ended',()=>{if(k<n-1)set(k+1,true)})})})();
+ const set=(i,play)=>{k=i;v.src=`hardware/assembly_physics_${r}_v2_p${i}.mp4`;if(play)v.play().catch(()=>{});[...box.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));box.querySelector('.vnow span').textContent=i+1};
+ const lab=LAB[r];box.innerHTML=`<div class="vnow"><b>Playing part <span>1</span> of ${n}</b> · the build continues in the next part (it plays on by itself)</div>`+Array.from({length:n},(_,i)=>`<button type="button" class="go" aria-pressed="${i===0}">Part ${i+1} · ${lab[i]}</button>`).join(' ');
+ [...box.querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>set(i,true));v.addEventListener('ended',()=>{if(k<n-1)set(k+1,true)})})})();
 </script>
