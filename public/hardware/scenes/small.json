@@ -12,34 +12,34 @@
    0.142
   ],
   "camera_mm": [
-   0.38,
-   1.83,
-   8.28
+   0.13,
+   0.21,
+   0.29
   ],
   "acc_mm": {
-   "median": 0.28,
-   "p90": 1.46
+   "median": 0.21,
+   "p90": 0.74
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 97.8,
+    "within_2mm": 97.9,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.23
+    "median_gap_mm": 0.2
    },
    "leaves": {
-    "within_2mm": 99.6,
+    "within_2mm": 99.7,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.22
+    "median_gap_mm": 0.2
    },
    "stems": {
     "within_2mm": 85.4,
-    "within_5mm": 99.8,
-    "median_gap_mm": 0.43
+    "within_5mm": 99.9,
+    "median_gap_mm": 0.28
    },
    "base": {
-    "within_2mm": 97.0,
+    "within_2mm": 97.2,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.21
+    "median_gap_mm": 0.23
    }
   }
  },
@@ -188,34 +188,34 @@
    0.163
   ],
   "camera_mm": [
-   0.39,
-   3.59,
-   21.74
+   0.15,
+   0.25,
+   0.7
   ],
   "acc_mm": {
-   "median": 0.42,
-   "p90": 0.75
+   "median": 0.24,
+   "p90": 0.72
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 99.3,
+    "within_2mm": 99.4,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.4
+    "median_gap_mm": 0.23
    },
    "leaves": {
-    "within_2mm": 99.5,
+    "within_2mm": 99.6,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.42
+    "median_gap_mm": 0.23
    },
    "stems": {
-    "within_2mm": 98.0,
+    "within_2mm": 98.5,
     "within_5mm": 100.0,
     "median_gap_mm": 0.19
    },
    "base": {
-    "within_2mm": 98.0,
+    "within_2mm": 98.5,
     "within_5mm": 99.9,
-    "median_gap_mm": 0.4
+    "median_gap_mm": 0.22
    }
   }
  }
