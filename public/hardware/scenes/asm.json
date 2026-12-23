@@ -45,6 +45,51 @@
   }
  },
  {
+  "tag": "asm__lettuce_medium_n20",
+  "variant": "",
+  "species": "lettuce",
+  "size": "medium",
+  "n": 20,
+  "strategy": "perimeter_z5",
+  "scan_s": 1018.2,
+  "wobble_mm": [
+   1.463,
+   1.983,
+   2.083
+  ],
+  "camera_mm": [
+   1.36,
+   2.05,
+   3.62
+  ],
+  "acc_mm": {
+   "median": 0.75,
+   "p90": 2.34
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 22.6,
+    "within_5mm": 31.9,
+    "median_gap_mm": 13.12
+   },
+   "leaves": {
+    "within_2mm": 22.6,
+    "within_5mm": 31.9,
+    "median_gap_mm": 13.12
+   },
+   "stems": null,
+   "base": {
+    "within_2mm": 20.9,
+    "within_5mm": 35.9,
+    "median_gap_mm": 9.3
+   }
+  },
+  "fscore": {
+   "at_2mm": 35.8,
+   "at_5mm": 48.1
+  }
+ },
+ {
   "tag": "asm__lettuce_medium_n4",
   "variant": "",
   "species": "lettuce",
@@ -688,15 +733,6 @@
   "species": "lettuce",
   "size": "medium",
   "n": 9,
-  "strategy": "perimeter_z5",
-  "ideal": 1
- },
- {
-  "tag": "bench__perimeter_z5__lettuce_medium_n20_known",
-  "variant": "",
-  "species": "lettuce",
-  "size": "medium",
-  "n": 20,
   "strategy": "perimeter_z5",
   "ideal": 1
  }
