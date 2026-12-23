@@ -139,6 +139,55 @@
   }
  },
  {
+  "tag": "asm__maize_medium_n20",
+  "variant": "",
+  "species": "maize",
+  "size": "medium",
+  "n": 20,
+  "strategy": "perimeter_z5",
+  "scan_s": 920.6,
+  "wobble_mm": [
+   1.597,
+   2.124,
+   2.321
+  ],
+  "camera_mm": [
+   1.71,
+   2.37,
+   4.53
+  ],
+  "acc_mm": {
+   "median": 1.72,
+   "p90": 2.84
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 35.3,
+    "within_5mm": 54.2,
+    "median_gap_mm": 2.96
+   },
+   "leaves": {
+    "within_2mm": 35.8,
+    "within_5mm": 55.5,
+    "median_gap_mm": 2.76
+   },
+   "stems": {
+    "within_2mm": 32.1,
+    "within_5mm": 44.8,
+    "median_gap_mm": 8.5
+   },
+   "base": {
+    "within_2mm": 6.6,
+    "within_5mm": 14.8,
+    "median_gap_mm": 109.14
+   }
+  },
+  "fscore": {
+   "at_2mm": 45.8,
+   "at_5mm": 69.6
+  }
+ },
+ {
   "tag": "asm__maize_medium_n9",
   "variant": "",
   "species": "maize",
@@ -632,15 +681,6 @@
    "at_5mm": 98.6
   },
   "v1": true
- },
- {
-  "tag": "bench__perimeter_z5__maize_medium_n20_known",
-  "variant": "",
-  "species": "maize",
-  "size": "medium",
-  "n": 20,
-  "strategy": "perimeter_z5",
-  "ideal": 1
  },
  {
   "tag": "bench__perimeter_z5__lettuce_medium_n9_known",
