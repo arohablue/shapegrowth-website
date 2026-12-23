@@ -191,12 +191,6 @@ kbd{font:500 10px var(--mono,monospace);border:1px solid currentColor;border-rad
     <div class="card" id="realCard"><span class="eyebrow">Real COLMAP for this scene</span><div id="realBody"><span>No COLMAP run for this scene yet.</span></div></div>
     <div class="card" id="partCard"><span class="eyebrow">Part</span><div id="partBody"><span>Click any part of the rig, or a row in the parts list below.</span></div></div>
   </div>
-<div id="laservs" style="margin-top:28px">
-  <h3 style="font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:10px">Laser scanner vs our camera rig</h3>
-  <p class="note">The same simulated plants scanned two ways, and both turned into a 3D surface the same way and scored against the true plant. Laser: a PlantEye-type line scanner on an overhead gantry, as commercial systems are built. Two-head laser: two such heads tilted 30° from vertical, one from each side, like Phenospex TraitFinder (Phenospex gives no tilt; 30° is our assumption). Camera: our ring at 5 heights plus an overhead pass. Share of the plant within 5 mm of the reconstructed surface. In this table both scanners sit at their ideal positions with no wobble or sensor noise, so the laser’s small typical error is a best case. Our rig’s scans with full imaging physics (wobble, blur, noise) are in the viewer above.</p>
-  <div class="tbl"><table id="lzTab"><thead><tr><th class="l">Crop</th><th>Plants</th><th>Laser: whole plant</th><th>Two-head laser: whole plant</th><th>Camera: whole plant</th><th>Laser: stems</th><th>Two-head laser: stems</th><th>Camera: stems</th><th>Laser: base</th><th>Camera: base</th><th>Laser: typical error</th><th>Camera: typical error</th></tr></thead><tbody></tbody></table></div>
-  <p class="note" id="lzRead"></p>
-</div>
 </section>
 
 <section id="nplants">
@@ -828,14 +822,6 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
   const hit=ray.intersectObjects(objs,false)[0];highlight(hit?hit.object.userData.part:null)});
 
 
-
-// ---------------- laser vs camera table (scenes/laser.json carries both sets of surface scores)
-(async()=>{let L,L2=[];try{L=await getJSON('hardware/scenes/laser.json')}catch(e){return}if(!L.length){$('laservs').hidden=true;return}try{L2=await getJSON('hardware/scenes/laser2.json')}catch(e){}
-  const two=l=>(L2.find(d=>d.species===l.species&&d.n===l.n)||{}).metrics;
-  const o=['tomato','maize','lettuce'],q=(m,k)=>m&&m.completeness[k]?m.completeness[k].within_5mm+'%':'–',a=m=>m?m.accuracy_mm.median+' mm':'–';
-  L.sort((x,y)=>o.indexOf(x.species)-o.indexOf(y.species)||x.n-y.n);
-  $('lzTab').querySelector('tbody').innerHTML=L.map(l=>`<tr><td class="l">${l.species[0].toUpperCase()+l.species.slice(1)}</td><td>${l.n}</td><td><b>${q(l.metrics,'whole_plant')}</b></td><td><b>${q(two(l),'whole_plant')}</b></td><td><b>${q(l.camera,'whole_plant')}</b></td><td>${q(l.metrics,'stems')}</td><td>${q(two(l),'stems')}</td><td>${q(l.camera,'stems')}</td><td>${q(l.metrics,'base')}</td><td>${q(l.camera,'base')}</td><td>${a(l.metrics)}</td><td>${a(l.camera)}</td></tr>`).join('');
-  $('lzRead').textContent=L[0].summary||''})();
 
 // ---------------- every gantry run, built from scenes/nplants.json (updates as runs finish)
 (async()=>{let D;try{D=await getJSON('hardware/scenes/nplants.json')}catch(e){return}
