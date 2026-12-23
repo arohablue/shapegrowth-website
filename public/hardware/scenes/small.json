@@ -44,6 +44,50 @@
   }
  },
  {
+  "tag": "portable__tomato__nobrace",
+  "variant": "nobrace",
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 228.4,
+  "wobble_mm": [
+   0.129,
+   0.2,
+   0.258
+  ],
+  "camera_mm": [
+   0.14,
+   0.23,
+   0.29
+  ],
+  "acc_mm": {
+   "median": 0.22,
+   "p90": 0.73
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 97.6,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.22
+   },
+   "leaves": {
+    "within_2mm": 99.6,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.21
+   },
+   "stems": {
+    "within_2mm": 83.8,
+    "within_5mm": 99.9,
+    "median_gap_mm": 0.32
+   },
+   "base": {
+    "within_2mm": 96.5,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.25
+   }
+  }
+ },
+ {
   "tag": "portable__tomato__noshape",
   "variant": "noshape",
   "species": "tomato",
@@ -172,51 +216,6 @@
     "within_2mm": 96.8,
     "within_5mm": 100.0,
     "median_gap_mm": 0.2
-   }
-  },
-  "v1": true
- },
- {
-  "tag": "portable__tomato__nobrace",
-  "variant": "nobrace",
-  "species": "tomato",
-  "size": "medium",
-  "n": 1,
-  "scan_s": 258.7,
-  "wobble_mm": [
-   0.358,
-   0.738,
-   0.833
-  ],
-  "camera_mm": [
-   0.43,
-   1.94,
-   7.49
-  ],
-  "acc_mm": {
-   "median": 0.2,
-   "p90": 0.75
-  },
-  "comp": {
-   "whole_plant": {
-    "within_2mm": 97.3,
-    "within_5mm": 100.0,
-    "median_gap_mm": 0.19
-   },
-   "leaves": {
-    "within_2mm": 99.6,
-    "within_5mm": 100.0,
-    "median_gap_mm": 0.18
-   },
-   "stems": {
-    "within_2mm": 81.8,
-    "within_5mm": 99.8,
-    "median_gap_mm": 0.4
-   },
-   "base": {
-    "within_2mm": 96.1,
-    "within_5mm": 100.0,
-    "median_gap_mm": 0.23
    }
   },
   "v1": true
