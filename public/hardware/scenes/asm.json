@@ -8,40 +8,40 @@
   "strategy": "perimeter_z5",
   "scan_s": 254.7,
   "wobble_mm": [
-   1.359,
-   1.797,
-   2.072
+   1.365,
+   1.794,
+   2.093
   ],
   "camera_mm": [
-   1.22,
-   1.48,
-   1.65
+   1.26,
+   1.47,
+   1.59
   ],
   "acc_mm": {
    "median": 0.56,
-   "p90": 1.43
+   "p90": 1.44
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 51.0,
-    "within_5mm": 62.7,
-    "median_gap_mm": 1.81
+    "within_2mm": 51.1,
+    "within_5mm": 62.8,
+    "median_gap_mm": 1.77
    },
    "leaves": {
-    "within_2mm": 51.0,
-    "within_5mm": 62.7,
-    "median_gap_mm": 1.81
+    "within_2mm": 51.1,
+    "within_5mm": 62.8,
+    "median_gap_mm": 1.77
    },
    "stems": null,
    "base": {
-    "within_2mm": 49.7,
-    "within_5mm": 75.2,
-    "median_gap_mm": 2.02
+    "within_2mm": 44.9,
+    "within_5mm": 71.1,
+    "median_gap_mm": 2.5
    }
   },
   "fscore": {
-   "at_2mm": 66.4,
-   "at_5mm": 77.0
+   "at_2mm": 66.6,
+   "at_5mm": 77.1
   }
  },
  {
@@ -53,40 +53,40 @@
   "strategy": "perimeter_z5",
   "scan_s": 1018.2,
   "wobble_mm": [
-   1.463,
-   1.983,
-   2.083
+   1.46,
+   1.98,
+   2.082
   ],
   "camera_mm": [
-   1.36,
-   2.05,
-   3.62
+   1.32,
+   2.1,
+   2.19
   ],
   "acc_mm": {
-   "median": 0.75,
-   "p90": 2.34
+   "median": 0.74,
+   "p90": 2.48
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 22.6,
-    "within_5mm": 31.9,
-    "median_gap_mm": 13.12
+    "within_2mm": 21.9,
+    "within_5mm": 30.9,
+    "median_gap_mm": 13.9
    },
    "leaves": {
-    "within_2mm": 22.6,
-    "within_5mm": 31.9,
-    "median_gap_mm": 13.12
+    "within_2mm": 21.9,
+    "within_5mm": 30.9,
+    "median_gap_mm": 13.9
    },
    "stems": null,
    "base": {
-    "within_2mm": 20.9,
-    "within_5mm": 35.9,
-    "median_gap_mm": 9.3
+    "within_2mm": 20.5,
+    "within_5mm": 34.6,
+    "median_gap_mm": 10.34
    }
   },
   "fscore": {
-   "at_2mm": 35.8,
-   "at_5mm": 48.1
+   "at_2mm": 34.9,
+   "at_5mm": 46.9
   }
  },
  {
@@ -98,40 +98,40 @@
   "strategy": "perimeter_z5",
   "scan_s": 465.6,
   "wobble_mm": [
-   1.352,
-   1.677,
-   1.722
+   1.345,
+   1.671,
+   1.712
   ],
   "camera_mm": [
-   1.3,
+   1.28,
    1.62,
-   1.94
+   1.91
   ],
   "acc_mm": {
-   "median": 0.68,
-   "p90": 1.97
+   "median": 0.66,
+   "p90": 1.82
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 49.7,
-    "within_5mm": 63.9,
-    "median_gap_mm": 2.05
+    "within_2mm": 49.5,
+    "within_5mm": 62.9,
+    "median_gap_mm": 2.08
    },
    "leaves": {
-    "within_2mm": 49.7,
-    "within_5mm": 63.9,
-    "median_gap_mm": 2.05
+    "within_2mm": 49.5,
+    "within_5mm": 62.9,
+    "median_gap_mm": 2.08
    },
    "stems": null,
    "base": {
-    "within_2mm": 66.9,
-    "within_5mm": 88.3,
-    "median_gap_mm": 1.35
+    "within_2mm": 66.8,
+    "within_5mm": 88.5,
+    "median_gap_mm": 1.32
    }
   },
   "fscore": {
-   "at_2mm": 64.1,
-   "at_5mm": 77.2
+   "at_2mm": 64.2,
+   "at_5mm": 76.7
   }
  },
  {
@@ -143,40 +143,40 @@
   "strategy": "perimeter_z5",
   "scan_s": 666.2,
   "wobble_mm": [
-   1.413,
-   1.849,
-   2.045
+   1.408,
+   1.856,
+   2.121
   ],
   "camera_mm": [
-   1.38,
-   1.93,
-   2.68
+   1.36,
+   1.8,
+   2.24
   ],
   "acc_mm": {
-   "median": 0.79,
-   "p90": 2.83
+   "median": 0.8,
+   "p90": 3.1
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 40.3,
-    "within_5mm": 53.8,
-    "median_gap_mm": 4.05
+    "within_2mm": 37.3,
+    "within_5mm": 50.1,
+    "median_gap_mm": 4.98
    },
    "leaves": {
-    "within_2mm": 40.3,
-    "within_5mm": 53.8,
-    "median_gap_mm": 4.05
+    "within_2mm": 37.3,
+    "within_5mm": 50.1,
+    "median_gap_mm": 4.98
    },
    "stems": null,
    "base": {
-    "within_2mm": 41.6,
-    "within_5mm": 59.9,
-    "median_gap_mm": 2.91
+    "within_2mm": 41.8,
+    "within_5mm": 59.3,
+    "median_gap_mm": 2.95
    }
   },
   "fscore": {
-   "at_2mm": 54.5,
-   "at_5mm": 68.9
+   "at_2mm": 51.6,
+   "at_5mm": 65.6
   }
  },
  {
@@ -188,44 +188,44 @@
   "strategy": "perimeter_z5",
   "scan_s": 860.4,
   "wobble_mm": [
-   1.544,
-   1.971,
-   2.126
+   1.543,
+   1.97,
+   2.123
   ],
   "camera_mm": [
-   1.65,
-   4.58,
-   8.68
+   1.48,
+   2.12,
+   9.87
   ],
   "acc_mm": {
-   "median": 1.58,
-   "p90": 2.94
+   "median": 1.31,
+   "p90": 2.01
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 71.3,
-    "within_5mm": 98.1,
-    "median_gap_mm": 1.56
+    "within_2mm": 90.6,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.3
    },
    "leaves": {
-    "within_2mm": 68.3,
-    "within_5mm": 97.9,
-    "median_gap_mm": 1.65
+    "within_2mm": 90.1,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.36
    },
    "stems": {
-    "within_2mm": 91.1,
-    "within_5mm": 99.5,
-    "median_gap_mm": 0.64
+    "within_2mm": 93.9,
+    "within_5mm": 99.7,
+    "median_gap_mm": 0.57
    },
    "base": {
-    "within_2mm": 81.4,
+    "within_2mm": 94.2,
     "within_5mm": 99.7,
-    "median_gap_mm": 1.5
+    "median_gap_mm": 1.29
    }
   },
   "fscore": {
-   "at_2mm": 70.4,
-   "at_5mm": 96.9
+   "at_2mm": 90.1,
+   "at_5mm": 99.8
   }
  },
  {
@@ -237,44 +237,44 @@
   "strategy": "perimeter_z5",
   "scan_s": 920.6,
   "wobble_mm": [
-   1.597,
-   2.124,
+   1.594,
+   2.122,
    2.321
   ],
   "camera_mm": [
-   1.71,
-   2.37,
-   4.53
+   1.65,
+   2.55,
+   7.77
   ],
   "acc_mm": {
-   "median": 1.72,
-   "p90": 2.84
+   "median": 1.7,
+   "p90": 2.76
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 35.3,
-    "within_5mm": 54.2,
-    "median_gap_mm": 2.96
+    "within_2mm": 35.1,
+    "within_5mm": 53.6,
+    "median_gap_mm": 2.99
    },
    "leaves": {
-    "within_2mm": 35.8,
-    "within_5mm": 55.5,
-    "median_gap_mm": 2.76
+    "within_2mm": 35.7,
+    "within_5mm": 54.9,
+    "median_gap_mm": 2.77
    },
    "stems": {
-    "within_2mm": 32.1,
-    "within_5mm": 44.8,
-    "median_gap_mm": 8.5
+    "within_2mm": 30.7,
+    "within_5mm": 44.1,
+    "median_gap_mm": 9.33
    },
    "base": {
-    "within_2mm": 6.6,
-    "within_5mm": 14.8,
-    "median_gap_mm": 109.14
+    "within_2mm": 7.4,
+    "within_5mm": 16.9,
+    "median_gap_mm": 122.09
    }
   },
   "fscore": {
-   "at_2mm": 45.8,
-   "at_5mm": 69.6
+   "at_2mm": 45.7,
+   "at_5mm": 69.3
   }
  },
  {
@@ -286,44 +286,44 @@
   "strategy": "perimeter_z5",
   "scan_s": 1072.7,
   "wobble_mm": [
-   1.602,
-   2.073,
+   1.6,
+   2.072,
    2.243
   ],
   "camera_mm": [
-   1.47,
-   2.33,
-   8.71
+   1.48,
+   2.27,
+   10.76
   ],
   "acc_mm": {
-   "median": 1.49,
-   "p90": 2.73
+   "median": 1.54,
+   "p90": 2.92
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 80.7,
-    "within_5mm": 98.2,
-    "median_gap_mm": 1.41
+    "within_2mm": 77.5,
+    "within_5mm": 97.7,
+    "median_gap_mm": 1.45
    },
    "leaves": {
-    "within_2mm": 78.7,
-    "within_5mm": 98.0,
-    "median_gap_mm": 1.49
+    "within_2mm": 75.2,
+    "within_5mm": 97.4,
+    "median_gap_mm": 1.53
    },
    "stems": {
-    "within_2mm": 93.8,
+    "within_2mm": 92.6,
     "within_5mm": 99.5,
-    "median_gap_mm": 0.61
+    "median_gap_mm": 0.63
    },
    "base": {
-    "within_2mm": 85.7,
-    "within_5mm": 99.6,
-    "median_gap_mm": 1.28
+    "within_2mm": 85.2,
+    "within_5mm": 99.4,
+    "median_gap_mm": 1.24
    }
   },
   "fscore": {
-   "at_2mm": 77.7,
-   "at_5mm": 98.2
+   "at_2mm": 74.2,
+   "at_5mm": 97.8
   }
  },
  {
@@ -335,44 +335,44 @@
   "strategy": "perimeter_z5",
   "scan_s": 1058.5,
   "wobble_mm": [
-   1.623,
-   2.111,
+   1.616,
+   2.109,
    2.299
   ],
   "camera_mm": [
-   1.59,
-   2.25,
-   5.54
+   1.52,
+   2.28,
+   9.75
   ],
   "acc_mm": {
-   "median": 1.51,
-   "p90": 2.53
+   "median": 1.52,
+   "p90": 2.5
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 69.1,
-    "within_5mm": 91.0,
-    "median_gap_mm": 1.59
+    "within_2mm": 70.7,
+    "within_5mm": 92.2,
+    "median_gap_mm": 1.58
    },
    "leaves": {
-    "within_2mm": 68.5,
-    "within_5mm": 91.2,
-    "median_gap_mm": 1.63
+    "within_2mm": 70.4,
+    "within_5mm": 92.6,
+    "median_gap_mm": 1.61
    },
    "stems": {
-    "within_2mm": 73.5,
-    "within_5mm": 89.6,
-    "median_gap_mm": 1.07
+    "within_2mm": 73.2,
+    "within_5mm": 89.5,
+    "median_gap_mm": 1.08
    },
    "base": {
-    "within_2mm": 62.0,
-    "within_5mm": 86.3,
-    "median_gap_mm": 1.68
+    "within_2mm": 60.9,
+    "within_5mm": 88.0,
+    "median_gap_mm": 1.73
    }
   },
   "fscore": {
-   "at_2mm": 72.3,
-   "at_5mm": 94.6
+   "at_2mm": 73.5,
+   "at_5mm": 95.2
   }
  },
  {
@@ -384,44 +384,240 @@
   "strategy": "perimeter_z5",
   "scan_s": 640.1,
   "wobble_mm": [
-   1.419,
-   1.859,
-   2.08
+   1.415,
+   1.86,
+   2.143
   ],
   "camera_mm": [
-   1.36,
-   2.04,
-   8.3
+   1.37,
+   1.81,
+   10.43
   ],
   "acc_mm": {
-   "median": 1.46,
-   "p90": 2.04
+   "median": 1.44,
+   "p90": 1.99
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 92.3,
-    "within_5mm": 99.2,
-    "median_gap_mm": 1.44
+    "within_2mm": 92.8,
+    "within_5mm": 99.1,
+    "median_gap_mm": 1.43
    },
    "leaves": {
-    "within_2mm": 95.2,
+    "within_2mm": 96.0,
     "within_5mm": 100.0,
-    "median_gap_mm": 1.47
+    "median_gap_mm": 1.45
    },
    "stems": {
-    "within_2mm": 75.2,
-    "within_5mm": 94.1,
-    "median_gap_mm": 0.8
+    "within_2mm": 73.8,
+    "within_5mm": 93.6,
+    "median_gap_mm": 0.84
    },
    "base": {
-    "within_2mm": 91.5,
-    "within_5mm": 99.0,
-    "median_gap_mm": 1.48
+    "within_2mm": 92.5,
+    "within_5mm": 98.8,
+    "median_gap_mm": 1.47
    }
   },
   "fscore": {
-   "at_2mm": 90.7,
+   "at_2mm": 91.6,
    "at_5mm": 99.0
+  }
+ },
+ {
+  "tag": "asm__tomato_medium_n1__noshape",
+  "variant": "noshape",
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "strategy": "perimeter_z5",
+  "scan_s": 425.6,
+  "wobble_mm": [
+   1.771,
+   7.161,
+   15.577
+  ],
+  "camera_mm": [
+   1.45,
+   2.27,
+   2.76
+  ],
+  "acc_mm": {
+   "median": 1.35,
+   "p90": 1.87
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 94.4,
+    "within_5mm": 98.9,
+    "median_gap_mm": 1.34
+   },
+   "leaves": {
+    "within_2mm": 97.5,
+    "within_5mm": 99.7,
+    "median_gap_mm": 1.36
+   },
+   "stems": {
+    "within_2mm": 75.6,
+    "within_5mm": 94.3,
+    "median_gap_mm": 0.75
+   },
+   "base": {
+    "within_2mm": 95.0,
+    "within_5mm": 99.0,
+    "median_gap_mm": 1.32
+   }
+  },
+  "fscore": {
+   "at_2mm": 93.4,
+   "at_5mm": 98.9
+  }
+ },
+ {
+  "tag": "asm__tomato_medium_n20",
+  "variant": "",
+  "species": "tomato",
+  "size": "medium",
+  "n": 20,
+  "strategy": "perimeter_z5",
+  "scan_s": 755.7,
+  "wobble_mm": [
+   1.537,
+   2.064,
+   2.226
+  ],
+  "camera_mm": [
+   1.44,
+   2.24,
+   2.69
+  ],
+  "acc_mm": {
+   "median": 1.7,
+   "p90": 3.03
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 28.2,
+    "within_5mm": 39.8,
+    "median_gap_mm": 41.83
+   },
+   "leaves": {
+    "within_2mm": 29.6,
+    "within_5mm": 40.8,
+    "median_gap_mm": 43.35
+   },
+   "stems": {
+    "within_2mm": 17.3,
+    "within_5mm": 32.1,
+    "median_gap_mm": 32.72
+   },
+   "base": {
+    "within_2mm": 1.0,
+    "within_5mm": 1.9,
+    "median_gap_mm": 193.41
+   }
+  },
+  "fscore": {
+   "at_2mm": 39.8,
+   "at_5mm": 56.2
+  }
+ },
+ {
+  "tag": "asm__tomato_medium_n4",
+  "variant": "",
+  "species": "tomato",
+  "size": "medium",
+  "n": 4,
+  "strategy": "perimeter_z5",
+  "scan_s": 927.9,
+  "wobble_mm": [
+   1.478,
+   1.943,
+   2.029
+  ],
+  "camera_mm": [
+   1.39,
+   2.06,
+   5.79
+  ],
+  "acc_mm": {
+   "median": 1.48,
+   "p90": 2.36
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 80.0,
+    "within_5mm": 94.6,
+    "median_gap_mm": 1.5
+   },
+   "leaves": {
+    "within_2mm": 83.5,
+    "within_5mm": 95.6,
+    "median_gap_mm": 1.5
+   },
+   "stems": {
+    "within_2mm": 57.5,
+    "within_5mm": 88.4,
+    "median_gap_mm": 1.62
+   },
+   "base": {
+    "within_2mm": 74.1,
+    "within_5mm": 90.5,
+    "median_gap_mm": 1.58
+   }
+  },
+  "fscore": {
+   "at_2mm": 81.3,
+   "at_5mm": 96.1
+  }
+ },
+ {
+  "tag": "asm__tomato_medium_n9",
+  "variant": "",
+  "species": "tomato",
+  "size": "medium",
+  "n": 9,
+  "strategy": "perimeter_z5",
+  "scan_s": 1002.3,
+  "wobble_mm": [
+   1.547,
+   2.082,
+   2.207
+  ],
+  "camera_mm": [
+   1.42,
+   2.29,
+   4.84
+  ],
+  "acc_mm": {
+   "median": 1.51,
+   "p90": 2.96
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 55.1,
+    "within_5mm": 69.8,
+    "median_gap_mm": 1.84
+   },
+   "leaves": {
+    "within_2mm": 56.9,
+    "within_5mm": 70.2,
+    "median_gap_mm": 1.8
+   },
+   "stems": {
+    "within_2mm": 42.0,
+    "within_5mm": 66.7,
+    "median_gap_mm": 2.72
+   },
+   "base": {
+    "within_2mm": 26.6,
+    "within_5mm": 36.1,
+    "median_gap_mm": 20.66
+   }
+  },
+  "fscore": {
+   "at_2mm": 64.0,
+   "at_5mm": 80.7
   }
  },
  {
@@ -471,7 +667,8 @@
   "fscore": {
    "at_2mm": 92.4,
    "at_5mm": 99.0
-  }
+  },
+  "v1": true
  },
  {
   "tag": "asm__tomato_medium_n1__noanch",
@@ -520,7 +717,8 @@
   "fscore": {
    "at_2mm": 95.7,
    "at_5mm": 99.1
-  }
+  },
+  "v1": true
  },
  {
   "tag": "asm__tomato_medium_n1__nobrace",
@@ -569,202 +767,7 @@
   "fscore": {
    "at_2mm": 92.4,
    "at_5mm": 99.0
-  }
- },
- {
-  "tag": "asm__tomato_medium_n1__noshape",
-  "variant": "noshape",
-  "species": "tomato",
-  "size": "medium",
-  "n": 1,
-  "strategy": "perimeter_z5",
-  "scan_s": 425.6,
-  "wobble_mm": [
-   1.724,
-   7.207,
-   15.378
-  ],
-  "camera_mm": [
-   1.49,
-   2.36,
-   4.16
-  ],
-  "acc_mm": {
-   "median": 1.36,
-   "p90": 1.86
   },
-  "comp": {
-   "whole_plant": {
-    "within_2mm": 94.5,
-    "within_5mm": 99.1,
-    "median_gap_mm": 1.35
-   },
-   "leaves": {
-    "within_2mm": 97.8,
-    "within_5mm": 100.0,
-    "median_gap_mm": 1.36
-   },
-   "stems": {
-    "within_2mm": 74.6,
-    "within_5mm": 93.9,
-    "median_gap_mm": 0.82
-   },
-   "base": {
-    "within_2mm": 95.1,
-    "within_5mm": 99.0,
-    "median_gap_mm": 1.31
-   }
-  },
-  "fscore": {
-   "at_2mm": 93.5,
-   "at_5mm": 99.1
-  }
- },
- {
-  "tag": "asm__tomato_medium_n20",
-  "variant": "",
-  "species": "tomato",
-  "size": "medium",
-  "n": 20,
-  "strategy": "perimeter_z5",
-  "scan_s": 755.7,
-  "wobble_mm": [
-   1.54,
-   2.066,
-   2.228
-  ],
-  "camera_mm": [
-   1.45,
-   2.22,
-   2.67
-  ],
-  "acc_mm": {
-   "median": 1.68,
-   "p90": 2.97
-  },
-  "comp": {
-   "whole_plant": {
-    "within_2mm": 27.8,
-    "within_5mm": 39.6,
-    "median_gap_mm": 43.7
-   },
-   "leaves": {
-    "within_2mm": 29.2,
-    "within_5mm": 40.5,
-    "median_gap_mm": 45.18
-   },
-   "stems": {
-    "within_2mm": 17.3,
-    "within_5mm": 32.0,
-    "median_gap_mm": 33.63
-   },
-   "base": {
-    "within_2mm": 1.0,
-    "within_5mm": 1.8,
-    "median_gap_mm": 192.08
-   }
-  },
-  "fscore": {
-   "at_2mm": 39.6,
-   "at_5mm": 56.0
-  }
- },
- {
-  "tag": "asm__tomato_medium_n4",
-  "variant": "",
-  "species": "tomato",
-  "size": "medium",
-  "n": 4,
-  "strategy": "perimeter_z5",
-  "scan_s": 927.9,
-  "wobble_mm": [
-   1.483,
-   1.946,
-   2.032
-  ],
-  "camera_mm": [
-   1.38,
-   2.07,
-   2.48
-  ],
-  "acc_mm": {
-   "median": 1.48,
-   "p90": 2.35
-  },
-  "comp": {
-   "whole_plant": {
-    "within_2mm": 79.4,
-    "within_5mm": 93.6,
-    "median_gap_mm": 1.51
-   },
-   "leaves": {
-    "within_2mm": 83.2,
-    "within_5mm": 95.0,
-    "median_gap_mm": 1.5
-   },
-   "stems": {
-    "within_2mm": 54.6,
-    "within_5mm": 85.0,
-    "median_gap_mm": 1.74
-   },
-   "base": {
-    "within_2mm": 74.6,
-    "within_5mm": 89.7,
-    "median_gap_mm": 1.55
-   }
-  },
-  "fscore": {
-   "at_2mm": 81.1,
-   "at_5mm": 95.5
-  }
- },
- {
-  "tag": "asm__tomato_medium_n9",
-  "variant": "",
-  "species": "tomato",
-  "size": "medium",
-  "n": 9,
-  "strategy": "perimeter_z5",
-  "scan_s": 1002.3,
-  "wobble_mm": [
-   1.548,
-   2.084,
-   2.209
-  ],
-  "camera_mm": [
-   1.43,
-   2.24,
-   3.21
-  ],
-  "acc_mm": {
-   "median": 1.57,
-   "p90": 2.85
-  },
-  "comp": {
-   "whole_plant": {
-    "within_2mm": 55.0,
-    "within_5mm": 70.4,
-    "median_gap_mm": 1.86
-   },
-   "leaves": {
-    "within_2mm": 57.0,
-    "within_5mm": 71.4,
-    "median_gap_mm": 1.82
-   },
-   "stems": {
-    "within_2mm": 39.9,
-    "within_5mm": 63.2,
-    "median_gap_mm": 3.03
-   },
-   "base": {
-    "within_2mm": 27.5,
-    "within_5mm": 37.5,
-    "median_gap_mm": 22.02
-   }
-  },
-  "fscore": {
-   "at_2mm": 63.6,
-   "at_5mm": 81.2
-  }
+  "v1": true
  }
 ]
