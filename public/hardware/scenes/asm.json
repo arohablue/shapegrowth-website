@@ -999,5 +999,64 @@
    "reconstructed_m2": 0.571,
    "error_pct": 13.5
   }
+ },
+ {
+  "tag": "asm__tomato_medium_n1__fan100",
+  "variant": "fan100",
+  "wind": 1.0,
+  "fan": 1,
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 640.1,
+  "sway_mm": {
+   "p95": 4.89,
+   "max": 107.5
+  },
+  "wobble_mm": [
+   1.412,
+   1.858,
+   2.149
+  ],
+  "camera_mm": [
+   1.97,
+   7.22,
+   10.72
+  ],
+  "acc_mm": {
+   "median": 1.38,
+   "p90": 2.71
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 81.7,
+    "within_5mm": 97.9,
+    "median_gap_mm": 1.35
+   },
+   "leaves": {
+    "within_2mm": 83.1,
+    "within_5mm": 98.5,
+    "median_gap_mm": 1.38
+   },
+   "stems": {
+    "within_2mm": 73.2,
+    "within_5mm": 94.0,
+    "median_gap_mm": 0.92
+   },
+   "base": {
+    "within_2mm": 90.4,
+    "within_5mm": 98.6,
+    "median_gap_mm": 1.24
+   }
+  },
+  "fscore": {
+   "at_2mm": 80.5,
+   "at_5mm": 97.9
+  },
+  "leaf_area": {
+   "true_m2": 0.503,
+   "reconstructed_m2": 0.598,
+   "error_pct": 18.9
+  }
  }
 ]
