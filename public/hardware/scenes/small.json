@@ -628,5 +628,64 @@
    "reconstructed_m2": 0.072,
    "error_pct": 15.5
   }
+ },
+ {
+  "tag": "portable__tomato__wind150",
+  "variant": "wind150",
+  "wind": 1.5,
+  "fan": 0,
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 228.4,
+  "sway_mm": {
+   "p95": 22.1,
+   "max": 128.6
+  },
+  "wobble_mm": [
+   0.143,
+   0.187,
+   0.262
+  ],
+  "camera_mm": [
+   0.28,
+   1.69,
+   5.43
+  ],
+  "acc_mm": {
+   "median": 1.5,
+   "p90": 7.51
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 57.5,
+    "within_5mm": 77.6,
+    "median_gap_mm": 1.38
+   },
+   "leaves": {
+    "within_2mm": 52.6,
+    "within_5mm": 74.1,
+    "median_gap_mm": 1.76
+   },
+   "stems": {
+    "within_2mm": 88.5,
+    "within_5mm": 99.6,
+    "median_gap_mm": 0.32
+   },
+   "base": {
+    "within_2mm": 56.7,
+    "within_5mm": 78.4,
+    "median_gap_mm": 1.44
+   }
+  },
+  "fscore": {
+   "at_2mm": 57.1,
+   "at_5mm": 79.0
+  },
+  "leaf_area": {
+   "true_m2": 0.06,
+   "reconstructed_m2": 0.051,
+   "error_pct": -14.2
+  }
  }
 ]
