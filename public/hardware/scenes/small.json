@@ -218,5 +218,121 @@
     "median_gap_mm": 0.22
    }
   }
+ },
+ {
+  "tag": "portable__tomato__wind100",
+  "variant": "wind100",
+  "wind": 1.0,
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 228.4,
+  "sway_mm": {
+   "p95": 11.17,
+   "max": 68.7
+  },
+  "wobble_mm": [
+   0.132,
+   0.154,
+   0.172
+  ],
+  "camera_mm": [
+   0.29,
+   2.56,
+   6.37
+  ],
+  "acc_mm": {
+   "median": 1.02,
+   "p90": 4.5
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 69.7,
+    "within_5mm": 91.7,
+    "median_gap_mm": 0.83
+   },
+   "leaves": {
+    "within_2mm": 67.8,
+    "within_5mm": 90.5,
+    "median_gap_mm": 0.92
+   },
+   "stems": {
+    "within_2mm": 82.5,
+    "within_5mm": 99.3,
+    "median_gap_mm": 0.4
+   },
+   "base": {
+    "within_2mm": 76.2,
+    "within_5mm": 94.9,
+    "median_gap_mm": 0.69
+   }
+  },
+  "fscore": {
+   "at_2mm": 67.8,
+   "at_5mm": 92.0
+  },
+  "leaf_area": {
+   "true_m2": 0.062,
+   "reconstructed_m2": 0.065,
+   "error_pct": 4.0
+  }
+ },
+ {
+  "tag": "portable__tomato__wind200",
+  "variant": "wind200",
+  "wind": 2.0,
+  "species": "tomato",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 228.4,
+  "sway_mm": {
+   "p95": 30.41,
+   "max": 143.5
+  },
+  "wobble_mm": [
+   0.167,
+   0.298,
+   0.454
+  ],
+  "camera_mm": [
+   0.51,
+   2.94,
+   5.05
+  ],
+  "acc_mm": {
+   "median": 1.92,
+   "p90": 7.56
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 49.4,
+    "within_5mm": 72.9,
+    "median_gap_mm": 2.05
+   },
+   "leaves": {
+    "within_2mm": 43.7,
+    "within_5mm": 69.0,
+    "median_gap_mm": 2.55
+   },
+   "stems": {
+    "within_2mm": 84.4,
+    "within_5mm": 96.3,
+    "median_gap_mm": 0.39
+   },
+   "base": {
+    "within_2mm": 63.9,
+    "within_5mm": 89.5,
+    "median_gap_mm": 1.27
+   }
+  },
+  "fscore": {
+   "at_2mm": 50.2,
+   "at_5mm": 76.1
+  },
+  "leaf_area": {
+   "true_m2": 0.057,
+   "reconstructed_m2": 0.043,
+   "error_pct": -24.2
+  }
  }
 ]
