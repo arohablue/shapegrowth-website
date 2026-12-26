@@ -1294,5 +1294,119 @@
    "reconstructed_m2": 0.61,
    "error_pct": 21.2
   }
+ },
+ {
+  "tag": "asm__lettuce_medium_n1__wind030",
+  "variant": "wind030",
+  "wind": 0.3,
+  "fan": 0,
+  "species": "lettuce",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 254.7,
+  "sway_mm": {
+   "p95": 1.98,
+   "max": 8.3
+  },
+  "wobble_mm": [
+   1.383,
+   1.803,
+   2.074
+  ],
+  "camera_mm": [
+   2.0,
+   3.38,
+   7.59
+  ],
+  "acc_mm": {
+   "median": 1.31,
+   "p90": 4.66
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 43.0,
+    "within_5mm": 61.6,
+    "median_gap_mm": 2.75
+   },
+   "leaves": {
+    "within_2mm": 43.0,
+    "within_5mm": 61.6,
+    "median_gap_mm": 2.75
+   },
+   "stems": null,
+   "base": {
+    "within_2mm": 49.4,
+    "within_5mm": 80.7,
+    "median_gap_mm": 2.03
+   }
+  },
+  "fscore": {
+   "at_2mm": 52.6,
+   "at_5mm": 73.5
+  },
+  "leaf_area": {
+   "true_m2": 0.287,
+   "reconstructed_m2": 0.087,
+   "error_pct": -69.8
+  }
+ },
+ {
+  "tag": "asm__maize_medium_n1__wind030",
+  "variant": "wind030",
+  "wind": 0.3,
+  "fan": 0,
+  "species": "maize",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 860.4,
+  "sway_mm": {
+   "p95": 2.05,
+   "max": 8.8
+  },
+  "wobble_mm": [
+   1.544,
+   1.975,
+   2.126
+  ],
+  "camera_mm": [
+   1.84,
+   4.37,
+   7.86
+  ],
+  "acc_mm": {
+   "median": 1.2,
+   "p90": 1.91
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 93.2,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.19
+   },
+   "leaves": {
+    "within_2mm": 93.2,
+    "within_5mm": 99.9,
+    "median_gap_mm": 1.24
+   },
+   "stems": {
+    "within_2mm": 93.5,
+    "within_5mm": 99.5,
+    "median_gap_mm": 0.66
+   },
+   "base": {
+    "within_2mm": 93.8,
+    "within_5mm": 99.5,
+    "median_gap_mm": 1.15
+   }
+  },
+  "fscore": {
+   "at_2mm": 92.7,
+   "at_5mm": 99.8
+  },
+  "leaf_area": {
+   "true_m2": 0.443,
+   "reconstructed_m2": 0.516,
+   "error_pct": 16.4
+  }
  }
 ]
