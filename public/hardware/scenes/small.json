@@ -805,5 +805,64 @@
    "reconstructed_m2": 0.108,
    "error_pct": 20.2
   }
+ },
+ {
+  "tag": "portable__maize__wind050",
+  "variant": "wind050",
+  "wind": 0.5,
+  "fan": 0,
+  "species": "maize",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 388.1,
+  "sway_mm": {
+   "p95": 5.36,
+   "max": 26.9
+  },
+  "wobble_mm": [
+   0.129,
+   0.143,
+   0.166
+  ],
+  "camera_mm": [
+   0.65,
+   4.48,
+   9.32
+  ],
+  "acc_mm": {
+   "median": 0.49,
+   "p90": 2.01
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 98.0,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.38
+   },
+   "leaves": {
+    "within_2mm": 97.8,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.41
+   },
+   "stems": {
+    "within_2mm": 98.9,
+    "within_5mm": 100.0,
+    "median_gap_mm": 0.22
+   },
+   "base": {
+    "within_2mm": 95.2,
+    "within_5mm": 99.9,
+    "median_gap_mm": 0.42
+   }
+  },
+  "fscore": {
+   "at_2mm": 93.8,
+   "at_5mm": 98.6
+  },
+  "leaf_area": {
+   "true_m2": 0.09,
+   "reconstructed_m2": 0.109,
+   "error_pct": 21.8
+  }
  }
 ]
