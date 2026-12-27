@@ -7,39 +7,39 @@
   "n": 1,
   "scan_s": 228.4,
   "wobble_mm": [
-   0.128,
-   0.134,
-   0.137
+   0.438,
+   0.496,
+   0.521
   ],
   "camera_mm": [
-   0.14,
-   0.22,
-   0.29
+   0.35,
+   0.52,
+   0.62
   ],
   "acc_mm": {
-   "median": 0.21,
-   "p90": 0.7
+   "median": 0.45,
+   "p90": 0.9
   },
   "comp": {
    "whole_plant": {
-    "within_2mm": 98.0,
+    "within_2mm": 97.6,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.2
+    "median_gap_mm": 0.45
    },
    "leaves": {
-    "within_2mm": 99.7,
+    "within_2mm": 99.6,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.2
+    "median_gap_mm": 0.45
    },
    "stems": {
-    "within_2mm": 86.5,
+    "within_2mm": 85.0,
     "within_5mm": 99.9,
-    "median_gap_mm": 0.26
+    "median_gap_mm": 0.32
    },
    "base": {
-    "within_2mm": 97.2,
+    "within_2mm": 96.9,
     "within_5mm": 100.0,
-    "median_gap_mm": 0.23
+    "median_gap_mm": 0.49
    }
   }
  },
