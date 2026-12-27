@@ -1467,5 +1467,60 @@
    "reconstructed_m2": 0.499,
    "error_pct": 12.5
   }
+ },
+ {
+  "tag": "asm__lettuce_medium_n1__wind050",
+  "variant": "wind050",
+  "wind": 0.5,
+  "fan": 0,
+  "species": "lettuce",
+  "size": "medium",
+  "n": 1,
+  "scan_s": 254.7,
+  "sway_mm": {
+   "p95": 5.98,
+   "max": 23.8
+  },
+  "wobble_mm": [
+   1.403,
+   2.017,
+   2.215
+  ],
+  "camera_mm": [
+   2.08,
+   5.63,
+   10.77
+  ],
+  "acc_mm": {
+   "median": 1.67,
+   "p90": 4.82
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 21.5,
+    "within_5mm": 43.1,
+    "median_gap_mm": 6.38
+   },
+   "leaves": {
+    "within_2mm": 21.5,
+    "within_5mm": 43.1,
+    "median_gap_mm": 6.38
+   },
+   "stems": null,
+   "base": {
+    "within_2mm": 37.6,
+    "within_5mm": 78.4,
+    "median_gap_mm": 2.74
+   }
+  },
+  "fscore": {
+   "at_2mm": 31.4,
+   "at_5mm": 58.5
+  },
+  "leaf_area": {
+   "true_m2": 0.286,
+   "reconstructed_m2": 0.048,
+   "error_pct": -83.2
+  }
  }
 ]
