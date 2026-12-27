@@ -90,6 +90,51 @@
   }
  },
  {
+  "tag": "asm__lettuce_medium_n9",
+  "variant": "",
+  "species": "lettuce",
+  "size": "medium",
+  "n": 9,
+  "strategy": "perimeter_z5",
+  "scan_s": 666.2,
+  "wobble_mm": [
+   5.421,
+   6.042,
+   6.266
+  ],
+  "camera_mm": [
+   5.27,
+   5.97,
+   6.27
+  ],
+  "acc_mm": {
+   "median": 2.26,
+   "p90": 4.55
+  },
+  "comp": {
+   "whole_plant": {
+    "within_2mm": 14.0,
+    "within_5mm": 37.0,
+    "median_gap_mm": 8.46
+   },
+   "leaves": {
+    "within_2mm": 14.0,
+    "within_5mm": 37.0,
+    "median_gap_mm": 8.46
+   },
+   "stems": null,
+   "base": {
+    "within_2mm": 22.4,
+    "within_5mm": 59.3,
+    "median_gap_mm": 4.22
+   }
+  },
+  "fscore": {
+   "at_2mm": 21.4,
+   "at_5mm": 53.1
+  }
+ },
+ {
   "tag": "asm__maize_medium_n1",
   "variant": "",
   "species": "maize",
@@ -426,51 +471,6 @@
   "fscore": {
    "at_2mm": 34.9,
    "at_5mm": 46.9
-  }
- },
- {
-  "tag": "asm__lettuce_medium_n9",
-  "variant": "",
-  "species": "lettuce",
-  "size": "medium",
-  "n": 9,
-  "strategy": "perimeter_z5",
-  "scan_s": 666.2,
-  "wobble_mm": [
-   1.408,
-   1.856,
-   2.121
-  ],
-  "camera_mm": [
-   1.36,
-   1.8,
-   2.24
-  ],
-  "acc_mm": {
-   "median": 0.8,
-   "p90": 3.1
-  },
-  "comp": {
-   "whole_plant": {
-    "within_2mm": 37.3,
-    "within_5mm": 50.1,
-    "median_gap_mm": 4.98
-   },
-   "leaves": {
-    "within_2mm": 37.3,
-    "within_5mm": 50.1,
-    "median_gap_mm": 4.98
-   },
-   "stems": null,
-   "base": {
-    "within_2mm": 41.8,
-    "within_5mm": 59.3,
-    "median_gap_mm": 2.95
-   }
-  },
-  "fscore": {
-   "at_2mm": 51.6,
-   "at_5mm": 65.6
   }
  },
  {
