@@ -349,7 +349,7 @@ const PARTS=[
   ['pod','3D-printed pod and brackets','PETG',1,0,'Houses servos, camera, flash and Pi Zero.'],
   ['podcable','Flexible pod cable','4-core, 8 m, power + servo',1,0,'Runs down the mast to the pod.']]],
  ['Electronics box',[
-  ['ctrl','Controller board','MKS TinyBee: ESP32, 5 driver sockets, runs FluidNC',1,0,'Runs FluidNC: G-code motion, homing, servo and flash outputs.'],
+  ['ctrl','Controller board','BTT Octopus v1.1: STM32F446, 8 driver sockets, runs Klipper',1,0,'Runs Klipper: G-code motion, homing, servo and flash outputs.'],
   ['drivers','Stepper drivers','TMC2209, quiet mode',4,0,'One per motor.'],
   ['psu','Power supply','24 V, 10 A',1,0,'Motors and flash; a buck converter feeds 5 V to the Pis.'],
   ['pi5','Raspberry Pi 5','4 GB, with SD and power supply',1,0,'Runs the scan script, stores photos, runs COLMAP or uploads.'],
@@ -364,7 +364,7 @@ const LOOP_PARTS=[
   ['roller','Guide roller bearings','608 bearing on an M8 bolt',8,0,'Run inside the channel and keep the cart on the track.'],
   ['motor','NEMA17 stepper + drive wheel','0.59 Nm, 60 mm rubber wheel',1,0,'The only motor. It drives the cart one lap round the pots per scan.'],
   ['index','Index sensor','optical (TCRT5000) over reflective marks on the track',1,0,'Gives exact, repeatable stop positions. Pose repeatability matters: with 3 mm / 0.3° per-photo error the reconstruction needs bundle adjustment to recover.'],
-  ['ctrl','Controller + stepper driver','ESP32 (FluidNC) + TMC2209, on the cart',1,0,'Moves to each index mark, then fires all cameras at once.']]],
+  ['ctrl','Controller + stepper driver','BTT Octopus v1.1 (Klipper) + TMC2209, on the cart',1,0,'Moves to each index mark, then fires all cameras at once.']]],
  ['Camera column',[
   ['column','2020 V-slot aluminium profile','1.6 m, vertical',1,0,'Rigid column: the 6 cameras never move relative to each other, so their poses are calibrated once.'],
   ['mount','3D-printed camera mounts','fixed tilt, one per height',6,0,'Hold each camera at its height and tilt. No servos.'],
@@ -942,7 +942,7 @@ const ASM_DEF=(X)=>{const{pid,box,cyl,grp,isCar,isGuide,podTop,headOnly,xMotor,y
  {sec:3,t:'Power supply',d:'One supply powers everything.',tools:'Screwdriver',chk:'The supply\'s input switch is set to your mains voltage.',
   items:[['24 V power supply',m=>pid(m,'psu'),[0,-.2,0],,'Take the 24 volt, 10 amp power supply. It mounts at the top left of the back plate. A small 5 volt converter beside it feeds both Raspberry Pis.']],focus:'ebox'},
  {sec:3,t:'Controller and drivers',d:'The controller runs the motors, servos and flash.',tools:'Small screwdriver',chk:'Drivers seated the right way round, with the power off.',
-  items:[['ESP32 controller',m=>pid(m,'ctrl'),[0,-.2,0],,'Take the E S P 32 controller board. It mounts on standoffs at the top right of the back plate, beside the power supply.'],
+  items:[['Octopus controller',m=>pid(m,'ctrl'),[0,-.2,0],,'Take the Octopus controller board. It mounts on standoffs at the top right of the back plate, beside the power supply.'],
          ['TMC2209 driver',m=>pid(m,'drivers'),[0,-.2,0],-.012,'Take four T M C 22 09 stepper drivers. Push one into each of the four sockets in a row on the controller board, with the EN pin on the driver matching the EN mark on the board.']],focus:'ebox'},
  {sec:3,t:'Raspberry Pi 5',d:'The Pi 5 runs the scan and stores the photos.',tools:'Small screwdriver',chk:'SD card with the scan software inserted.',
   items:[['Raspberry Pi 5',m=>pid(m,'pi5'),[0,-.2,0],,'Take the Raspberry Pi 5. It mounts below the controller board, on the right. It talks to the controller over USB.']],focus:'ebox'},
